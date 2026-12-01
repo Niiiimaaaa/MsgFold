@@ -41,10 +41,13 @@ jobs:
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p release-output
-          APK="release-output/ParsPack-v${VERSION}.apk"
+          APK="release-output/MsgFold-v${VERSION}.apk"
           "$TOOLS/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/parspack-aligned.apk"
           "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias parspack --ks-pass env:PARSPACK_STORE_PASSWORD --key-pass env:PARSPACK_STORE_PASSWORD --out "$APK" "$RUNNER_TEMP/parspack-aligned.apk"
-          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/msgfold-certs.txt"
+          if [[ "${GITHUB_REPOSITORY,,}" == "niiiimaaaa/msgfold" || "${GITHUB_REPOSITORY,,}" == "niiiimaaaa/parspack" ]]; then
+            grep -Fq "25605c6d9d8e0cd7e96a423ad814c27c017bcdb3dee8336b31f385f0f6e9cfe1" "$RUNNER_TEMP/msgfold-certs.txt"
+          fi
           "$TOOLS/zipalign" -c 4 "$APK"
           "$TOOLS/aapt" dump permissions "$APK" | tee "$RUNNER_TEMP/parspack-release-permissions.txt"
           if grep -q 'uses-permission' "$RUNNER_TEMP/parspack-release-permissions.txt"; then
@@ -56,7 +59,7 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ParsPack-signed-release
+          name: MsgFold-signed-release
           path: release-output/*
           if-no-files-found: error
           retention-days: 30
