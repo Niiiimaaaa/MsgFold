@@ -4,27 +4,17 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
-import javax.crypto.Cipher;
-import javax.crypto.Mac;
-import javax.crypto.spec.IvParameterSpec;
-import java.security.MessageDigest;
 import java.nio.CharBuffer;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 
-/** v1 decode retained; v2: header || nonce[12] || AES-CTR ciphertext || HMAC-SHA256[8]. */
+/** Compression-only format v3: one-byte version/method header followed by packed data. No secrecy or integrity guarantee. */
 public final class Codec {
     private Codec() {}
     public static final String ALPHABET = "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی";
-    private static final SecureRandom RANDOM = new SecureRandom();
     public static final int MAX_BYTES = 100_000;
     private static final int MAX_WIRE_CHARS = 161_000;
-    private static final int NONCE = 12, TAG = 12;
     // Fixed v1 vocabulary. Never change its content/order without a wire version change.
     private static final String[] WORDS = {
         "سلام، ","سلام ","سلام","خوبی؟","حالت چطوره؟","امیدوارم ","حالت خوب باشه", "فردا صبح", "امروز ","فردا ","امشب ","ساعت ","حدود ساعت ","از خونه ","حرکت می‌کنم", "اگه ","اگر ","ترافیک ","زیاد نباشه", "به دفتر ","می‌رسم", "لطفاً ","لطفا ","قبل از اینکه ","قبل از ","راه بیفتی", "با من تماس بگیر", "خبر بده", "که چه ساعتی ","می‌رسی", "مدارک جلسه ","رو هم ","فراموش نکن", "چون باید ","ظهر ","همه چیز ","آماده کنیم", "برنامه ","تغییر کرد", "حتماً ","حتما ","بهم اطلاع بده", "خیلی ممنون", "ممنون", "خواهش می‌کنم", "خسته نباشی", "وقت بخیر", "صبح بخیر", "شب بخیر", "در مورد ","برای ","می‌خواستم ","میخوام ","می‌خوام ","میتونی ","می‌تونی ","میشه ","می‌شه ","نمیدونم ","نمی‌دونم ","میدونم ","می‌دونم ","درسته", "باشه", "انجام بده", "پیام بده", "تماس بگیر", "بعداً ","الان ","هنوز ","رسیدی ","رسیدم", "خونه ","خانه ","محل کار", "جلسه ","کار ","دوست ","مهمان ","خرید ","آدرس ","شماره ","تلفن ","اینترنت ","ارسال ","دریافت ","اطلاعات ","مشکل ","ممنونم", "متشکرم", "ببخشید", "لطف داری", "خدانگهدار", "خداحافظ", "ان‌شاءالله", "انشاالله", "به موقع", "هر وقت ","هر موقع ","وقتی ","ممکنه ","امکان ","باید ","نباید ","حتی ","فقط ","همین ","همون ","اون ","این ","برای اینکه ","به خاطر ","در حال ","در صورت ","اگرچه ","استفاده ","می‌کنم", "می‌کنی", "می‌کنه", "می‌شود", "می‌باشد", "می‌تونم", "نمی‌تونم", "نمی‌خوام", "نیستم", "هستم", "هستیم", "هستند", "هست", "نیست", "بود", "باشید", "باشم", "باشه", "شده", "شدن", "کردن", "کردم", "کردی", "کنم", "کنی", "کنید", "کنه", "گفتم", "گفتی", "گفت", "بریم", "بیام", "بیا", "برم", "برو", "بده", "بدم", "بدیم", "دارم", "داری", "داره", "داریم", "ندارم", "نداری", "نداره", "بسیار ","زیاد ","کمتر ","بیشتر ","خوب ","بهتر ","عالی ","بله", "خیر", "نه", "آره", "چرا ","چطور ","چقدر ","چند ","کجا ","کِی ","چه ","همه ","خیلی ","یک ","دو ","سه ","چهار ","پنج ","شش ","هفت ","هشت ","نه ","ده ","من ","تو ","شما ","ما ","آنها ","ایشون ","که ","و ","یا ","از ","به ","در ","با ","تا ","رو ","را ","هم ","بر ","برای", "http://", "https://", "www.", ".com", ".ir", ".org", "example.com", "application/json", "true", "false", "null", "\r\n", "\n", "، ",". ","؟ "," ","می‌", "نمی‌", "های ","ترین ","هایی ","ها", "ات ","است ","است", "،", "؟", ".", "!", "vless://", "vmess://", "trojan://", "ss://", "encryption=", "security=", "type=", "host=", "path=", "sni=", "fp=", "&", "?"
@@ -32,13 +22,6 @@ public final class Codec {
     private static final byte[][] TOKENS = Arrays.stream(WORDS).map(s -> s.getBytes(StandardCharsets.UTF_8)).toArray(byte[][]::new);
     private static final byte[] DICT = String.join("", WORDS).getBytes(StandardCharsets.UTF_8);
     static { if (ALPHABET.length()!=32 || WORDS.length>253) throw new ExceptionInInitializerError("Bad vocabulary"); }
-    public static byte[] newKey() { byte[] key = new byte[16]; RANDOM.nextBytes(key); return key; }
-    public static String exportKey(byte[] key) { return Base64.getUrlEncoder().withoutPadding().encodeToString(key); }
-    public static byte[] importKey(String key) {
-        byte[] raw = Base64.getUrlDecoder().decode(key.trim());
-        if(raw.length!=16) throw new IllegalArgumentException("کلید باید ۱۲۸ بیتی باشد.");
-        return raw;
-    }
     public static final class Packed {
         public final int method; public final byte[] data;
         Packed(int method, byte[] data) { this.method=method; this.data=data; }
@@ -94,22 +77,20 @@ public final class Codec {
         if(text.length()>MAX_BYTES)throw new IllegalArgumentException("Input too large");
         try{ByteBuffer b=StandardCharsets.UTF_8.newEncoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).encode(CharBuffer.wrap(text));byte[] a=new byte[b.remaining()];b.get(a);return a;}catch(java.nio.charset.CharacterCodingException ex){throw new IllegalArgumentException("Invalid Unicode",ex);}
     }
-    private static void validateKey(byte[] k){if(k==null||k.length!=16)throw new IllegalArgumentException("Invalid key");}
-    private static byte[] hmac(byte[] k,byte[] b) throws Exception {Mac m=Mac.getInstance("HmacSHA256");m.init(new SecretKeySpec(k,"HmacSHA256"));return m.doFinal(b);}
-    // HKDF-SHA256 (RFC 5869), public domain-separation salt and two distinct info strings.
-    private static byte[] derive(byte[] k,String label) throws Exception {byte[] prk=hmac("ParsPack-v2-HKDF".getBytes(StandardCharsets.US_ASCII),k);try{return hmac(prk,(label+"\u0001").getBytes(StandardCharsets.US_ASCII));}finally{Arrays.fill(prk,(byte)0);}}
-    private static byte[] ctr(byte[] data,byte[] nonce,byte[] k) throws Exception {byte[] full=derive(k,"encryption");byte[] aes=Arrays.copyOf(full,16);Arrays.fill(full,(byte)0);try{Cipher c=Cipher.getInstance("AES/CTR/NoPadding");c.init(Cipher.ENCRYPT_MODE,new SecretKeySpec(aes,"AES"),new IvParameterSpec(Arrays.copyOf(nonce,16)));return c.doFinal(data);}finally{Arrays.fill(aes,(byte)0);}}
-    private static byte[] tag(byte[] key,byte[] wire) throws Exception {byte[] mac=derive(key,"authentication");try{return Arrays.copyOf(hmac(mac,wire),8);}finally{Arrays.fill(mac,(byte)0);}}
-    public static String encode(String text, byte[] key) throws Exception {
-        validateKey(key);Packed p=pack(text);byte[] nonce=new byte[12];RANDOM.nextBytes(nonce);byte[] ct=ctr(p.data,nonce,key);byte[] body=new byte[13+ct.length];body[0]=(byte)(0x20|p.method);System.arraycopy(nonce,0,body,1,12);System.arraycopy(ct,0,body,13,ct.length);byte[] wire=Arrays.copyOf(body,body.length+8);System.arraycopy(tag(key,body),0,wire,body.length,8);return base32(wire);
+    public static String encode(String text) {
+        Packed p=pack(text);
+        byte[] wire=new byte[p.data.length+1];
+        wire[0]=(byte)(0x30|p.method);
+        System.arraycopy(p.data,0,wire,1,p.data.length);
+        return base32(wire);
     }
-    public static String decode(String encoded,byte[] key) throws Exception {
-        validateKey(key);if(encoded.length()>MAX_WIRE_CHARS)throw new IllegalArgumentException("Input too large");
-        byte[] wire=unbase32(encoded.trim());if(wire.length<21)throw new IllegalArgumentException("Truncated message");
-        byte header=wire[0];int v=header&0xf0,m=header&15;byte[] p;
-        if(v==0x20&&m<=11){byte[] body=Arrays.copyOf(wire,wire.length-8);if(!MessageDigest.isEqual(tag(key,body),Arrays.copyOfRange(wire,wire.length-8,wire.length)))throw new SecurityException("Authentication failed");p=ctr(Arrays.copyOfRange(body,13,body.length),Arrays.copyOfRange(body,1,13),key);}
-        else if(v==0x10&&m<=3&&wire.length>=1+NONCE+TAG){Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,new SecretKeySpec(key,"AES"),new GCMParameterSpec(TAG*8,Arrays.copyOfRange(wire,1,13)));c.updateAAD(new byte[]{header});p=c.doFinal(wire,13,wire.length-13);}
-        else throw new IllegalArgumentException("Unsupported format");
+    public static String decode(String encoded) throws Exception {
+        if(encoded.length()>MAX_WIRE_CHARS)throw new IllegalArgumentException("Input too large");
+        byte[] wire=unbase32(encoded.trim());
+        if(wire.length<1)throw new IllegalArgumentException("Missing header");
+        int v=wire[0]&0xf0,m=wire[0]&15;
+        if(v!=0x30||m>11)throw new IllegalArgumentException("Unsupported format; old encrypted messages require the previous app");
+        byte[] p=Arrays.copyOfRange(wire,1,wire.length);
         byte[] raw=m==0?p:m==1?inflate(p,null):m==2?inflate(p,DICT):m==3?unphrases(p):m==4?Compact.decode(p):m==5?Compact.decode(inflate(p,null)):m==6?inflate(p,Compact.dictionary()):m<=9?BitText.decode(p,m-7):m==10?ArithmeticText.decode(p):Compact.decode(ArithmeticText.decode(p));
         if(raw.length>MAX_BYTES)throw new IllegalArgumentException("Output too large");
         return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(raw)).toString();

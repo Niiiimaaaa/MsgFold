@@ -1,1 +1,25 @@
-PASS: 22 benchmark samples, 1000 full-wire random roundtrips, 5000 direct codec roundtrips, 3 max-size roundtrips, tamper checks, invalid Unicode; legacy fixture verified
+Persian casual A,65,116,29,COMPACT,48,1,1
+Persian casual B,85,153,43,COMPACT,71,2,2
+Persian casual C,117,209,74,ARITHMETIC,120,2,2
+Persian formal,123,224,79,ARITHMETIC,128,2,2
+English A,97,97,46,COMPACT-ARITHMETIC,76,1,2
+English B,109,109,62,ARITHMETIC,101,1,2
+English C,108,108,54,COMPACT-ARITHMETIC,88,1,2
+Mixed text,87,125,41,COMPACT,68,2,1
+URL,43,43,21,COMPACT,36,1,1
+Subscription URL,59,59,32,COMPACT,53,1,1
+Proxy address,17,17,10,COMPACT,18,1,1
+Proxy URL,55,55,31,EXTENDED-DEFLATE,52,1,1
+Random password,16,16,16,RAW,28,1,1
+UUID,36,36,17,PHRASE,29,1,1
+VLESS illustrative,170,181,78,COMPACT-ARITHMETIC,127,3,2
+JSON,136,136,71,EXTENDED-DEFLATE,116,1,2
+Base64,44,44,36,COMPACT,60,1,1
+Hex,64,64,34,COMPACT,56,1,1
+Unicode and whitespace,42,66,45,ARITHMETIC,74,1,2
+Repeated text,500,900,6,COMPACT-DEFLATE,12,8,1
+Persian long,313,559,52,PHRASE,85,5,2
+English long,320,320,165,EXTENDED-DEFLATE,266,3,4
+User sample,32,57,22,COMPACT,37,1,1
+USER_SAMPLE_OUTPUT=چظازسخثبظنصخبپشاعلزدهخحازچشطبانوفنصمس
+PASS: 23 benchmark samples, 1000 full-wire random roundtrips, 5000 direct codec roundtrips, 3 max-size roundtrips, invalid Unicode, old frame rejected.
