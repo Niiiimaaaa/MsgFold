@@ -1,3 +1,23 @@
+[![Release](https://img.shields.io/github/v/release/Niiiimaaaa/ParsPack)](https://github.com/Niiiimaaaa/ParsPack/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Niiiimaaaa/ParsPack/total)](https://github.com/Niiiimaaaa/ParsPack/releases)
+[![License](https://img.shields.io/github/license/Niiiimaaaa/ParsPack)](LICENSE)
+![Android](https://img.shields.io/badge/Android-8.0%2B-green)
+![Windows](https://img.shields.io/badge/Windows-x64-blue)
+![Permissions](https://img.shields.io/badge/Permissions-Zero-green)
+![Internet](https://img.shields.io/badge/Internet-Not%20required-green)
+![Creator](https://img.shields.io/badge/Created%20by-Nima-purple)
+
+## Download
+
+[Download the latest release](https://github.com/Niiiimaaaa/ParsPack/releases/latest)
+
+[Android APK](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-v2.0.3.apk) |
+[Windows Portable](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-Windows-x64-v2.0.3.zip) |
+[Desktop JAR](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-Desktop-v2.0.3.jar)
+
+[راهنمای فارسی](README.fa.md)
+
+---
 # ParsPack 2.0.3 — Offline Text Compression + Optional Encryption
 
 **Created by Nima.** Android + desktop, fully offline. Tap the Android brand header for About, or long-press for a discreet creator credit. The typing-focus layout and wire format are unchanged.
