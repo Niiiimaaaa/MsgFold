@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1
+
+- Compact responsive main screen; input and output share available height.
+- Long text scrolls inside its own panel; short windows and open keyboards retain outer scrolling as a fallback.
+- Scrollable password dialog, compact spacing and 48 dp action buttons.
+- No changes to compression, encryption, key storage, wire format or permissions.
+- Add separate manual signed release build workflow.
+
 ## 2.0.0
 
 - 24 adaptive lossless compression paths (16 existing + 8 PPM context models).

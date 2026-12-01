@@ -1,10 +1,12 @@
-# ParsPack 2.0.0 — Offline Text Compression + Optional Encryption
+# ParsPack 2.0.1 — Offline Text Compression + Optional Encryption
 
 [راهنمای فارسی](README.fa.md) · [Changelog](CHANGELOG.md)
 
 ParsPack is an Android utility for lossless compression of Persian, English, URLs, structured text and arbitrary valid Unicode. It copies encoded text to your clipboard for manual delivery by ordinary text SMS or another app. **No Android permissions, no Internet dependency, no binary SMS, no SMS sending/reading, no saved messages; optional locally saved passphrase.** Android 8+.
 
 ## Use
+
+Version 2.0.1 adjusts the layout to available screen height. Text panels scroll independently; the full screen can still scroll on short windows, landscape, large accessibility fonts or when the keyboard is visible. The 2.0.0 message format is unchanged.
 
 1. Install the same version on both devices. Enter or PASTE the original text.
 2. Select exactly one output mode: English GSM-85 (default, ASCII letters plus GSM-7 punctuation/digits) or Persian Base32 (32 Persian letters).
@@ -34,8 +36,8 @@ Max original input: 100,000 UTF-8 bytes. No Unicode normalization or whitespace 
 
 ## Build and tests
 
-Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. `bash tests/run-core.sh` runs JVM tests; see `tests/results.txt` and `tests/release-results.txt`. GitHub Actions compiles the debug APK on push/manual execution. The existing v1.1 workflow's explicit javac list remains compatible. If updating using the update ZIP, keep the already working workflow at `.github/workflows/build.yml`; its artifact name may still say v1.0.0 although the APK is v2.0.0. The full source archive includes a workflow with corrected artifact name and a post-build check that the APK requests zero permissions. Download the latest successful artifact from Actions → Summary → Artifacts. Debug builds may be signed with different keys by different runners, so upgrades may require uninstalling the old app. Use a stable private signing key before publishing a release APK.
+Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. `bash tests/run-core.sh` runs JVM tests; see `tests/results.txt` and `tests/release-results.txt`. GitHub Actions compiles the debug APK on push/manual execution. The workflow checks the APK for requested Android permissions. Download the latest successful artifact from Actions → Summary → Artifacts. Debug builds may be signed with different keys by different runners, so upgrades may require uninstalling the old app. Use a stable private signing key before publishing a release APK. A separate manually triggered signing workflow is included; see [RELEASE.md](RELEASE.md).
 
 The tests exercise 3,800 randomized plain wire roundtrips, 5,000 direct previous-codec tests, 2,400 direct PPM roundtrips, 80 seeded PPM truncation rejection tests, eight PPM size-limit roundtrips, eight protected roundtrips with both output modes and four passphrase types, six protected new-codec roundtrips, two legacy v2 encrypted fixtures, rejection of wrong/missing passwords and altered encrypted frames, fresh salts, boundaries, and legacy plain decoding. `tests/FinalBenchmark.java` measures four modes on 42 synthetic inputs; see `tests/final-benchmark.csv` and `tests/final-comparison.csv`. These are engineering fixtures, not a representative corpus or statistical population. The original vocabulary was already tuned for some earlier fixtures. The 20 added holdout messages were not used to construct the PPM priors. No private message is included in the repository.
 
-JVM tests were run using OpenJDK 21 (source/API compilation target 17); Android APK compilation, on-device password entry and Keystore, and real carrier transmission of this version have not been verified in this environment. No Brotli, Zstandard, or external trained language model is included. This source is ready for CI testing, not an independently validated release APK.
+JVM tests were run using OpenJDK 21 (source/API compilation target 17); Android APK compilation, on-device password entry and Keystore, and real carrier transmission of this version have not been verified in this environment. No Brotli, Zstandard, or external trained language model is included. The maintainer reported successful on-device operation of 2.0.0; the 2.0.1 layout and signed release still require CI and on-device verification. This source is not an independently validated release APK. See RELEASE.md for signing and publishing instructions.
