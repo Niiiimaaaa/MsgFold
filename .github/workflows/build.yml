@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -21,19 +21,32 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK 35
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Verify build environment
+        run: |
+          java -version
+          gradle --version
+          sdkmanager --version
+          echo "ANDROID_HOME=$ANDROID_HOME"
 
       - name: Core tests
         run: |
+          mkdir -p /tmp/parspack
           javac -encoding UTF-8 -d /tmp/parspack app/src/main/java/ir/parspack/sms/Codec.java app/src/main/java/ir/parspack/sms/Compact.java app/src/main/java/ir/parspack/sms/BitText.java app/src/main/java/ir/parspack/sms/ArithmeticText.java tests/CoreTest.java tests/ReleaseTest.java
           java -cp /tmp/parspack ir.parspack.sms.CoreTest
           java -cp /tmp/parspack ir.parspack.sms.ReleaseTest
 
       - name: Compile APK
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: ParsPack-debug
+          name: ParsPack-v1.0.0-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
