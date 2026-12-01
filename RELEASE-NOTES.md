@@ -1,4 +1,4 @@
-# ParsPack v2.0.1 — First Public Release
+# ParsPack v2.0.2 — First Public Release
 
 A fully offline Android utility for lossless text compression with optional encryption. Supports Android 8.0 and newer.
 
@@ -10,7 +10,7 @@ A fully offline Android utility for lossless text compression with optional encr
 - Optional AES-256-GCM encryption with a shared passphrase; manual or randomly generated passphrases, with optional Android Keystore-protected storage.
 - Zero requested Android permissions; no Internet dependency, advertisements or message history.
 - Copy and paste workflow; SMS segment estimates and expansion warnings.
-- Compact responsive layout, independent text scrolling, and scroll fallback for small screens and the keyboard.
+- Compact responsive layout, independent text scrolling, and automatic typing focus mode that hides other panels when the software keyboard is visible.
 - Compatible with the final v2.0.0 wire format.
 
 ## Download and use
@@ -23,4 +23,4 @@ Previous debug installations may need to be removed before installing the signed
 
 ---
 
-نسخه عمومی ParsPack، ابزار آفلاین فشرده‌سازی متن و رمزنگاری اختیاری برای اندروید ۸ به بالا؛ بدون درخواست مجوز اندروید. رابط کاربری برای نمایشگرهای کوچک بهینه شده است. خروجی فارسی یا انگلیسی را انتخاب کنید و با Copy برای ارسال دستی آماده کنید. در گوشی گیرنده از حالت بازیابی استفاده کنید. در حالت رمزنگاری، رمز مشترک باید یکسان باشد. فشرده‌سازی به‌تنهایی محرمانگی ایجاد نمی‌کند و نسبت ثابت فشرده‌سازی تضمین نمی‌شود.
+نسخه عمومی ParsPack، ابزار آفلاین فشرده‌سازی متن و رمزنگاری اختیاری برای اندروید ۸ به بالا؛ بدون درخواست مجوز اندروید. رابط کاربری برای نمایشگرهای کوچک بهینه شده و هنگام تایپ، کادر ورودی فضای آزاد صفحه را در اختیار می‌گیرد. خروجی فارسی یا انگلیسی را انتخاب کنید و با Copy برای ارسال دستی آماده کنید. در گوشی گیرنده از حالت بازیابی استفاده کنید. در حالت رمزنگاری، رمز مشترک باید یکسان باشد. فشرده‌سازی به‌تنهایی محرمانگی ایجاد نمی‌کند و نسبت ثابت فشرده‌سازی تضمین نمی‌شود.

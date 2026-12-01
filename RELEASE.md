@@ -1,8 +1,8 @@
 # Publishing ParsPack
 
-## 1. Test the 2.0.1 UI
+## 1. Test the 2.0.2 UI
 
-Use the existing `Build test APK` workflow. Install the latest debug artifact on both devices. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The 2.0.0 wire format is unchanged. Outer scrolling is intentionally retained when the viewport is too short to fit all controls. The 2.0.1 UI has not yet been tested on an Android device in the build-preparation environment.
+Use the existing `Build test APK` workflow. Install the latest debug artifact on both devices. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The 2.0.0 wire format is unchanged. With the main editor focused and the soft keyboard open, check that only the input panel, its buttons, counter and Done typing are visible. Close the keyboard both with Done typing and system Back; verify that both encode and restore layouts return, long text and cursor position remain intact, and no keyboard is needed for Paste. Check the password dialog separately. Outer scrolling is retained on extremely short windows. The 2.0.2 UI has not yet been tested on an Android device in the build-preparation environment.
 
 ## 2. Create and keep a private signing key
 
@@ -30,4 +30,4 @@ Download and extract the artifact. A debug APK signed with a different certifica
 
 ## 4. Publish
 
-Open the repository's Releases → Draft a new release. Create tag `v2.0.1` targeting the exact tested source commit (not an unrelated later main commit). Title `ParsPack v2.0.1 — First Public Release`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the artifact ZIP). Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. If an open-source license is desired, decide on a license and add it before tagging; a public repository alone does not grant a general open-source license.
+Open the repository's Releases → Draft a new release. Create tag `v2.0.2` targeting the exact tested source commit (not an unrelated later main commit). Title `ParsPack v2.0.2 — First Public Release`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the artifact ZIP). Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. If an open-source license is desired, decide on a license and add it before tagging; a public repository alone does not grant a general open-source license.

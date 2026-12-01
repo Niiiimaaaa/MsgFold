@@ -9,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -19,6 +20,10 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.WindowInsets;
+import android.view.ViewTreeObserver;
+import android.view.inputmethod.InputMethodManager;
+import android.os.Build;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -32,7 +37,11 @@ public final class MainActivity extends Activity {
     private static final int BG=0xff10151d, CARD=0xff19232f, STROKE=0xff32424f, INK=0xffeef4f7, MUTED=0xff9caebd, MINT=0xff85e0c3, DARK=0xff102d27;
     private EditText input; private TextView output, inCount, outCount, info, inputLabel, outputLabel; private Button action, enc, dec, copy, alphabet, alphabetFa, protection;
     private LinearLayout alphabetRow;
-    private ScrollView outputScroll;
+    private ScrollView outputScroll, screenScroll;
+    private LinearLayout screenRoot, inputPanel;
+    private Button doneTyping;
+    private boolean typingMode=false;
+    private ViewTreeObserver.OnGlobalLayoutListener keyboardListener;
     private KeyVault vault; private Button keySettings;
     private boolean decoding=false, busy=false; private int wireMode=0; private boolean encrypted=false;
     
@@ -41,11 +50,16 @@ public final class MainActivity extends Activity {
         vault=new KeyVault(getSharedPreferences("parspack_private_v2",Context.MODE_PRIVATE));
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(BG);
-        LinearLayout root=column(); root.setPadding(dp(12),dp(8),dp(12),dp(8)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); scroll.addView(root);setContentView(scroll);
+        LinearLayout root=column(); root.setPadding(dp(12),dp(8),dp(12),dp(8)); root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); scroll.addView(root);setContentView(scroll);screenScroll=scroll;screenRoot=root;
         LinearLayout head=row(); LinearLayout brand=column(); TextView name=label("ParsPack",24,INK,true); brand.addView(name);brand.addView(label("OFFLINE · ZERO PERMISSIONS",10,MUTED,true));head.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); keySettings=button("KEY",false);head.addView(keySettings,new LinearLayout.LayoutParams(dp(76),dp(48)));keySettings.setOnClickListener(v->{if(!busy)manageKey();});root.addView(head);space(root,6);
         LinearLayout modes=row(); modes.setBackground(round(CARD,16,STROKE));modes.setPadding(dp(4),dp(4),dp(4),dp(4));enc=button("فشرده‌سازی",false);dec=button("بازیابی",false);modes.addView(enc,new LinearLayout.LayoutParams(0,dp(48),1));modes.addView(dec,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(modes);enc.setOnClickListener(v->mode(false));dec.setOnClickListener(v->mode(true));space(root,6);
-        LinearLayout first=panel();LinearLayout bar=row();inputLabel=label("متن اصلی",14,INK,true);bar.addView(inputLabel,new LinearLayout.LayoutParams(0,-2,1));Button paste=button("PASTE",false);bar.addView(paste,new LinearLayout.LayoutParams(dp(76),dp(48)));Button clear=button("CLEAR",false);bar.addView(clear,new LinearLayout.LayoutParams(dp(68),dp(48)));first.addView(bar);space(first,3);
-        input=new EditText(this);input.setTextSize(17);input.setTextColor(INK);input.setHintTextColor(MUTED);input.setHint("متن یا لینک را اینجا وارد کنید…");input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setGravity(Gravity.TOP|Gravity.START);input.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);input.setBackground(round(BG,12,0));input.setPadding(dp(8),dp(6),dp(8),dp(6));input.setMinHeight(0);input.setMinimumHeight(0);input.setVerticalScrollBarEnabled(true);input.setHorizontallyScrolling(false);keepInnerScroll(input,input);input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);first.addView(input,new LinearLayout.LayoutParams(-1,0,1));space(first,3);inCount=label("۰ کاراکتر",12,MUTED,false);first.addView(inCount);root.addView(first,new LinearLayout.LayoutParams(-1,panelMinimum(),1));space(root,6);
+        LinearLayout first=panel();inputPanel=first;LinearLayout bar=row();inputLabel=label("متن اصلی",14,INK,true);bar.addView(inputLabel,new LinearLayout.LayoutParams(0,-2,1));Button paste=button("PASTE",false);bar.addView(paste,new LinearLayout.LayoutParams(dp(76),dp(48)));Button clear=button("CLEAR",false);bar.addView(clear,new LinearLayout.LayoutParams(dp(68),dp(48)));first.addView(bar);space(first,3);
+        input=new EditText(this);input.setTextSize(17);input.setTextColor(INK);input.setHintTextColor(MUTED);input.setHint("متن یا لینک را اینجا وارد کنید…");input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setGravity(Gravity.TOP|Gravity.START);input.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);input.setBackground(round(BG,12,0));input.setPadding(dp(8),dp(6),dp(8),dp(6));input.setMinHeight(0);input.setMinimumHeight(0);input.setVerticalScrollBarEnabled(true);input.setHorizontallyScrolling(false);keepInnerScroll(input,input);input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);first.addView(input,new LinearLayout.LayoutParams(-1,0,1));space(first,3);inCount=label("۰ کاراکتر",12,MUTED,false);
+        LinearLayout inputFooter=row();inputFooter.addView(inCount,new LinearLayout.LayoutParams(0,-2,1));
+        doneTyping=button("پایان تایپ",true);doneTyping.setVisibility(View.GONE);
+        inputFooter.addView(doneTyping,new LinearLayout.LayoutParams(dp(108),dp(48)));
+        doneTyping.setOnClickListener(v->{InputMethodManager imm=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(input.getWindowToken(),0);});
+        first.addView(inputFooter);root.addView(first,new LinearLayout.LayoutParams(-1,panelMinimum(),1));space(root,6);
         alphabetRow=row();alphabetRow.setBackground(round(CARD,16,STROKE));alphabetRow.setPadding(dp(4),dp(4),dp(4),dp(4));
         alphabet=button("انگلیسی · GSM-85",true);alphabetFa=button("فارسی · Base32",false);
         alphabetRow.addView(alphabet,new LinearLayout.LayoutParams(0,dp(48),1));alphabetRow.addView(alphabetFa,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(alphabetRow);
@@ -58,8 +72,50 @@ public final class MainActivity extends Activity {
         paste.setOnClickListener(v->{if(busy)return;String s=readClipboard();if(s!=null){input.setText(s);input.setSelection(input.length());}else toast("متن قابل خواندن در کلیپ‌بورد نیست.");});clear.setOnClickListener(v->{if(!busy)input.setText("");});copy.setOnClickListener(v->{if(output.length()>0)copyText(output.getText().toString());});
         input.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){inCount.setText(s.length()+" واحد متنی · "+smsCount(s.toString())+" SMS تخمینی");clearOutput();}public void afterTextChanged(Editable e){}});
         refreshKey();mode(false);root.setFocusableInTouchMode(true);root.requestFocus();
+        // Observe keyboard visibility without altering or consuming system insets.
+        keyboardListener=()->updateTypingMode();
+        screenScroll.getViewTreeObserver().addOnGlobalLayoutListener(keyboardListener);
+        screenScroll.setOnApplyWindowInsetsListener((view,insets)->{
+            view.post(this::updateTypingMode);
+            return view.onApplyWindowInsets(insets);
+        });
+        input.setOnFocusChangeListener((v,focused)->screenScroll.post(this::updateTypingMode));
+        screenScroll.requestApplyInsets();
     }
-    private void mode(boolean decode){if(busy)return;decoding=decode;alphabetRow.setVisibility(decode?View.GONE:View.VISIBLE);protection.setVisibility(decode?View.GONE:View.VISIBLE);style(enc,!decode);style(dec,decode);inputLabel.setText(decode?"پیام دریافتی":"متن اصلی");outputLabel.setText(decode?"متن بازیابی‌شده":"پیام آماده ارسال");input.setHint(decode?"پیام فشرده را اینجا بچسبانید…":"متن یا لینک را اینجا وارد کنید…");action.setText(decode?"بازکردن و بازیابی":encrypted?"فشرده‌سازی و رمزنگاری":"فشرده‌سازی");clearOutput();}
+    /** API 30+ reports IME visibility directly; older Android uses resize/insets. */
+    private boolean isKeyboardVisible(){
+        WindowInsets insets=screenScroll.getRootWindowInsets();
+        if(Build.VERSION.SDK_INT>=30 && insets!=null)
+            return insets.isVisible(WindowInsets.Type.ime());
+        if(insets!=null && insets.getSystemWindowInsetBottom()-insets.getStableInsetBottom()>dp(64))return true;
+        Rect visible=new Rect();
+        View decor=getWindow().getDecorView();
+        decor.getWindowVisibleDisplayFrame(visible);
+        int[] location=new int[2];decor.getLocationOnScreen(location);
+        return location[1]+decor.getHeight()-visible.bottom>dp(100);
+    }
+    private void updateTypingMode(){
+        if(isDestroyed() || screenScroll==null || !screenScroll.isAttachedToWindow())return;
+        boolean next=input.hasFocus() && isKeyboardVisible();
+        if(next==typingMode)return;
+        typingMode=next;
+        applyTypingLayout();
+        if(next)screenScroll.post(()->{if(typingMode)screenScroll.scrollTo(0,0);});
+    }
+    private void applyTypingLayout(){
+        // Keep the original EditText attached: selection, composition and text survive.
+        for(int i=0;i<screenRoot.getChildCount();i++){
+            View child=screenRoot.getChildAt(i);
+            if(child==inputPanel)continue;
+            boolean hide=typingMode || (decoding && (child==alphabetRow || child==protection));
+            child.setVisibility(hide?View.GONE:View.VISIBLE);
+        }
+        doneTyping.setVisibility(typingMode?View.VISIBLE:View.GONE);
+        LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)inputPanel.getLayoutParams();
+        lp.height=typingMode?Math.max(panelMinimum(),dp(180)):panelMinimum();
+        inputPanel.setLayoutParams(lp);
+    }
+    private void mode(boolean decode){if(busy)return;decoding=decode;applyTypingLayout();style(enc,!decode);style(dec,decode);inputLabel.setText(decode?"پیام دریافتی":"متن اصلی");outputLabel.setText(decode?"متن بازیابی‌شده":"پیام آماده ارسال");input.setHint(decode?"پیام فشرده را اینجا بچسبانید…":"متن یا لینک را اینجا وارد کنید…");action.setText(decode?"بازکردن و بازیابی":encrypted?"فشرده‌سازی و رمزنگاری":"فشرده‌سازی");clearOutput();}
     private void selectAlphabet(int choice){if(busy)return;wireMode=choice;style(alphabet,choice==0);style(alphabetFa,choice==1);clearOutput();}
     private void clearOutput(){output.setText("");outputScroll.scrollTo(0,0);outCount.setText("—");copy.setEnabled(false);info.setText("آفلاین · بدون مجوز · بدون ذخیره پیام‌ها");}
     private void runCodec(){
@@ -131,5 +187,12 @@ public final class MainActivity extends Activity {
     private GradientDrawable round(int fill,int radius,int border){GradientDrawable g=new GradientDrawable();g.setColor(fill);g.setCornerRadius(dp(radius));if(border!=0)g.setStroke(dp(1),border);return g;}
     private Button button(String text,boolean primary){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(13);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setMinHeight(0);b.setMinimumHeight(0);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(6),0,dp(6),0);style(b,primary);return b;}
     private void style(Button b,boolean selected){b.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{MUTED,selected?DARK:MINT}));b.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x3379e0c3),round(selected?MINT:CARD,12,selected?0:STROKE),null));}
-    @Override protected void onDestroy(){worker.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){
+        if(screenScroll!=null){
+            ViewTreeObserver observer=screenScroll.getViewTreeObserver();
+            if(keyboardListener!=null && observer.isAlive())observer.removeOnGlobalLayoutListener(keyboardListener);
+            screenScroll.setOnApplyWindowInsetsListener(null);
+        }
+        worker.shutdownNow();super.onDestroy();
+    }
 }

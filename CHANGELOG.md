@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2
+
+- Automatic typing focus mode while the software keyboard is visible in the main input.
+- Temporarily hide nonessential controls and output; retain Paste, Clear, counter and Done typing.
+- Restore the previous encode/decode layout when the keyboard closes.
+- Keep the existing editor, text, compression settings and saved passphrases.
+- No changes to compression, encryption, key storage, wire format or permissions.
+
 ## 2.0.1
 
 - Compact responsive main screen; input and output share available height.
