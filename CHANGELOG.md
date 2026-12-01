@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.3
+
+- Add discreet About and long-press creator credit: Nima.
+- Add offline desktop Swing application using the identical Android codec.
+- Add Java JAR and Windows portable packaging workflow.
+- Preserve keyboard-focus layout, wire format, compression, encryption, key storage and Android permissions.
+
 ## 2.0.2
 
 - Automatic typing focus mode while the software keyboard is visible in the main input.

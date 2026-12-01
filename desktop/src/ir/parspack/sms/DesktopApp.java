@@ -1,0 +1,72 @@
+package ir.parspack.sms;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.*;
+import java.awt.datatransfer.*;
+import java.awt.event.*;
+import java.util.Arrays;
+
+/** Offline desktop interface. Uses the identical Android wire codec. No persistent data. */
+public final class DesktopApp {
+    private static final String VERSION="2.0.3";
+    private static final Color BG=new Color(0x10151d), CARD=new Color(0x19232f), INK=new Color(0xeef4f7), MUTED=new Color(0x9caebd), MINT=new Color(0x85e0c3), DARK=new Color(0x102d27);
+    private final JFrame frame=new JFrame("ParsPack · " + VERSION);
+    private final JTextArea input=area(true), output=area(false);
+    private final JLabel stats=new JLabel(" "), inLabel=new JLabel("متن اصلی"), outLabel=new JLabel("پیام آماده ارسال"), inCount=new JLabel("0"), outCount=new JLabel("0");
+    private final JComboBox<String> mode=new JComboBox<>(new String[]{"فشرده‌سازی / Compress", "بازیابی / Restore"});
+    private final JComboBox<String> alphabet=new JComboBox<>(new String[]{"English · GSM-85", "فارسی · Base32"});
+    private final JCheckBox encryption=new JCheckBox("رمزنگاری / Encrypt");
+    private final JButton action=button("فشرده‌سازی / Compress",true), paste=button("PASTE",false), clear=button("CLEAR",false), copy=button("COPY",false);
+    private boolean busy;
+    public static void main(String[] args) {
+        if(args.length==1 && args[0].equals("--self-test")) { DesktopTest.run(); return; }
+        SwingUtilities.invokeLater(()->new DesktopApp().show());
+    }
+    private static JTextArea area(boolean edit) {
+        JTextArea a=new JTextArea(5,36); a.setEditable(edit); a.setLineWrap(true); a.setWrapStyleWord(false);
+        a.setFont(new Font(Font.DIALOG,Font.PLAIN,17)); a.setForeground(INK);a.setBackground(BG);a.setCaretColor(MINT);a.setSelectionColor(new Color(0x37665e));a.setBorder(new EmptyBorder(10,10,10,10));return a;
+    }
+    private static JButton button(String name,boolean primary){JButton b=new JButton(name);b.setBackground(primary?MINT:CARD);b.setForeground(primary?DARK:INK);b.setFocusPainted(true);b.setFont(new Font(Font.DIALOG,Font.BOLD,13));return b;}
+    private static JPanel panel(LayoutManager lm){JPanel p=new JPanel(lm);p.setBackground(CARD);p.setBorder(new EmptyBorder(8,10,8,10));return p;}
+    private JPanel editor(JTextArea a,JLabel title,JLabel count,JButton... buttons){
+        JPanel p=panel(new BorderLayout(6,6)), head=new JPanel(new BorderLayout()), controls=new JPanel(new FlowLayout(FlowLayout.RIGHT,4,0));head.setOpaque(false);controls.setOpaque(false);title.setForeground(INK);head.add(title,BorderLayout.CENTER);for(JButton b:buttons)controls.add(b);head.add(controls,BorderLayout.EAST);p.add(head,BorderLayout.NORTH);p.add(new JScrollPane(a),BorderLayout.CENTER);count.setForeground(MUTED);p.add(count,BorderLayout.SOUTH);return p;
+    }
+    void show(){
+        frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);frame.setMinimumSize(new Dimension(560,510));
+        JPanel root=new JPanel(new BorderLayout(8,8));root.setBackground(BG);root.setBorder(new EmptyBorder(12,12,12,12));
+        JPanel header=panel(new BorderLayout());JButton brand=button("ParsPack · "+VERSION,false);brand.setHorizontalAlignment(SwingConstants.LEFT);brand.addActionListener(e->about());brand.setToolTipText("About ParsPack");header.add(brand,BorderLayout.WEST);JLabel privacy=new JLabel("OFFLINE · NO MESSAGE HISTORY");privacy.setForeground(MUTED);header.add(privacy,BorderLayout.EAST);root.add(header,BorderLayout.NORTH);
+        JPanel center=new JPanel(new GridBagLayout());center.setOpaque(false);GridBagConstraints c=new GridBagConstraints();c.gridx=0;c.weightx=1;c.fill=GridBagConstraints.BOTH;c.insets=new Insets(0,0,6,0);c.gridy=0;c.weighty=1;center.add(editor(input,inLabel,inCount,paste,clear),c);
+        JPanel controls=panel(new GridLayout(2,2,6,6));controls.add(mode);controls.add(alphabet);encryption.setBackground(CARD);encryption.setForeground(INK);controls.add(encryption);controls.add(action);c.gridy=1;c.weighty=0;center.add(controls,c);c.gridy=2;c.weighty=1;c.insets=new Insets(0,0,0,0);center.add(editor(output,outLabel,outCount,copy),c);root.add(center,BorderLayout.CENTER);stats.setForeground(MINT);root.add(stats,BorderLayout.SOUTH);
+        paste.addActionListener(e->{try{Object s=Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor);input.setText((String)s);input.setCaretPosition(0);}catch(Exception ex){error("Clipboard unavailable / کلیپ‌بورد در دسترس نیست");}});
+        clear.addActionListener(e->input.setText(""));copy.addActionListener(e->{try{Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(output.getText()),null);stats.setText("Copied / کپی شد");}catch(Exception ex){error("Clipboard unavailable");}});
+        input.getDocument().addDocumentListener(new DocumentListener(){public void insertUpdate(DocumentEvent e){changed();}public void removeUpdate(DocumentEvent e){changed();}public void changedUpdate(DocumentEvent e){changed();}});
+        mode.addActionListener(e->{refresh();invalidateResult();});alphabet.addActionListener(e->invalidateResult());encryption.addActionListener(e->{refresh();invalidateResult();});action.addActionListener(e->process());refresh();copy.setEnabled(false);frame.setContentPane(root);frame.setSize(760,690);frame.setLocationRelativeTo(null);frame.setVisible(true);
+    }
+    // GSM-7 default and extension tables; estimates only, not carrier billing.
+    static int smsParts(String s){
+        if(s.isEmpty())return 0;
+        String basic="@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+        String ext="\f^{}\\[~]|€";
+        int units=0;
+        for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(basic.indexOf(ch)>=0)units++;else if(ext.indexOf(ch)>=0)units+=2;else return s.length()<=70?1:(s.length()+66)/67;}
+        return units<=160?1:(units+152)/153;
+    }
+    private void about(){JOptionPane.showMessageDialog(frame,"ParsPack " + VERSION + "\nDesigned & Developed by Nima\nOffline by default.\nCompression is not encryption.","About ParsPack",JOptionPane.INFORMATION_MESSAGE);}
+    private void changed(){inCount.setText(input.getText().length()+" UTF-16 units · "+smsParts(input.getText())+" est. SMS*");invalidateResult();}
+    private void invalidateResult(){output.setText("");outCount.setText("0");stats.setText(" ");copy.setEnabled(false);}
+    private void refresh(){boolean d=mode.getSelectedIndex()==1;alphabet.setEnabled(!busy&&!d);encryption.setEnabled(!busy&&!d);inLabel.setText(d?"پیام دریافتی":"متن اصلی");outLabel.setText(d?"متن بازیابی‌شده":"پیام آماده ارسال");action.setText(d?"بازیابی / Restore":encryption.isSelected()?"Compress & Encrypt":"فشرده‌سازی / Compress");}
+    private void error(String msg){JOptionPane.showMessageDialog(frame,msg,"ParsPack",JOptionPane.WARNING_MESSAGE);}
+    private char[] password(boolean decode){
+        JPasswordField p=new JPasswordField(24);JCheckBox visible=new JCheckBox("Show password");char echo=p.getEchoChar();visible.addActionListener(e->p.setEchoChar(visible.isSelected()?(char)0:echo));JPanel panel=new JPanel(new BorderLayout(5,5));panel.add(new JLabel("Shared passphrase (not saved)"),BorderLayout.NORTH);panel.add(p,BorderLayout.CENTER);JPanel bottom=new JPanel(new FlowLayout(FlowLayout.LEFT));bottom.add(visible);if(!decode){JButton random=new JButton("Generate");random.addActionListener(e->p.setText(Codec.randomPassword()));bottom.add(random);}panel.add(bottom,BorderLayout.SOUTH);
+        int result=JOptionPane.showConfirmDialog(frame,panel,"Shared password",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE);char[] chars=p.getPassword();p.setText("");if(result!=JOptionPane.OK_OPTION||chars.length==0){Arrays.fill(chars,'\0');return null;}return chars;
+    }
+    private void setBusy(boolean b){busy=b;input.setEditable(!b);mode.setEnabled(!b);paste.setEnabled(!b);clear.setEnabled(!b);action.setEnabled(!b);refresh();}
+    private void process(){if(busy)return;final String s=input.getText();if(s.isEmpty()){error("Enter a message / متن را وارد کنید");return;}final boolean d=mode.getSelectedIndex()==1, fa=alphabet.getSelectedIndex()==1;final boolean secure;try{secure=d?Codec.isProtected(s):encryption.isSelected();}catch(Exception ex){error("Invalid message format / فرمت نامعتبر");return;}final char[] pass=secure?password(d):null;if(secure&&pass==null)return;invalidateResult();setBusy(true);stats.setText("Processing…");new SwingWorker<String,Void>(){
+        @Override protected String doInBackground() throws Exception{try{return transform(s,d,fa,secure,pass);}finally{if(pass!=null)Arrays.fill(pass,'\0');}}
+        @Override protected void done(){try{String r=get();output.setText(r);output.setCaretPosition(0);int before=smsParts(s),after=smsParts(r);outCount.setText(r.length()+" UTF-16 units · "+after+" est. SMS*");copy.setEnabled(!r.isEmpty());stats.setText(d?"Restored / بازیابی شد":(before+" → "+after+" estimated SMS*"+(after>=before?" · No segment savings":"")));}catch(Exception ex){stats.setText("Failed / ناموفق");error("Invalid message or incorrect password / پیام یا رمز نامعتبر");}finally{setBusy(false);}}
+        }.execute();}
+    static String transform(String text,boolean decode,boolean persian,boolean secure,char[] pass)throws Exception{return decode?Codec.decode(text,pass):secure?Codec.encodeProtected(text,persian,pass):persian?Codec.encode(text,true):Codec.encodeDense(text);}
+}
