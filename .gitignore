@@ -1,7 +1,7 @@
-.gradle/
-**/build/
-local.properties
-.idea/
-*.iml
+# Android signing keys
 *.jks
 *.keystore
+*.p12
+*.pfx
+key.properties
+keystore.properties
