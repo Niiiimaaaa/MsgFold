@@ -1,0 +1,23 @@
+case,original_sms_estimate,v0.1_chars,v1.0_chars,v0.1_sms,v1.0_sms
+Persian casual A,1,93,80,2,2
+Persian casual B,2,128,103,2,2
+Persian casual C,2,194,152,3,3
+Persian formal,2,208,160,4,3
+English A,1,172,108,3,2
+English B,1,173,133,3,2
+English C,1,176,120,3,2
+Mixed text,2,152,100,3,2
+URL,1,92,68,2,1
+Subscription URL,1,114,85,2,2
+Proxy address,1,68,50,1,1
+Proxy URL,1,116,84,2,2
+Random password,1,66,60,1,1
+UUID,1,68,61,1,1
+VLESS illustrative,3,220,159,4,3
+JSON,1,197,148,3,3
+Base64,1,111,92,2,2
+Hex,1,122,88,2,2
+Unicode and whitespace,1,132,106,2,2
+Repeated text,8,60,44,1,1
+Persian long,5,124,117,2,2
+English long,3,360,298,6,5

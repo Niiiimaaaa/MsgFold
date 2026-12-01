@@ -1,0 +1,1 @@
+PASS: 22 benchmark samples, 1000 full-wire random roundtrips, 5000 direct codec roundtrips, 3 max-size roundtrips, tamper checks, invalid Unicode; legacy fixture verified
