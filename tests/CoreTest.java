@@ -7,10 +7,10 @@ public class CoreTest {
   System.out.println("case | UTF16 chars | UTF8 bytes | compressed bytes | method | output chars | output SMS");
   for(int i=0;i<samples.length;i++){String s=samples[i],e=Codec.encode(s);if(!s.equals(Codec.decode(e)))throw new AssertionError("roundtrip "+i);Codec.Packed p=Codec.pack(s);System.out.printf("%d | %d | %d | %d | %s | %d | %d%n",i+1,s.length(),s.getBytes(StandardCharsets.UTF_8).length,p.data.length,p.methodName(),e.length(),Codec.smsParts(e));}
   Random rand=new Random(42);
-  for(int i=0;i<400;i++){StringBuilder s=new StringBuilder();for(int j=0,n=rand.nextInt(300);j<n;j++){int cp=rand.nextBoolean()?32+rand.nextInt(95):0x600+rand.nextInt(0x100);s.appendCodePoint(cp);}String e=Codec.encode(s.toString());if(!Codec.decode(e).equals(s.toString()))throw new AssertionError("random roundtrip");}
+  for(int i=0;i<400;i++){StringBuilder s=new StringBuilder();for(int j=0,n=rand.nextInt(300);j<n;j++){int cp=rand.nextBoolean()?32+rand.nextInt(95):0x600+rand.nextInt(0x100);s.appendCodePoint(cp);}String e=Codec.encode(s.toString());if(!Codec.decode(e).equals(s.toString()))throw new AssertionError("random roundtrip");if(!Codec.decode(Codec.encode(s.toString(),true)).equals(s.toString()))throw new AssertionError("Persian random roundtrip");}
   String e=Codec.encode("سلام");
   if(!e.equals(Codec.encode("سلام")))throw new AssertionError("deterministic encoding");
   boolean rejected=false;try{Codec.decode(e+"!");}catch(Exception x){rejected=true;}if(!rejected)throw new AssertionError("bad alphabet accepted");
-  System.out.println("PASS: 9 samples, 400 randomized roundtrips, deterministic output, invalid alphabet.");
+  System.out.println("PASS: 9 samples, 800 randomized roundtrips, deterministic output, invalid alphabet.");
  }
 }
