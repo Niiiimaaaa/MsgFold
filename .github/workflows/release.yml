@@ -1,0 +1,62 @@
+name: Build signed release APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Core tests
+        run: bash tests/run-core.sh
+      - name: Build unsigned release APK
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Sign and verify release APK
+        shell: bash
+        env:
+          PARSPACK_KEYSTORE_B64: ${{ secrets.PARSPACK_KEYSTORE_B64 }}
+          PARSPACK_STORE_PASSWORD: ${{ secrets.PARSPACK_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${PARSPACK_KEYSTORE_B64:?Missing PARSPACK_KEYSTORE_B64 secret}"
+          : "${PARSPACK_STORE_PASSWORD:?Missing PARSPACK_STORE_PASSWORD secret}"
+          umask 077
+          KEYSTORE=$(mktemp "$RUNNER_TEMP/parspack.XXXXXX.p12")
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$PARSPACK_KEYSTORE_B64" | base64 --decode > "$KEYSTORE"
+          unset PARSPACK_KEYSTORE_B64
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          VERSION=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p release-output
+          APK="release-output/ParsPack-v${VERSION}.apk"
+          "$TOOLS/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/parspack-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias parspack --ks-pass env:PARSPACK_STORE_PASSWORD --key-pass env:PARSPACK_STORE_PASSWORD --out "$APK" "$RUNNER_TEMP/parspack-aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$TOOLS/zipalign" -c 4 "$APK"
+          "$TOOLS/aapt" dump permissions "$APK" | tee "$RUNNER_TEMP/parspack-release-permissions.txt"
+          if grep -q 'uses-permission' "$RUNNER_TEMP/parspack-release-permissions.txt"; then
+            echo 'Unexpected Android permission in release APK' >&2
+            exit 1
+          fi
+          "$TOOLS/aapt" dump badging "$APK" | grep '^package:'
+          (cd release-output && sha256sum ./*.apk > SHA256SUMS.txt)
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParsPack-signed-release
+          path: release-output/*
+          if-no-files-found: error
+          retention-days: 30
