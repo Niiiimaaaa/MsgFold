@@ -11,9 +11,9 @@ import java.util.Arrays;
 
 /** Offline desktop interface. Uses the identical Android wire codec. No persistent data. */
 public final class DesktopApp {
-    private static final String VERSION="2.0.3";
+    private static final String VERSION="2.1.0";
     private static final Color BG=new Color(0x10151d), CARD=new Color(0x19232f), INK=new Color(0xeef4f7), MUTED=new Color(0x9caebd), MINT=new Color(0x85e0c3), DARK=new Color(0x102d27);
-    private final JFrame frame=new JFrame("ParsPack · " + VERSION);
+    private final JFrame frame=new JFrame("MsgFold · " + VERSION);
     private final JTextArea input=area(true), output=area(false);
     private final JLabel stats=new JLabel(" "), inLabel=new JLabel("متن اصلی"), outLabel=new JLabel("پیام آماده ارسال"), inCount=new JLabel("0"), outCount=new JLabel("0");
     private final JComboBox<String> mode=new JComboBox<>(new String[]{"فشرده‌سازی / Compress", "بازیابی / Restore"});
@@ -35,9 +35,11 @@ public final class DesktopApp {
         JPanel p=panel(new BorderLayout(6,6)), head=new JPanel(new BorderLayout()), controls=new JPanel(new FlowLayout(FlowLayout.RIGHT,4,0));head.setOpaque(false);controls.setOpaque(false);title.setForeground(INK);head.add(title,BorderLayout.CENTER);for(JButton b:buttons)controls.add(b);head.add(controls,BorderLayout.EAST);p.add(head,BorderLayout.NORTH);p.add(new JScrollPane(a),BorderLayout.CENTER);count.setForeground(MUTED);p.add(count,BorderLayout.SOUTH);return p;
     }
     void show(){
+        java.net.URL iconUrl=DesktopApp.class.getResource("/msgfold-icon.png");
+        if(iconUrl!=null) frame.setIconImage(new ImageIcon(iconUrl).getImage());
         frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);frame.setMinimumSize(new Dimension(560,510));
         JPanel root=new JPanel(new BorderLayout(8,8));root.setBackground(BG);root.setBorder(new EmptyBorder(12,12,12,12));
-        JPanel header=panel(new BorderLayout());JButton brand=button("ParsPack · "+VERSION,false);brand.setHorizontalAlignment(SwingConstants.LEFT);brand.addActionListener(e->about());brand.setToolTipText("About ParsPack");header.add(brand,BorderLayout.WEST);JLabel privacy=new JLabel("OFFLINE · NO MESSAGE HISTORY");privacy.setForeground(MUTED);header.add(privacy,BorderLayout.EAST);root.add(header,BorderLayout.NORTH);
+        JPanel header=panel(new BorderLayout());JButton brand=button("MsgFold · "+VERSION,false);brand.setHorizontalAlignment(SwingConstants.LEFT);brand.addActionListener(e->about());brand.setToolTipText("About MsgFold");header.add(brand,BorderLayout.WEST);JLabel privacy=new JLabel("OFFLINE · NO MESSAGE HISTORY");privacy.setForeground(MUTED);header.add(privacy,BorderLayout.EAST);root.add(header,BorderLayout.NORTH);
         JPanel center=new JPanel(new GridBagLayout());center.setOpaque(false);GridBagConstraints c=new GridBagConstraints();c.gridx=0;c.weightx=1;c.fill=GridBagConstraints.BOTH;c.insets=new Insets(0,0,6,0);c.gridy=0;c.weighty=1;center.add(editor(input,inLabel,inCount,paste,clear),c);
         JPanel controls=panel(new GridLayout(2,2,6,6));controls.add(mode);controls.add(alphabet);encryption.setBackground(CARD);encryption.setForeground(INK);controls.add(encryption);controls.add(action);c.gridy=1;c.weighty=0;center.add(controls,c);c.gridy=2;c.weighty=1;c.insets=new Insets(0,0,0,0);center.add(editor(output,outLabel,outCount,copy),c);root.add(center,BorderLayout.CENTER);stats.setForeground(MINT);root.add(stats,BorderLayout.SOUTH);
         paste.addActionListener(e->{try{Object s=Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor);input.setText((String)s);input.setCaretPosition(0);}catch(Exception ex){error("Clipboard unavailable / کلیپ‌بورد در دسترس نیست");}});
@@ -54,11 +56,11 @@ public final class DesktopApp {
         for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(basic.indexOf(ch)>=0)units++;else if(ext.indexOf(ch)>=0)units+=2;else return s.length()<=70?1:(s.length()+66)/67;}
         return units<=160?1:(units+152)/153;
     }
-    private void about(){JOptionPane.showMessageDialog(frame,"ParsPack " + VERSION + "\nDesigned & Developed by Nima\nOffline by default.\nCompression is not encryption.","About ParsPack",JOptionPane.INFORMATION_MESSAGE);}
+    private void about(){JOptionPane.showMessageDialog(frame,"MsgFold " + VERSION + "\nDesigned & Developed by Nima\nOffline by default.\nCompression is not encryption.","About MsgFold",JOptionPane.INFORMATION_MESSAGE);}
     private void changed(){inCount.setText(input.getText().length()+" UTF-16 units · "+smsParts(input.getText())+" est. SMS*");invalidateResult();}
     private void invalidateResult(){output.setText("");outCount.setText("0");stats.setText(" ");copy.setEnabled(false);}
     private void refresh(){boolean d=mode.getSelectedIndex()==1;alphabet.setEnabled(!busy&&!d);encryption.setEnabled(!busy&&!d);inLabel.setText(d?"پیام دریافتی":"متن اصلی");outLabel.setText(d?"متن بازیابی‌شده":"پیام آماده ارسال");action.setText(d?"بازیابی / Restore":encryption.isSelected()?"Compress & Encrypt":"فشرده‌سازی / Compress");}
-    private void error(String msg){JOptionPane.showMessageDialog(frame,msg,"ParsPack",JOptionPane.WARNING_MESSAGE);}
+    private void error(String msg){JOptionPane.showMessageDialog(frame,msg,"MsgFold",JOptionPane.WARNING_MESSAGE);}
     private char[] password(boolean decode){
         JPasswordField p=new JPasswordField(24);JCheckBox visible=new JCheckBox("Show password");char echo=p.getEchoChar();visible.addActionListener(e->p.setEchoChar(visible.isSelected()?(char)0:echo));JPanel panel=new JPanel(new BorderLayout(5,5));panel.add(new JLabel("Shared passphrase (not saved)"),BorderLayout.NORTH);panel.add(p,BorderLayout.CENTER);JPanel bottom=new JPanel(new FlowLayout(FlowLayout.LEFT));bottom.add(visible);if(!decode){JButton random=new JButton("Generate");random.addActionListener(e->p.setText(Codec.randomPassword()));bottom.add(random);}panel.add(bottom,BorderLayout.SOUTH);
         int result=JOptionPane.showConfirmDialog(frame,panel,"Shared password",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE);char[] chars=p.getPassword();p.setText("");if(result!=JOptionPane.OK_OPTION||chars.length==0){Arrays.fill(chars,'\0');return null;}return chars;

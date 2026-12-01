@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- New MsgFold identity and launcher artwork for Android and desktop.
+- Rename release artifacts and Windows executable.
+- Keep Android application ID, signing certificate, saved-passphrase identifiers and wire format unchanged.
+- Retain the MIT license and include it in desktop distributions.
+- No compression, encryption or permission changes.
+
 ## 2.0.3
 
 - Add discreet About and long-press creator credit: Nima.

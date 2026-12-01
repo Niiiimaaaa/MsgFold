@@ -11,4 +11,4 @@ if (-not $env:ANDROID_HOME -and -not (Test-Path 'local.properties')) {
 if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed.' }
 $apk = Join-Path $PSScriptRoot 'app\build\outputs\apk\debug\app-debug.apk'
 if (-not (Test-Path $apk)) { throw 'APK not found.' }
-Write-Host "APK: $apk"
+Write-Host "MsgFold APK: $apk"

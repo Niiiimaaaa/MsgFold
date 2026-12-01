@@ -7,7 +7,7 @@ public class UiTest {
  public static void main(String[] args)throws Exception{
   AtomicReference<DesktopApp> ref=new AtomicReference<>();
   String s="  سلام\r\nHello\t🙂  ";
-  SwingUtilities.invokeAndWait(()->{try{DesktopApp d=new DesktopApp();ref.set(d);d.show();JTextArea in=(JTextArea)field(d,"input");in.setText(s);if(!s.equals(in.getText()))throw new AssertionError("input altered");((JButton)field(d,"action")).doClick();}catch(Exception e){throw new RuntimeException(e);}});
+  SwingUtilities.invokeAndWait(()->{try{DesktopApp d=new DesktopApp();ref.set(d);d.show();JFrame window=(JFrame)field(d,"frame");if(!window.getTitle().equals("MsgFold · 2.1.0")||window.getIconImage()==null)throw new AssertionError("Brand or icon missing");JTextArea in=(JTextArea)field(d,"input");in.setText(s);if(!s.equals(in.getText()))throw new AssertionError("input altered");((JButton)field(d,"action")).doClick();}catch(Exception e){throw new RuntimeException(e);}});
   DesktopApp d=ref.get();String result="";
   for(int i=0;i<100;i++){AtomicReference<String> v=new AtomicReference<>();SwingUtilities.invokeAndWait(()->{try{v.set(((JTextArea)field(d,"output")).getText());}catch(Exception e){throw new RuntimeException(e);}});result=v.get();if(!result.isEmpty())break;Thread.sleep(100);}
   if(!s.equals(Codec.decode(result)))throw new AssertionError("UI result not reversible");

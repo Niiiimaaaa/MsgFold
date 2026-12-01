@@ -1,32 +1,18 @@
-[![Release](https://img.shields.io/github/v/release/Niiiimaaaa/ParsPack)](https://github.com/Niiiimaaaa/ParsPack/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Niiiimaaaa/ParsPack/total)](https://github.com/Niiiimaaaa/ParsPack/releases)
-[![License](https://img.shields.io/github/license/Niiiimaaaa/ParsPack)](LICENSE)
-![Android](https://img.shields.io/badge/Android-8.0%2B-green)
-![Windows](https://img.shields.io/badge/Windows-x64-blue)
-![Permissions](https://img.shields.io/badge/Permissions-Zero-green)
-![Internet](https://img.shields.io/badge/Internet-Not%20required-green)
-![Creator](https://img.shields.io/badge/Created%20by-Nima-purple)
+# MsgFold 2.1.0 — Offline Text Compression + Optional Encryption
 
-## Download
+<img src="assets/msgfold-icon.png" alt="MsgFold icon" width="120">
 
-[Download the latest release](https://github.com/Niiiimaaaa/ParsPack/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Niiiimaaaa/MsgFold)](https://github.com/Niiiimaaaa/MsgFold/releases/latest) [![Downloads](https://img.shields.io/github/downloads/Niiiimaaaa/MsgFold/total)](https://github.com/Niiiimaaaa/MsgFold/releases) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Android APK](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-v2.0.3.apk) |
-[Windows Portable](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-Windows-x64-v2.0.3.zip) |
-[Desktop JAR](https://github.com/Niiiimaaaa/ParsPack/releases/latest/download/ParsPack-Desktop-v2.0.3.jar)
+**[Download the latest release](https://github.com/Niiiimaaaa/MsgFold/releases/latest)** · [راهنمای فارسی](README.fa.md)
 
-[راهنمای فارسی](README.fa.md)
-
----
-# ParsPack 2.0.3 — Offline Text Compression + Optional Encryption
-
-**Created by Nima.** Android + desktop, fully offline. Tap the Android brand header for About, or long-press for a discreet creator credit. The typing-focus layout and wire format are unchanged.
+**Created by Nima.** Android + desktop, fully offline. More message. Less space. Tap the Android brand header for About, or long-press for a discreet creator credit. The typing-focus layout and wire format are unchanged.
 
 **Desktop:** [Windows portable package and Java JAR instructions](desktop/README.md). Desktop uses the same codec, accepts both alphabets and optional encryption, and does not persist passwords.
 
 [راهنمای فارسی](README.fa.md) · [Changelog](CHANGELOG.md)
 
-ParsPack is an Android utility for lossless compression of Persian, English, URLs, structured text and arbitrary valid Unicode. It copies encoded text to your clipboard for manual delivery by ordinary text SMS or another app. **No Android permissions, no Internet dependency, no binary SMS, no SMS sending/reading, no saved messages; optional locally saved passphrase.** Android 8+.
+MsgFold is an Android utility for lossless compression of Persian, English, URLs, structured text and arbitrary valid Unicode. It copies encoded text to your clipboard for manual delivery by ordinary text SMS or another app. **No Android permissions, no Internet dependency, no binary SMS, no SMS sending/reading, no saved messages; optional locally saved passphrase.** Android 8+.
 
 ## Use
 
@@ -64,4 +50,4 @@ Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. `bash tests/run-core.sh` runs JV
 
 The tests exercise 3,800 randomized plain wire roundtrips, 5,000 direct previous-codec tests, 2,400 direct PPM roundtrips, 80 seeded PPM truncation rejection tests, eight PPM size-limit roundtrips, eight protected roundtrips with both output modes and four passphrase types, six protected new-codec roundtrips, two legacy v2 encrypted fixtures, rejection of wrong/missing passwords and altered encrypted frames, fresh salts, boundaries, and legacy plain decoding. `tests/FinalBenchmark.java` measures four modes on 42 synthetic inputs; see `tests/final-benchmark.csv` and `tests/final-comparison.csv`. These are engineering fixtures, not a representative corpus or statistical population. The original vocabulary was already tuned for some earlier fixtures. The 20 added holdout messages were not used to construct the PPM priors. No private message is included in the repository.
 
-JVM tests were run using OpenJDK 21 (source/API compilation target 17); Android APK compilation, on-device password entry and Keystore, and real carrier transmission of this version have not been verified in this environment. No Brotli, Zstandard, or external trained language model is included. The maintainer reported successful on-device operation of 2.0.0; the maintainer also reported successful 2.0.1 layout with the keyboard closed, but limited input space with it open. The maintainer subsequently reported successful 2.0.2 keyboard behavior. The 2.0.3 About interactions, signed APK, Windows package and cross-device interoperability still require CI and on-device verification. The desktop JAR passed shared-codec tests and a Swing smoke test on Linux. This source is not an independently validated release APK. See RELEASE.md for signing and publishing instructions.
+JVM tests were run using OpenJDK 21 (source/API compilation target 17); Android APK compilation, on-device password entry and Keystore, and real carrier transmission of this version have not been verified in this environment. No Brotli, Zstandard, or external trained language model is included. The maintainer reported successful on-device operation of 2.0.0; the maintainer also reported successful 2.0.1 layout with the keyboard closed, but limited input space with it open. The maintainer subsequently reported successful 2.0.2 keyboard behavior. The maintainer built and published 2.0.3. The 2.1.0 rebrand preserves the Android application ID, saved-passphrase identifiers, signing identity and byte-exact wire protocol. New Android and Windows builds and on-device checks are required. The desktop JAR passed shared-codec tests and a Swing smoke test on Linux. This source is not an independently validated release APK. See RELEASE.md for signing and publishing instructions.

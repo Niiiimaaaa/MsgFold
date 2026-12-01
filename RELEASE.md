@@ -1,10 +1,12 @@
-# Publishing ParsPack
+# Publishing MsgFold
 
-## 1. Test the 2.0.3 UI
+## 1. Test the 2.1.0 UI
 
-Use the existing `Build test APK` workflow. Install the latest debug artifact on both devices. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The 2.0.0 wire format is unchanged. With the main editor focused and the soft keyboard open, check that only the input panel, its buttons, counter and Done typing are visible. Close the keyboard both with Done typing and system Back; verify that both encode and restore layouts return, long text and cursor position remain intact, and no keyboard is needed for Paste. Check the password dialog separately. Outer scrolling is retained on extremely short windows. The maintainer reported that the 2.0.2 keyboard UI works well. Verify the 2.0.3 About dialog and long-press credit on the device; neither adds permanent screen height.
+Use the existing `Build test APK` workflow. Install the latest debug artifact on both devices. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The 2.0.0 wire format is unchanged. With the main editor focused and the soft keyboard open, check that only the input panel, its buttons, counter and Done typing are visible. Close the keyboard both with Done typing and system Back; verify that both encode and restore layouts return, long text and cursor position remain intact, and no keyboard is needed for Paste. Check the password dialog separately. Outer scrolling is retained on extremely short windows. The maintainer reported that the 2.0.2 keyboard UI works well. Verify the 2.1.0 About dialog and long-press credit on the device; neither adds permanent screen height.
 
-## 2. Create and keep a private signing key
+## 2. Reuse the existing private signing key
+
+**Existing maintainer: skip key generation and secret setup if already configured. Never replace the existing signing key.** The historical filename, alias and secret names below are intentional compatibility identifiers.
 
 Use a trusted local computer with Java 17 or a compatible JDK (Android Studio and the Android SDK are not needed for this step). From a private folder **outside the repository**, run:
 
@@ -24,14 +26,14 @@ Create repository secret `PARSPACK_KEYSTORE_B64` and paste it into the secret va
 
 ## 3. Build the signed APK online
 
-Add `.github/workflows/release.yml` to the actual hidden `.github` folder (not `github`). It runs only manually on main. Actions → Build signed release APK → Run workflow → main. It runs the Java tests, builds an unsigned release, aligns and signs it with your key, verifies the signature and checks that no Android permissions are requested. It uploads `ParsPack-signed-release` containing the signed APK and `SHA256SUMS.txt`. It does not publish automatically. This workflow has not yet been executed in GitHub; review its logs before using the APK.
+Add `.github/workflows/release.yml` to the actual hidden `.github` folder (not `github`). It runs only manually on main. Actions → Build signed release APK → Run workflow → main. It runs the Java tests, builds an unsigned release, aligns and signs it with your key, verifies the signature and checks that no Android permissions are requested. It uploads `MsgFold-signed-release` containing the signed APK and `SHA256SUMS.txt`. It does not publish automatically. Review the new build logs before using the APK.
 
 Download and extract the artifact. A debug APK signed with a different certificate cannot be upgraded in-place; uninstall it before installing the release APK, only after retaining any saved shared passphrase outside the app. Uninstalling clears private app data. Verify the signed APK on both devices before publishing. Retain the same signing key for future releases.
 
 ## 4. Build desktop assets
 
-After committing both workflows and all source, Actions → Build Windows desktop app → Run workflow → main. Download `ParsPack-desktop-release` from the successful run. Extract the artifact; verify the Windows portable ZIP by extracting its entire folder and launching ParsPack.exe on Windows x64. Test Android-to-desktop and desktop-to-Android, both alphabets, with and without encryption, including a Unicode passphrase. Verify the correct SHA-256 for each downloaded asset. Desktop needs no Android signing key, and the Windows package is not Authenticode-signed. For JAR usage see [desktop/README.md](desktop/README.md).
+After committing both workflows and all source, Actions → Build Windows desktop app → Run workflow → main. Download `MsgFold-desktop-release` from the successful run. Extract the artifact; verify the Windows portable ZIP by extracting its entire folder and launching MsgFold.exe on Windows x64. Test Android-to-desktop and desktop-to-Android, both alphabets, with and without encryption, including a Unicode passphrase. Verify the correct SHA-256 for each downloaded asset. Desktop needs no Android signing key, and the Windows package is not Authenticode-signed. For JAR usage see [desktop/README.md](desktop/README.md).
 
 ## 5. Publish
 
-Open the repository's Releases → Draft a new release. Create tag `v2.0.3` targeting the exact tested source commit (not an unrelated later main commit). Title `ParsPack v2.0.3 — First Public Release`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the Android artifact ZIP), plus the tested desktop portable ZIP, JAR and `SHA256SUMS-desktop.txt` (not the desktop outer artifact ZIP). Ensure both builds correspond to the same source commit. Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. If an open-source license is desired, decide on a license and add it before tagging; a public repository alone does not grant a general open-source license.
+Open the repository's Releases → Draft a new release. Create tag `v2.1.0` targeting the exact tested source commit (not an unrelated later main commit). Title `MsgFold v2.1.0 — New identity`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the Android artifact ZIP), plus the tested desktop portable ZIP, JAR and `SHA256SUMS-desktop.txt` (not the desktop outer artifact ZIP). Ensure both builds correspond to the same source commit. Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. The project uses the MIT License; retain the license and bundled runtime notices.
