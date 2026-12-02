@@ -1,49 +1,224 @@
-# MsgFold 3.1.0 — Offline Text Compression + Optional Encryption
+<p align="center">
+  <img src="assets/msgfold-icon.png" alt="MsgFold app icon" width="120">
+</p>
 
-**3.1.0 release candidate:** Up to 40 adaptive lossless paths (32 existing + 8 new), with frozen bilingual word-token dictionaries and alternative integer context mixing. Empty counters are blank; results show estimates for both Persian and English output. About offers v3.1+, v3.0.x and v2.0–v2.1 compatibility. See [RESEARCH-V31.md](RESEARCH-V31.md) for reproducible measurements and limitations. The published v2.1.0 release remains the stable version until signed APK and Windows tests pass.
+<h1 align="center">MsgFold</h1>
+<p align="center"><strong>More message. Less space.</strong></p>
+<p align="center">Offline lossless text compression · Optional encryption · Android &amp; Desktop</p>
+<p align="center">Created by <strong>Nima</strong></p>
 
-<img src="assets/msgfold-icon.png" alt="MsgFold icon" width="120">
+[![Release](https://img.shields.io/github/v/release/Niiiimaaaa/MsgFold)](https://github.com/Niiiimaaaa/MsgFold/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Niiiimaaaa/MsgFold/total)](https://github.com/Niiiimaaaa/MsgFold/releases)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
+![Windows](https://img.shields.io/badge/Windows-x64-0078D4)
+![Java](https://img.shields.io/badge/Java-17%2B-orange)
+![Permissions](https://img.shields.io/badge/Android%20permissions-Zero-green)
+![Offline](https://img.shields.io/badge/Runtime-Offline-00897B)
 
-[![Release](https://img.shields.io/github/v/release/Niiiimaaaa/MsgFold)](https://github.com/Niiiimaaaa/MsgFold/releases/latest) [![Downloads](https://img.shields.io/github/downloads/Niiiimaaaa/MsgFold/total)](https://github.com/Niiiimaaaa/MsgFold/releases) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+**English** · [فارسی](README.fa.md) · [Changelog](CHANGELOG.md) · [Latest release](https://github.com/Niiiimaaaa/MsgFold/releases/latest)
 
-**[Download the latest release](https://github.com/Niiiimaaaa/MsgFold/releases/latest)** · [راهنمای فارسی](README.fa.md)
+## Overview
 
-**Created by Nima.** Android + desktop, fully offline. More message. Less space. Tap the Android brand header for About, or long-press for a discreet creator credit. The typing-focus layout is unchanged. The new codecs use distinct IDs; old formats remain readable.
+MsgFold is a free, open-source utility for compressing text into a transferable string and restoring it without losing the original content. It is designed particularly for short messages, Persian and English text, URLs and structured text, including situations where an Internet connection is unavailable.
 
-**Desktop:** [Windows portable package and Java JAR instructions](desktop/README.md). Desktop uses the same codec, accepts both alphabets and optional encryption, and does not persist passwords.
+The app does not send or receive SMS itself. Copy its output and send it manually through your ordinary SMS app or another text channel. The recipient pastes the received string into MsgFold to restore it. Both parties must support the outgoing message format. Optional encryption adds confidentiality and authentication to supported protected frames.
 
-[راهنمای فارسی](README.fa.md) · [Changelog](CHANGELOG.md)
+Android and desktop share the same Java codec. The Android app requests no permissions and the desktop app does not require network services. No message history is maintained by MsgFold.
 
-MsgFold is an Android utility for lossless compression of Persian, English, URLs, structured text and arbitrary valid Unicode. It copies encoded text to your clipboard for manual delivery by ordinary text SMS or another app. **No Android permissions, no Internet dependency, no binary SMS, no SMS sending/reading, no saved messages; optional locally saved passphrase.** Android 8+.
+## Downloads
 
-## Use
+**[Download the latest public release](https://github.com/Niiiimaaaa/MsgFold/releases/latest)**
 
-Version 2.0.2 adds automatic typing focus mode. While the main input has focus and the software keyboard is visible, the header, mode switches, compression controls and output panel are temporarily hidden so the input can use the available height. Paste, Clear, text count and a Done typing button remain available. Closing the keyboard restores the normal layout without replacing the input or changing compression settings. On very short windows the outer scroll remains available. This feature did not change the message format in 2.0.2.
+The following files correspond to v3.1.0 and become available when that release is published. If the release is not yet available, use the latest public release above.
 
-1. Install the same version on both devices. Enter or PASTE the original text.
-2. Select exactly one output mode: English GSM-85 (default, ASCII letters plus GSM-7 punctuation/digits) or Persian Adaptive (32 Persian letters and, when smaller, ten Persian digits). Compatibility mode uses only the original Base32.
-3. Leave encryption OFF for minimum size, or turn it ON and enter a nonempty shared passphrase. Manual passwords are not trimmed or padded; spaces and letter case matter. Use a long randomly generated or high-entropy memorized passphrase. Random mode generates 24 random bytes represented as 32 URL-safe ASCII characters. Both users must know exactly the same password. Do not send passwords alongside messages.
-4. Press Compress, inspect character counts and Android SMS segment estimates, then COPY. Send the string exactly; do not modify or add text. Base85 punctuation and Persian digits may be altered by some messaging apps. If necessary use the Persian output in Compatibility mode (letters-only Base32). In Restore mode, paste the received string; the application detects encoding and whether a passphrase is needed. Enter the same password if requested.
-5. By default the password is requested per operation. Optionally select Save password, or use KEY to set, change or remove a saved password. The passphrase is encrypted with an Android Keystore AES-GCM wrapping key and only ciphertext is stored in app-private preferences; no storage permission is needed. Backup and transfer of preferences are disabled. The saved passphrase is automatically used for protected messages, and a failed restore can prompt for a different password. The optional key-copy button writes it to the system clipboard explicitly; avoid using that button if you want a memory-only workflow. Clear the clipboard after use. The application cannot guarantee that keyboards, clipboard managers, accessibility services or a compromised OS never retain a password.
+| Platform | Download v3.1.0 | Requirements |
+|---|---|---|
+| Android | [Signed APK](https://github.com/Niiiimaaaa/MsgFold/releases/download/v3.1.0/MsgFold-v3.1.0.apk) | Android 8.0+ (API 26+) |
+| Windows | [Portable ZIP](https://github.com/Niiiimaaaa/MsgFold/releases/download/v3.1.0/MsgFold-Windows-x64-v3.1.0.zip) | Windows x64; Java runtime included |
+| Windows / Linux / macOS | [Desktop JAR](https://github.com/Niiiimaaaa/MsgFold/releases/download/v3.1.0/MsgFold-Desktop-v3.1.0.jar) | Java 17+ and graphical desktop |
 
-Compression-only output is **not encryption**. Anyone who knows the public format can recover it, and there is no integrity protection. New encrypted output uses AES-256-GCM with a 96-bit tag (see security tradeoff below). Weak passwords can still be guessed offline. Encryption does not hide sender/recipient metadata, message length or traffic. If confidentiality is required, do not accept a plaintext replacement as if it were authenticated. This project has not undergone independent security review.
+SHA-256 checksums are included with the release assets. Download from the official repository and verify the corresponding file before running it.
 
-## Compression and output
+## Features in v3.1.0
 
-**3.0.0 release candidate:** 32 bounded adaptive candidates, including the four v2.2 research paths and four new integer context-mixture arithmetic models. The models interpolate order 0–3 distributions rather than using discrete PPM escapes. Their priors are the frozen v2.2 synthetic profiles; no real corpus is shipped. Persian Adaptive chooses the shorter of the original Base32 and the new Base42 (32 letters + 10 Persian digits). English retains GSM-85. Compatibility mode in About limits outgoing methods to the original 24 and uses Base32 for Persian, enabling exchange with v2.0–v2.1 clients. The historical v3.0 mode requires both peers to understand v3.0; use the v3.0.x compatibility setting in v3.1. Prior supported frames can be read in either mode. The compatibility setting is session-local. See [RESEARCH-V3.md](RESEARCH-V3.md) for measured results and release gates.
+- Up to **40 adaptive lossless compression paths** for eligible inputs, including raw fallback, DEFLATE, dictionaries, bit-packed text, structural tokens, Unicode mapping, arithmetic coding, PPM-style models, context mixing and bilingual word tokens.
+- Persian, English and mixed Unicode input; original whitespace, case and valid Unicode are preserved.
+- Persian Adaptive output (Base32/Base42) and English GSM-85 output.
+- Optional AES-256-GCM authenticated encryption and shared passphrases.
+- Manual passwords and random password generation; optional Android Keystore-protected password storage.
+- Automatic detection of supported incoming encodings and protected frames.
+- Side-by-side estimated Persian and English SMS counts using the same selected payload.
+- Three outgoing compatibility profiles for communicating with previous versions.
+- Automatic typing focus mode on Android; independent text scrolling; blank counters when fields are empty.
+- Android and desktop interoperability; a portable Windows distribution and cross-platform JAR.
+- No Internet dependency, Android permissions, SMS access, advertisements, analytics, or message history.
 
-**2.2.0 research preview:** 28 candidate paths, adding four frozen language-biased PPM profiles (mapped Persian/English order 3 and compact Persian/English order 2). They use additional original synthetic material, not large-scale real language corpora. The new paths are bounded to 4–4096 input/intermediate bytes; the original 24 are unchanged. The original modes always remain candidates. Use About → Compatibility with v2.0–v2.1 to restrict outgoing messages to the old 24 methods, including encrypted messages. This setting lasts for the current app instance. Both peers must understand the chosen wire IDs; v3 IDs and Base42 require 3.0.0 or later, and v3.1 IDs require 3.1.0 or later. All previously supported frames remain decodable. See [RESEARCH.md](RESEARCH.md) for limitations, sources and measured results.
+## Installation
 
+### Android
 
-The original 24 reversible candidates: the previous 16 paths (RAW, raw DEFLATE, two dictionary DEFLATE modes, phrase tokens, compact structural tokens, compact+DEFLATE, three bit-packed text tables, two order-1 arithmetic paths, compact Unicode mapping, map+DEFLATE, map+dictionary DEFLATE, map+arithmetic), plus eight prediction-by-partial-matching (PPM-style) arithmetic paths. The latter use Unicode-mapped or compact-tokenized data, order 0, 1, 2 or 3 contexts, escape backoff with exclusion, and deterministic adaptation. The frozen priors use the existing vocabulary and original synthetic generic sentences. They are **not a trained corpus-scale model**. New paths are tried for inputs of 4–8192 UTF-8 bytes when their intermediate data also fit the 8192-byte bound. Larger inputs still use the original 16 bounded candidates. This limits CPU and memory use on older Android phones. No external runtime dependencies, models or network calls.
+1. Download the signed APK from the release page.
+2. Open it using Android's package installer and approve installation if prompted. Android may require permission for the installer to install apps from that source; MsgFold itself requests no Android permissions.
+3. For an update, install over the previous official signed version. The package ID and official signing certificate are preserved, and the version code increases. If Android rejects the update, check the installed app's signing certificate and version before uninstalling. A debug build can have a different signature; uninstalling removes private app data, including any saved passphrase.
 
-The same compressor is used for protected and unprotected modes. New v3.1 paths must save at least two payload bytes against an older short-header candidate, accounting conservatively for their extra GSM-85 escape/header overhead. All old paths remain available. The final length estimates for both alphabets are displayed without encrypting twice. No claim of global optimality or guaranteed 5:1 ratio: arbitrary random strings may be incompressible, and encoding/encryption can expand them. The program does not silently send plaintext or switch the selected alphabet. The UI warns when output does not reduce SMS count or grows in length. Android SmsMessage.calculateLength estimates segments; actual tariffs, delivery and punctuation preservation must be tested with the carrier. If no savings occur, send the original text separately only if privacy is unnecessary.
+### Windows Portable
 
-### Security tradeoff
+Extract the **entire** ZIP archive to a folder, then run `MsgFold.exe`. Keep the `app` and `runtime` folders and included license notices with the executable. No separate Java installation is required. The Windows executable is not Authenticode-signed; Windows may display a SmartScreen warning. Verify its origin and checksum.
 
-New protected frames use AES-256-GCM with a 96-bit authentication tag instead of the earlier draft's 128-bit tag. This saves four transmitted bytes; the authentication margin is correspondingly lower. The full 16-byte random salt and PBKDF2-HMAC-SHA256 with 600,000 iterations are retained. The domain-separated KDF prevents reuse of the old protocol's derived key. This is not a security audit. For a manually chosen short password, offline guessing remains possible. Plain frames have no authentication; malformed-input tests are not evidence of universal corruption detection.
+### Java (Windows, Linux and macOS)
 
-## Wire specification
+Install Java 17 or newer, then open a terminal in the JAR's directory:
+
+```sh
+java -jar MsgFold-Desktop-v3.1.0.jar
+```
+
+Run the built-in desktop codec test with:
+
+```sh
+java -jar MsgFold-Desktop-v3.1.0.jar --self-test
+```
+
+See [desktop/README.md](desktop/README.md) for additional desktop instructions.
+
+## How to use
+
+### Compress and send
+
+1. Select **Compress** / فشرده‌سازی and type or paste the original message in the upper field.
+2. Choose **English (GSM-85)** or **Persian Adaptive** output. The selection controls the encoded representation, not the language of the original text.
+3. Keep encryption off for minimum overhead, or enable it and enter a nonempty shared passphrase. Both parties need exactly the same passphrase, including spaces and case.
+4. Press Compress, inspect the output and the estimated SMS counts for both alphabets. If another output alphabet is preferable, select it and compress again.
+5. Press COPY and send the resulting string without altering its characters, digits, punctuation or spacing. Do not send the password alongside it.
+
+### Restore a received message
+
+1. Select **Restore** / بازیابی and paste the received string into the upper field.
+2. Press the restore button. The app detects supported incoming formats automatically.
+3. If encryption is detected, enter the same shared password when requested (or use the previously saved Android password).
+4. Read or copy the restored text in the lower field.
+
+### Passphrases and typing
+
+- Android's **KEY** dialog lets you set, change or remove an optional saved passphrase. Saved passphrases are wrapped with an Android Keystore AES-GCM key and ciphertext is stored in app-private preferences; app backup/transfer is disabled. A saved password can be reused automatically and a different password can be requested after a failed restore.
+- Desktop requests the passphrase per operation and does not persist it to disk. A manually chosen passphrase is not trimmed or padded. Random generation uses 24 random bytes represented by 32 URL-safe ASCII characters.
+- When the Android input editor is focused and the soft keyboard appears, the header, middle controls and output panel are temporarily hidden. Paste, Clear, text count and Done typing remain available. Closing the keyboard restores the normal layout. Extremely short windows retain outer scrolling.
+- Tap the Android brand header to open About; long-press it to see the creator credit. The compatibility selector is in About.
+
+## Compatibility
+
+Choose the outgoing profile in **About → Version compatibility** according to the receiving device:
+
+| Profile | Eligible compression paths | Recipient |
+|---|---:|---|
+| Advanced (default) | 40 | v3.1.0 or later with matching format support |
+| Compatibility — v3.0.x | 32 | v3.0.x |
+| Compatibility — v2.0–v2.1 | 24 | v2.0–v2.1; Persian output uses Base32 only |
+
+The profile lasts for the current app instance. It restricts outgoing encoding only; the decoder still accepts all supported older formats. Supported historical plain and draft v2 protected frames can be restored; old v1.0 encrypted frames are not supported. New formats cannot be decoded by an older app unless an appropriate outgoing compatibility profile was selected on the sender.
+
+## Compression and SMS estimates
+
+The engine evaluates bounded reversible candidates and selects a small payload among the eligible paths. It accounts conservatively for the additional header overhead of new v3.1 formats. The same compressor is used with and without encryption. Some methods are limited to shorter inputs and intermediates to bound resource consumption. Maximum original input is 100,000 UTF-8 bytes.
+
+| Output | Representation | Typical single / concatenated SMS capacity |
+|---|---|---|
+| English GSM-85 | 85 printable characters from the basic GSM-7 alphabet; a custom radix-85 encoding, not an SMS standard called GSM-85 | 160 / 153 septets |
+| Persian Adaptive | 32 Persian letters, or 32 letters plus 10 Persian digits when the complete Base42 result is shorter | 70 / 67 UTF-16 code units |
+
+These are common SMS capacities, not guarantees. Android uses `SmsMessage.calculateLength` for the selected message; desktop uses standard capacity estimates. Actual segmentation, billing and character preservation depend on the sending app, carrier and network. Some channels may alter punctuation or digits. Test a real round trip with your carrier; use the v2-compatible Persian output if Persian digits are modified in transit. A smaller output does not necessarily mean a cheaper SMS. Compare segment counts using your actual operator tariffs.
+
+The app never automatically sends the original plaintext or silently switches the selected alphabet. Encoding and encryption have overhead; short or high-entropy inputs may become longer. Compression alone is not encryption. A fixed 3:1 or 5:1 ratio is not guaranteed.
+
+## Benchmarks
+
+The following figures are aggregate **synthetic engineering fixture** results, not carrier measurements or a representative language corpus.
+
+### v3.1.0 vs v3.0.0 (142 inputs)
+
+| Metric | v3.0.0 | v3.1.0 |
+|---|---:|---:|
+| Packed payload bytes | 5,352 | 5,298 |
+| Persian, plain — characters | 8,419 | 8,338 |
+| English, plain — characters | 6,886 | 6,834 |
+| Persian, encrypted — characters | 14,384 | 14,303 |
+| English, encrypted — characters | 11,856 | 11,804 |
+| Persian, plain — estimated SMS | 169 | 168 |
+| English, plain — estimated SMS | 142 | 142 |
+| Persian, encrypted — estimated SMS | 284 | 283 |
+| English, encrypted — estimated SMS | 145 | 144 |
+
+12 of 142 payloads improved; no regression was observed in the compared metrics on this set. Aggregate payload size decreased by approximately 1.01% versus v3.0.0. The v3.0.0 report separately compares 102 inputs with v2.1.0: Persian plain estimated SMS decreased from 149 to 126. These are separate comparisons, not a direct 142-input v2.1.0 vs v3.1.0 test.
+
+Plain output lengths use actual encoders. Protected lengths in the benchmark are derived from fixed frame sizes and checked by dedicated encrypted-frame tests. Real-world savings, mobile latency and peak memory are not established by these figures.
+
+- [v3.1 engineering report](RESEARCH-V31.md) and [benchmark CSV](tests/v31-benchmark.csv)
+- [v3 research report](RESEARCH-V3.md) and [benchmark CSV](tests/v3-benchmark.csv)
+- [v3.1 test results](tests/v31-test-results.txt)
+
+## Security and privacy
+
+| Parameter | Value |
+|---|---|
+| Encryption | Optional AES-256-GCM |
+| KDF | PBKDF2-HMAC-SHA256, 600,000 iterations |
+| Random salt | 128 bits (16 bytes) |
+| Authentication tag | 96 bits (12 bytes) |
+| Fixed protected binary-frame overhead | 29 bytes, before textual encoding |
+| Android passphrase storage | Optional Android Keystore-protected local storage |
+| Desktop passphrase storage | No persistent storage by MsgFold |
+
+The 96-bit tag reduces overhead compared with a 128-bit tag but also reduces the authentication margin. Use a strong random or high-entropy memorized passphrase; weak passwords can be guessed offline. Unencrypted messages have no confidentiality or cryptographic authentication. Anyone with the public decoder can restore them. Encryption does not hide sender/recipient metadata, message length or traffic patterns. The app cannot guarantee that keyboards, clipboard history, accessibility services or a compromised operating system do not retain data. Clear sensitive clipboard contents after use and avoid copying passwords if you prefer a memory-only workflow.
+
+**No independent security audit has been completed.** Automated round-trip and tampering tests are not a substitute for one. Do not treat MsgFold as an independently audited secure messenger.
+
+Official Android APKs use the existing RSA-3072 signing certificate. Its SHA-256 certificate fingerprint (not the APK file hash) is:
+
+```text
+25605c6d9d8e0cd7e96a423ad814c27c017bcdb3dee8336b31f385f0f6e9cfe1
+```
+
+To verify a file hash on Windows, use `Get-FileHash -Algorithm SHA256 <filename>` in PowerShell; on Linux use `sha256sum <filename>`; on macOS use `shasum -a 256 <filename>`. Compare against the corresponding published checksum file. For APK signature verification use Android SDK `apksigner verify --verbose --print-certs` with the APK path.
+
+## Build from source
+
+Requirements for Android: JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Gradle 8.9, Android Gradle Plugin 8.7.3. Minimum Android API 26; target SDK 34. No external runtime libraries or downloaded language model are required.
+
+```sh
+git clone https://github.com/Niiiimaaaa/MsgFold.git
+cd MsgFold
+bash tests/run-core.sh
+gradle --no-daemon :app:assembleDebug
+```
+
+On Windows you may use `BUILD.ps1` with the required JDK, Gradle and SDK configured. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Alternatively open the project in Android Studio.
+
+For Windows desktop, use JDK 17+ with `jpackage` and run from the project root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File desktop/build.ps1
+```
+
+The script builds and tests the JAR, then packages the Windows x64 app image with its runtime and writes release assets under `desktop/build/`.
+
+### GitHub Actions
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| Build test APK | Push / manual | JVM tests, debug APK, permission check |
+| Build signed release APK | Manual on main | Tests, signed APK, certificate and permission checks, checksum |
+| Build Windows desktop app | Manual | JAR tests, portable Windows package, checksums |
+| Research corpus compression | Manual | Experimental dataset preparation and held-out reports; does not change the app |
+
+Artifacts are downloadable from the corresponding successful Actions run. They are not automatically published as releases. Use the same tested commit for all release assets. Maintainers should reuse the original private signing key and configured secrets; never commit them. See [RELEASE.md](RELEASE.md) for the full release checklist and signing instructions.
+
+## Architecture and protocol
+
+The Android and desktop applications share `Codec.java`, `Compact.java`, `BitText.java` and `ArithmeticText.java` under [`app/src/main/java/ir/parspack/sms`](app/src/main/java/ir/parspack/sms). The Android UI and `KeyVault.java` are platform-specific. Desktop sources are in [`desktop/src`](desktop/src). The historic Android application ID `ir.parspack.sms` and legacy internal identifiers are preserved intentionally for upgrade, saved-password and wire compatibility. Do not rename or change immutable protocol constants just to match the brand.
+
+<details>
+<summary>Wire format specification (historical formats and v3.1)</summary>
 
 Max original input: 100,000 UTF-8 bytes. No Unicode normalization or whitespace removal of original text. Existing method IDs 0–15 and their dictionaries are frozen. Additional method IDs 16–23 map to MAP-PPM1, MAP-PPM2, COMPACT-PPM1, COMPACT-PPM2, MAP-PPM0, MAP-PPM3, COMPACT-PPM0, COMPACT-PPM3 in that order. See Codec.java and ArithmeticText.java for immutable tables and byte-exact implementations. PPM payload begins with a varint uncompressed intermediate byte length, then arithmetic bitstream; canonical re-encoding is checked on decode. PpmText is intentionally a package-private class in ArithmeticText.java to retain compatibility with the earlier CI command's explicit source list.
 
@@ -59,23 +234,11 @@ Methods 24–27 are FA-MAP-PPM3, EN-MAP-PPM3, FA-COMPACT-PPM2, EN-COMPACT-PPM2, 
 
 Methods 28–31: FA-MAP-MIX, EN-MAP-MIX, FA-COMPACT-MIX, EN-COMPACT-MIX. Plain byte headers 0x24–0x27, English prefixes `ABCD`; protected byte headers 0x9C–0x9F, English prefixes `EFGH`. These uppercase prefixes do not overlap previously supported initial Base64 header characters. The existing arithmetic range coder uses deterministic integer interpolation over context orders 0–3, with the frozen v2.2 profiles. Payload is a varint intermediate length followed by an arithmetic stream; the decoder validates canonical re-encoding. Inputs and intermediates for these four methods are capped at 4096 bytes. No change to previous codec IDs, GCM parameters or key derivation.
 
-Persian Adaptive: original Base32 or `۰` (U+06F0) followed by Base42. Base42 uses `ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹`, big-endian groups of up to 16 bytes, using 0,2,3,5,6,8,9,11,12,14,15,17,18,20,21,23,24 digits for 0–16 bytes. It encodes the complete plain/protected frame. Choose Base42 only if total length is strictly smaller. Compatibility mode always emits the original Base32. Do not normalize digits or other characters; test carrier preservation. Both outputs are estimated as Unicode SMS; actual billing is not guaranteed.
+Persian Adaptive: original Base32 or `۰` (U+06F0) followed by Base42. Base42 uses `ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹`, big-endian groups of up to 16 bytes, using 0,2,3,5,6,8,9,11,12,14,15,17,18,20,21,23,24 digits for 0–16 bytes. It encodes the complete plain/protected frame. Choose Base42 only if total length is strictly smaller. The v2.0–v2.1 compatibility profile always emits the original Base32; v3.0.x supports Base42. Do not normalize digits or other characters; test carrier preservation. Both outputs are estimated as Unicode SMS; actual billing is not guaranteed.
 
 The corpus research tooling in `tools/` and `tests/CorpusResearch.java` creates a bounded candidate statistical model and evaluates on separate held-out lines. Candidate models are not used in runtime or assigned wire IDs. A manual GitHub workflow can fetch and evaluate public datasets; it exports only aggregate and per-row numeric reports. It does not publish corpus text or models. Review dataset provenance and rights before any model redistribution.
 
-## Build and tests
-
-Java 17, Android SDK 35, Gradle 8.9, AGP 8.7.3. `bash tests/run-core.sh` runs JVM tests; see `tests/results.txt` and `tests/release-results.txt`. GitHub Actions compiles the debug APK on push/manual execution. The workflow checks the APK for requested Android permissions. Download the latest successful artifact from Actions → Summary → Artifacts. Debug builds may be signed with different keys by different runners, so upgrades may require uninstalling the old app. Use a stable private signing key before publishing a release APK. A separate manually triggered signing workflow is included; see [RELEASE.md](RELEASE.md).
-
-The tests exercise 3,800 randomized plain wire roundtrips, 5,000 direct previous-codec tests, 2,400 direct PPM roundtrips, 80 seeded PPM truncation rejection tests, eight PPM size-limit roundtrips, eight protected roundtrips with both output modes and four passphrase types, six protected new-codec roundtrips, two legacy v2 encrypted fixtures, rejection of wrong/missing passwords and altered encrypted frames, fresh salts, boundaries, and legacy plain decoding. `tests/FinalBenchmark.java` measures four modes on 42 synthetic inputs; see `tests/final-benchmark.csv` and `tests/final-comparison.csv`. These are engineering fixtures, not a representative corpus or statistical population. The original vocabulary was already tuned for some earlier fixtures. The 20 added holdout messages were not used to construct the PPM priors. No private message is included in the repository.
-
-JVM tests were run using OpenJDK 21 (source/API compilation target 17); Android APK compilation, on-device password entry and Keystore, and real carrier transmission of this version have not been verified in this environment. No Brotli, Zstandard, or external trained language model is included. The maintainer reported successful on-device operation of 2.0.0; the maintainer also reported successful 2.0.1 layout with the keyboard closed, but limited input space with it open. The maintainer subsequently reported successful 2.0.2 keyboard behavior. The maintainer built and published 2.0.3. The 2.1.0 rebrand preserves the Android application ID, saved-passphrase identifiers, signing identity and byte-exact wire protocol. New Android and Windows builds and on-device checks are required. The desktop JAR passed shared-codec tests and a Swing smoke test on Linux. This source is not an independently validated release APK. See RELEASE.md for signing and publishing instructions.
-
-### v3 validation
-
-See `tests/v3-benchmark.csv`, `tests/v3-test-results.txt`, and [RESEARCH-V3.md](RESEARCH-V3.md). The historical test counts above describe earlier suites; these suites and the new V3Test were rerun successfully. The new benchmark includes 102 synthetic engineering fixtures, not independently sampled real conversations. Android APK and Windows portable builds and on-device/carrier verification remain pending.
-
-## v3.1 wire extension
+### v3.1 extension
 
 - IDs 32–35: alternative frozen context-mixture arithmetic models on mapped Persian, mapped English, compact Persian and compact English streams, respectively. IDs 36–37: Persian and English word token streams. IDs 38–39: those token streams followed by the alternative arithmetic model. All eight candidates are bounded to 4–4096 original UTF-8 bytes and the mixture intermediate is bounded to 4096 bytes.
 - Plain binary header: `0x28`–`0x2f`. Protected binary header: `0xa0`–`0xa7`; the existing 29-byte overhead, salt/KDF, nonce construction and tag remain unchanged. GSM-85 extended frames use `?` followed by the full binary frame encoded by the existing radix-85 blocks. Legacy `?` encrypted frames with header `0x50`–`0x5f` remain supported. Persian uses the existing adaptive Base32/Base42. Old wire tables and IDs are frozen.
@@ -83,3 +246,29 @@ See `tests/v3-benchmark.csv`, `tests/v3-test-results.txt`, and [RESEARCH-V3.md](
 - The alternative mixing distribution uses the same fixed scale 16384, weights `min(252, floor(256*N/(N+D+1)))` with positive symbol frequencies (N is context count, D distinct symbols), compared to the v3.0 distribution. The frozen priors and precise integer implementation in ArithmeticText.java and Compact.java are normative. No external trained model is shipped.
 - About compatibility modes: 40 candidates (v3.1+), 32 (v3.0.x), or 24 and Persian Base32 (v2.0–v2.1). Compatibility only limits outgoing encoding; all modes read all supported prior frames. The setting is session-local.
 - Segment estimates on desktop now respect GSM extension-character and UTF-16 surrogate boundaries. Actual carrier behavior can differ. The app does not automatically send plaintext or switch the selected output alphabet.
+
+</details>
+
+## Research and development
+
+The frozen language priors and word lists in v3.1.0 are based on original synthetic material, not large-scale real conversational corpora. Experimental corpus tools are in [`tools/`](tools/) and [`tests/CorpusResearch.java`](tests/CorpusResearch.java). The separate research workflow evaluates public datasets and exports numerical reports; its current baseline is the v3.0 32-path engine. It does not integrate a new model into the runtime or publish a release.
+
+Research references and inspiration: [Bornomala](https://github.com/Mayamoho/bornomala), [SMAC](https://github.com/servalproject/smac), [Unishox2](https://github.com/siara-cc/Unishox2), [Improving Compression of Short Messages (2013)](https://doi.org/10.4236/ijcns.2013.612053). Experimental datasets include the [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) and [Shekasteh](https://github.com/rasoolims/Shekasteh). See the research reports for provenance and license limitations. No external project code or private user messages are copied into the new codec paths. No independently reproduced head-to-head superiority over those projects is claimed.
+
+## Validation and release status
+
+The supplied local JVM test report records successful randomized and direct codec round trips, malformed-input tests, wrong-password and tamper rejection, 48 cross-version frames with v2.1/v3.0, 16 shared desktop/mobile codec combinations and a Linux Swing UI smoke test. The regression benchmark covers 142 synthetic inputs. The GitHub debug build of v3.1.0 was reported successful. Signed APK installation and in-place upgrade, Windows portable execution, physical Android/Windows interoperability and actual SMS delivery are separate release checks; consult the release and test reports for the verified state. No independent security audit or production integration of real-corpus models has been completed.
+
+## Contributing
+
+Issues and pull requests are welcome. For bugs, include the app version, platform, expected behavior, actual behavior and a reproducible **non-sensitive** example. Do not publish private messages, shared passwords, signing keys or other secrets in issues or logs. For compression improvements, include reproducible round-trip tests, compatibility considerations and benchmark results. New wire methods must use new immutable IDs rather than changing published decoder behavior.
+
+[Report an issue](https://github.com/Niiiimaaaa/MsgFold/issues) · [View release history](https://github.com/Niiiimaaaa/MsgFold/releases)
+
+## License and credits
+
+**Created by Nima.** Copyright (c) 2026 Nima. Released under the [MIT License](LICENSE). Preserve the applicable bundled Java runtime notices when redistributing the Windows portable package.
+
+**Privacy by Design. Offline by Default.**
+
+**Compress. Encrypt. Share.**
