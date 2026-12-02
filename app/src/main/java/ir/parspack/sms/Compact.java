@@ -53,7 +53,56 @@ final class Compact {
         while(i<stream.length){int t=stream[i++]&255; if(t<128){out.write(t);}else if(t<240){int id=t<224?t-128:96+((t-224)<<8)+read(stream,i++);if(id>=D.length)bad();byte[] b=D[id];out.write(b,0,b.length);}else if(t==240){int l=read(stream,i++);if(l==0||l>stream.length-i)bad();out.write(stream,i,l);i+=l;}else if(t<=246){int k=t-241,l=read(stream,i++),bit=BITS[k],n=bytes(l,bit);if(l==0||n>stream.length-i)bad();int buf=0,bc=0,done=0;for(int j=0;j<n;j++){buf=(buf<<8)|(stream[i++]&255);bc+=8;while(bc>=bit&&done<l){bc-=bit;int a=(buf>>>bc)&((1<<bit)-1);if(a>=ALPH[k].length())bad();out.write(ALPH[k].charAt(a));done++;}}if(done!=l||(buf&((1<<bc)-1))!=0)bad();}else if(t==247){for(int k=0;k<4;k++){if(k>0)out.write('.');byte[] p=Integer.toString(read(stream,i++)).getBytes(StandardCharsets.US_ASCII);out.write(p,0,p.length);}}else if(t==248){for(int j=0;j<16;j++){if(j==4||j==6||j==8||j==10)out.write('-');int v=read(stream,i++);out.write(HEX.charAt(v>>>4));out.write(HEX.charAt(v&15));}}else bad();if(out.size()>Codec.MAX_BYTES)bad();}
         return out.toByteArray();
     }
+    static byte[][] wordTokens(){return D;}
     static byte[] dictionary(){ByteArrayOutputStream o=new ByteArrayOutputStream();for(byte[] b:D)o.write(b,0,b.length);byte[] a=o.toByteArray();return Arrays.copyOfRange(a,Math.max(0,a.length-32768),a.length);}
     private static int read(byte[] b,int i){if(i>=b.length)bad();return b[i]&255;}
     private static void bad(){throw new IllegalArgumentException("Invalid compact stream");}
+}
+
+/** Frozen v3.1 token dictionaries. Exact byte matching; no normalization. */
+final class WordText {
+    private static final String FA="من تو ما شما اون این که و از به در با تا رو را هم برای اگه اگر نه بله خیلی یه یک دو سه چی چه چرا کی کجا چطور الان امروز فردا دیروز دیشب امشب بعد قبل باید نباید میشه میشه؟ باشه هست نیست بود شدن شده کردم کردی کردیم کردن کنه کنم کنی کنید بکن بگو بده بیا برو برم بریم بیام دارم داری داره داریم نمیدونم میدونم میخوام میخوای میتونی میتونم خوب خوبی بهتر عالی ممنون مرسی سلام خداحافظ لطفا فقط هنوز دیگه همین همون همه هیچ وقت وقتی ساعت روز شب صبح ظهر کار خونه خانه دفتر اداره خبر پیام تماس گوشی اینترنت ماشین راه ترافیک خیابون شهر خرید پول بانک حساب شماره آدرس فایل برنامه مشکل درست اشتباه جواب رسیدم رسیدی رسیدن منتظر جدید قدیمی دوباره نزدیک دور زود دیر زیاد کم بیشتر کمتر دوست خانواده بچه جلسه گزارش اطلاعات درخواست ارسال دریافت بررسی انجام امکان استفاده مورد نیاز نتیجه تغییر اعلام صورت زمان محل مربوطه بخش جهت توسط شامل مشخصات شرایط نظر دلیل سیستم اتصال شبکه تنظیمات نسخه دریافت پرداخت تاریخ مبلغ فرد افراد کتاب غذا ناهار شام هوا بارون خواب مدرسه دانشگاه تعطیل باز بسته پیدا بگیر گرفتم گرفتن رفت رفتم رفتن میرم میاد اومدم اومد میان میگم گفتن گفت میگه نمیخوام نمی‌خوام نمی‌دونم می‌دونم می‌خوام می‌تونی می‌کنم می‌کنه می‌شود می‌باشد می‌خوای نمی‌تونم می‌تونم می‌روم می‌رسم می‌رسه می‌فرستم می‌گیرم می‌گیری می‌گم نمیشه نمیتونم میتونه می‌کنید نمی‌کنم میشه؟ میاد؟ باشه؟ عزیزم جان ممنونم ببخشید تشکر حتما حتماً لطفاً اطلاع لطف خوبی خوش خوشحال حال حالت امکان‌پذیر مسئول شرکت سازمان مردم ایران کشور دستگاه محصول خدمات برنامه‌ریزی پروژه اطلاعاتی تست آزمایش پیامک رمز متن فشرده انتخاب کپی ذخیره";
+    private static final String EN="the to a and I you it is in of for that on with this my your we are be have can not at was will do if as but me so just he she they from by or an all get up out about what when where how there then now no yes thanks please could would should want need know think good time today tomorrow yesterday morning night later here back home work go going come coming see call text message send sent got let tell make take give look like love much more very really some any one two first next last again still only right well sorry hope fine great okay ok hey hello hi bye sure something anything everything everyone someone because before after until while around over under into off down away through too also even never always maybe soon little long new old better best keep help check wait meet find found pick leave left read use used using try tried open close start stop end done ready busy free available phone number email address file link account password name user date payment amount order delivery problem issue error request response data server system service settings network connection update version access information report team meeting office school family friend dinner lunch weekend weather working running looking wanted going don't can't won't isn't I'm you're we're they're it's that's I'll you'll I've you've let's didn't doesn't couldn't wouldn't haven't hasn't wasn't weren't";
+    private static final String PERSIAN="ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأؤئءةيكةۀ‌۰۱۲۳۴۵۶۷۸۹،؛؟«»ًَُِّٔـ٫٬…–—";
+    private static final int SHORT=240, ESC=255;
+    private static final class Node { final Map<Integer,Node> edges=new HashMap<>(); int id=-1; }
+    private static final class Dict {
+        final byte[][] tokens;final Node root=new Node();
+        Dict(boolean fa){
+            LinkedHashSet<String> words=new LinkedHashSet<>();
+            // Common alphabet and common whole words (including a following space).
+            words.add(" ");words.add("\n");words.add("\r\n");words.add("\t");
+            if(fa)for(int i=0;i<PERSIAN.length();i++)words.add(PERSIAN.substring(i,i+1));
+            String[] common=(fa?FA:EN).split(" ");
+            for(int i=0;i<Math.min(70,common.length);i++){words.add(common[i]+" ");words.add(common[i]);}
+            for(int c=33;c<=126;c++)words.add(String.valueOf((char)c));
+            for(String w:common){words.add(w+" ");words.add(w);}
+            for(int i=0;i<PERSIAN.length();i++)words.add(PERSIAN.substring(i,i+1));
+            for(byte[] b:Compact.wordTokens())words.add(new String(b,StandardCharsets.UTF_8));
+            tokens=new byte[words.size()][];int id=0;
+            for(String word:words){byte[] b=word.getBytes(StandardCharsets.UTF_8);tokens[id]=b;Node p=root;for(byte x:b)p=p.edges.computeIfAbsent(x&255,z->new Node());p.id=id++;}
+            if(id>SHORT+15*256)throw new IllegalStateException("Word dictionary overflow");
+        }
+    }
+    private static class Dictionaries { static final Dict FA=new Dict(true),EN=new Dict(false); }
+    private static Dict dict(boolean fa){return fa?Dictionaries.FA:Dictionaries.EN;}
+    static byte[] encode(byte[] raw,boolean fa){
+        Dict d=dict(fa);int n=raw.length;int[] cost=new int[n+1],len=new int[n],op=new int[n];
+        for(int i=n-1;i>=0;i--){int best=Integer.MAX_VALUE,bl=1,bo=-1;
+            for(int l=1;l<=Math.min(255,n-i);l++){int c=2+l+cost[i+l];if(c<best){best=c;bl=l;bo=-1;}}
+            Node p=d.root;for(int j=i;j<n;j++){p=p.edges.get(raw[j]&255);if(p==null)break;if(p.id>=0){int c=(p.id<SHORT?1:2)+cost[j+1];if(c<=best){best=c;bl=j-i+1;bo=p.id;}}}
+            cost[i]=best;len[i]=bl;op[i]=bo;
+        }
+        ByteArrayOutputStream out=new ByteArrayOutputStream(cost[0]);
+        for(int i=0;i<n;){int o=op[i],l=len[i];if(o<0){out.write(ESC);out.write(l);out.write(raw,i,l);}else if(o<SHORT)out.write(o);else{int v=o-SHORT;out.write(SHORT+(v>>>8));out.write(v&255);}i+=l;}
+        return out.toByteArray();
+    }
+    static byte[] decode(byte[] input,boolean fa){
+        Dict d=dict(fa);ByteArrayOutputStream out=new ByteArrayOutputStream();
+        for(int i=0;i<input.length;){int t=input[i++]&255;
+            if(t==ESC){if(i>=input.length)bad();int n=input[i++]&255;if(n==0||n>input.length-i||out.size()+n>Codec.MAX_BYTES)bad();out.write(input,i,n);i+=n;}
+            else {int id=t;if(t>=SHORT){if(i>=input.length)bad();id=SHORT+((t-SHORT)<<8)+(input[i++]&255);}if(id>=d.tokens.length)bad();byte[] b=d.tokens[id];if(out.size()+b.length>Codec.MAX_BYTES)bad();out.write(b,0,b.length);}
+        }return out.toByteArray();
+    }
+    private static void bad(){throw new IllegalArgumentException("Invalid word token stream");}
 }

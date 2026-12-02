@@ -202,6 +202,41 @@ final class PpmText {
         if(!Arrays.equals(input,mixEncode(out,prior)))throw new IllegalArgumentException("Invalid or noncanonical mixed stream");return out;
     }
 
+    // v3.1 frozen alternative mixture: Witten-Bell style backoff, with a
+    // stronger contextual weight and explicit positive symbol frequencies.
+    private static void mixedDistribution31(Model m,int[] f){
+        final int scale=16384;
+        Arrays.fill(f,scale/256);
+        for(int order=0;order<=Math.min(m.maxOrder,m.seen);order++){
+            Node n=m.get(order);if(n==null||n.total==0)continue;
+            int distinct=0;for(int x:n.f)if(x>0)distinct++;
+            int weight=Math.min(252,(256*n.total)/(n.total+distinct+1));
+            for(int i=0;i<256;i++)f[i]=Math.max(1,(f[i]*(256-weight)+(n.f[i]*scale/n.total)*weight+128)/256);
+        }
+    }
+    static byte[] mix31Encode(byte[] data,int profile){return mix31Encode(data,NewPriors.get(profile));}
+    private static byte[] mix31Encode(byte[] data,Map<Integer,Node> prior){
+        if(data.length>4096)throw new IllegalArgumentException("Mix31 limit");
+        Model m=new Model(prior,3);Range r=new Range(null,0);int[] f=new int[256];
+        for(byte b:data){int s=b&255;mixedDistribution31(m,f);int total=0,low=0;for(int i=0;i<256;i++){total+=f[i];if(i<s)low+=f[i];}r.interval(low,low+f[s],total);m.update(s);}
+        ByteArrayOutputStream out=new ByteArrayOutputStream();int len=data.length;while(len>=128){out.write((len&127)|128);len>>>=7;}out.write(len);byte[] body=r.finish();out.write(body,0,body.length);return out.toByteArray();
+    }
+    static byte[] mix31Decode(byte[] input,int profile){return mix31Decode(input,NewPriors.get(profile));}
+    private static byte[] mix31Decode(byte[] input,Map<Integer,Node> prior){
+        int i=0,len=0,shift=0;while(true){if(i>=input.length||shift>14)throw new IllegalArgumentException("Mix31 length");int b=input[i++]&255;len|=(b&127)<<shift;if((b&128)==0)break;shift+=7;}
+        if(len>4096||i>=input.length)throw new IllegalArgumentException("Mix31 length");
+        Model m=new Model(prior,3);Range r=new Range(input,i*8);int[] f=new int[256];byte[] out=new byte[len];
+        for(int j=0;j<len;j++){mixedDistribution31(m,f);int total=0;for(int x:f)total+=x;int target=r.target(total),low=0,s=0;while(target>=low+f[s])low+=f[s++];r.interval(low,low+f[s],total);out[j]=(byte)s;m.update(s);}
+        if(!Arrays.equals(input,mix31Encode(out,prior)))throw new IllegalArgumentException("Invalid or noncanonical Mix31 stream");return out;
+    }
+
+    private static class WordPriors {
+        static final Map<Integer,Node> FA=train(WordText.encode(NewPriors.FA,true));
+        static final Map<Integer,Node> EN=train(WordText.encode(NewPriors.EN,false));
+    }
+    static byte[] wordEncode(byte[] data,boolean fa){return mix31Encode(data,fa?WordPriors.FA:WordPriors.EN);}
+    static byte[] wordDecode(byte[] data,boolean fa){return mix31Decode(data,fa?WordPriors.FA:WordPriors.EN);}
+
     /** Offline research only. Never used as a runtime/wire model. Train on separate records. */
     static final class ExternalModel {
         private final Map<Integer,Node> prior;

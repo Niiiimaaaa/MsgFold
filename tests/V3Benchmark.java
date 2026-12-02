@@ -54,7 +54,7 @@ public class V3Benchmark {
   public static void main(String[] args)throws Exception{
     System.out.println("case,utf16,codepoints,utf8,source_sms,method_v21,method_v22,method_v30,v21_bytes,v21_fa,v21_en,v21_fa_secure,v21_en_secure,v21_fa_sms,v21_en_sms,v21_fa_secure_sms,v21_en_secure_sms,v22_bytes,v22_fa,v22_en,v22_fa_secure,v22_en_secure,v22_fa_sms,v22_en_sms,v22_fa_secure_sms,v22_en_secure_sms,v30_bytes,v30_fa,v30_en,v30_fa_secure,v30_en_secure,v30_fa_sms,v30_en_sms,v30_fa_secure_sms,v30_en_secure_sms");
     List<String> all=new ArrayList<>(Arrays.asList(ReleaseTest.S));all.addAll(Arrays.asList(FinalBenchmark.EXTRA));all.addAll(Arrays.asList(ResearchBenchmark.EXTRA));all.addAll(Arrays.asList(FRESH));int i=0;
-    for(String s:all){i++;Codec.Packed a=Codec.packLimit(s,24),b=Codec.packLimit(s,28),c=Codec.pack(s);int[] x=metrics(a,true),y=metrics(b,true),z=metrics(c,false);for(int j=0;j<x.length;j++)if(z[j]>x[j]||z[j]>y[j])throw new AssertionError("regression "+i+" column "+j);
+    for(String s:all){i++;Codec.Packed a=Codec.packLimit(s,24),b=Codec.packLimit(s,28),c=Codec.packLimit(s,32);int[] x=metrics(a,true),y=metrics(b,true),z=metrics(c,false);for(int j=0;j<x.length;j++)if(z[j]>x[j]||z[j]>y[j])throw new AssertionError("regression "+i+" column "+j);
       if(!s.equals(Codec.decode(Codec.plainPacked(c,true,false)))||!s.equals(Codec.decode(Codec.densePacked(c))))throw new AssertionError("roundtrip");
       System.out.printf(Locale.ROOT,"%s-%03d,%d,%d,%d,%d,%s,%s,%s",i<=62?"existing":"fresh",i,s.length(),s.codePointCount(0,s.length()),s.getBytes(StandardCharsets.UTF_8).length,Codec.smsParts(s),a.methodName(),b.methodName(),c.methodName());for(int[] row:new int[][]{x,y,z})for(int v:row)System.out.print(","+v);System.out.println();
     }

@@ -3,3 +3,5 @@ Build MsgFold v2.1.0 as a native Android application (Android 8+, zero Android p
 Final version reference: MsgFold uses 24 candidates including 8 PPM-style context paths with frozen vocabulary and synthetic priors (orders 0–3), and new AES-256-GCM frames with 96-bit tags and 16-byte random salts. Compare against tests/final-benchmark.csv using the same 42 fixtures in tests/ReleaseTest.java and tests/FinalBenchmark.java. Report total output characters and estimated SMS count for both alphabets and both encryption modes. A fixed-size lossless compressor cannot guarantee shorter output for all messages.
 
 V3 compatibility note: preserve all existing wire IDs and AES/KDF parameters. See README.md for methods 28–31, Base42, and compatibility mode. Do not claim real-corpus training or guaranteed compression.
+
+Current 3.1.0 source is normative. There are up to 40 paths with new IDs 32–39, a three-target compatibility selector and dual SMS estimates. Do not invent wire tables or reassign IDs. Read README.md and the Java implementation.

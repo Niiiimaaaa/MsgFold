@@ -33,10 +33,10 @@ public final class Codec {
     public static final class Packed {
         public final int method; public final byte[] data;
         Packed(int method, byte[] data) { this.method=method; this.data=data; }
-        public String methodName() { return new String[]{"RAW", "DEFLATE", "DICT-DEFLATE", "PHRASE", "COMPACT", "COMPACT-DEFLATE", "EXTENDED-DEFLATE", "BIT-PERSIAN", "BIT-ENGLISH", "BIT-MIXED", "ARITHMETIC", "COMPACT-ARITHMETIC", "UNICODE-MAP", "MAP-DEFLATE", "MAP-DICT-DEFLATE", "MAP-ARITHMETIC", "MAP-PPM1", "MAP-PPM2", "COMPACT-PPM1", "COMPACT-PPM2", "MAP-PPM0", "MAP-PPM3", "COMPACT-PPM0", "COMPACT-PPM3", "FA-MAP-PPM3", "EN-MAP-PPM3", "FA-COMPACT-PPM2", "EN-COMPACT-PPM2", "FA-MAP-MIX", "EN-MAP-MIX", "FA-COMPACT-MIX", "EN-COMPACT-MIX"}[method]; }
+        public String methodName() { return new String[]{"RAW", "DEFLATE", "DICT-DEFLATE", "PHRASE", "COMPACT", "COMPACT-DEFLATE", "EXTENDED-DEFLATE", "BIT-PERSIAN", "BIT-ENGLISH", "BIT-MIXED", "ARITHMETIC", "COMPACT-ARITHMETIC", "UNICODE-MAP", "MAP-DEFLATE", "MAP-DICT-DEFLATE", "MAP-ARITHMETIC", "MAP-PPM1", "MAP-PPM2", "COMPACT-PPM1", "COMPACT-PPM2", "MAP-PPM0", "MAP-PPM3", "COMPACT-PPM0", "COMPACT-PPM3", "FA-MAP-PPM3", "EN-MAP-PPM3", "FA-COMPACT-PPM2", "EN-COMPACT-PPM2", "FA-MAP-MIX", "EN-MAP-MIX", "FA-COMPACT-MIX", "EN-COMPACT-MIX", "FA-MAP-MIX31", "EN-MAP-MIX31", "FA-COMPACT-MIX31", "EN-COMPACT-MIX31", "FA-WORD", "EN-WORD", "FA-WORD-MIX", "EN-WORD-MIX"}[method]; }
     }
     public static Packed pack(String text) { return pack(text,false); }
-    public static Packed pack(String text,boolean legacy) { return packLimit(text,legacy?24:32); }
+    public static Packed pack(String text,boolean legacy) { return packLimit(text,legacy?24:40); }
     static Packed packLimit(String text,int limit) {
         byte[] raw = strictUtf8(text);
         if(raw.length>MAX_BYTES) throw new IllegalArgumentException("متن بیش از حد طولانی است.");
@@ -69,6 +69,25 @@ public final class Codec {
                 if(input.length>4096)continue;
                 byte[] candidate=PpmText.mixEncode(input,profile);
                 if(candidate.length<best.data.length)best=new Packed(27+profile,candidate);
+            }
+        }
+        if(limit>32 && raw.length>=4 && raw.length<=4096){
+            for(int profile=1;profile<=4;profile++){
+                byte[] input=profile>=3?compact:mapped;
+                if(input.length>4096)continue;
+                byte[] candidate=PpmText.mix31Encode(input,profile);
+                // Extra English escape + header: require two bytes saved over
+                // a legacy short-header candidate, so neither alphabet grows.
+                if(candidate.length+(best.method<32?1:0)<best.data.length)best=new Packed(31+profile,candidate);
+            }
+        }
+        if(limit>36 && raw.length>=4 && raw.length<=4096){
+            for(int profile=0;profile<2;profile++){
+                boolean fa=profile==0;byte[] tokens=WordText.encode(raw,fa);
+                if(tokens.length+(best.method<32?1:0)<best.data.length)best=new Packed(36+profile,tokens);
+                if(tokens.length>4096)continue;
+                byte[] candidate=PpmText.wordEncode(tokens,fa);
+                if(candidate.length+(best.method<32?1:0)<best.data.length)best=new Packed(38+profile,candidate);
             }
         }
         return best;
@@ -129,7 +148,7 @@ public final class Codec {
     private static byte secureHeader(int m){return (byte)(0x80|m);}
     public static String encodeDense(String text){return encodeDense(text,false);}
     public static String encodeDense(String text,boolean legacy){return densePacked(pack(text,legacy));}
-    static String densePacked(Packed p){return (p.method>=28?MIX_PLAIN85.charAt(p.method-28):p.method<16?HEAD85.charAt(p.method):EXTRA85.charAt(p.method-16))+base85(p.data);}
+    static String densePacked(Packed p){if(p.method>=32)return "?"+base85(frame(p));return (p.method>=28?MIX_PLAIN85.charAt(p.method-28):p.method<16?HEAD85.charAt(p.method):EXTRA85.charAt(p.method-16))+base85(p.data);}
     static String base85(byte[] bytes){
         StringBuilder out=new StringBuilder();
         for(int i=0;i<bytes.length;i+=8){int n=Math.min(8,bytes.length-i),digits=TAIL85[n];BigInteger v=new BigInteger(1,Arrays.copyOfRange(bytes,i,i+n));char[] buf=new char[digits];for(int j=digits-1;j>=0;j--){BigInteger[] qr=v.divideAndRemainder(RADIX85);buf[j]=GSM85.charAt(qr[1].intValue());v=qr[0];}if(v.signum()!=0)throw new IllegalStateException("Base85 overflow");out.append(buf);}
@@ -147,10 +166,14 @@ public final class Codec {
     public static String encode(String text, boolean persian,boolean legacy) {
         return plainPacked(pack(text,legacy),persian,legacy);
     }
-    static String plainPacked(Packed p,boolean persian,boolean legacy){
+    private static byte[] frame(Packed p){
         byte[] wire=new byte[p.data.length+1];
         wire[0]=plainHeader(p.method);
         System.arraycopy(p.data,0,wire,1,p.data.length);
+        return wire;
+    }
+    static String plainPacked(Packed p,boolean persian,boolean legacy){
+        byte[] wire=frame(p);
         return persian ? persianWire(wire,legacy) : Base64.getEncoder().withoutPadding().encodeToString(wire);
     }
     private static final SecureRandom RNG=new SecureRandom();
@@ -169,15 +192,34 @@ public final class Codec {
     public static String encodeProtected(String text,boolean persian,char[] password,boolean legacy)throws Exception{
         return protectedPacked(pack(text,legacy),persian,password,legacy);
     }
-    static String protectedPacked(Packed p,boolean persian,char[] password,boolean legacy)throws Exception{
+    private static byte[] protectedFrame(Packed p,char[] password)throws Exception{
         byte h=secureHeader(p.method);byte[] salt=new byte[16];RNG.nextBytes(salt);byte[] nonce=Arrays.copyOf(salt,12);byte[] ciphertext=crypt(Cipher.ENCRYPT_MODE,password,salt,nonce,h,p.data);
-        byte[] w=new byte[17+ciphertext.length];w[0]=h;System.arraycopy(salt,0,w,1,16);System.arraycopy(ciphertext,0,w,17,ciphertext.length);
-        return persian?persianWire(w,legacy):(p.method>=28?MIX_SECURE85.charAt(p.method-28):SECURE85.charAt(p.method))+base85(Arrays.copyOfRange(w,1,w.length));
+        byte[] w=new byte[17+ciphertext.length];w[0]=h;System.arraycopy(salt,0,w,1,16);System.arraycopy(ciphertext,0,w,17,ciphertext.length);return w;
+    }
+    private static String protectedEnglish(Packed p,byte[] w){return p.method>=32?"?"+base85(w):(p.method>=28?MIX_SECURE85.charAt(p.method-28):SECURE85.charAt(p.method))+base85(Arrays.copyOfRange(w,1,w.length));}
+    static String protectedPacked(Packed p,boolean persian,char[] password,boolean legacy)throws Exception{
+        byte[] w=protectedFrame(p,password);return persian?persianWire(w,legacy):protectedEnglish(p,w);
+    }
+    /** Calculate both output sizes using the same selected payload. Encrypt only once. */
+    public static final class Encoded {
+        public final String text;public final int persianChars,englishChars,persianSms,englishSms;
+        private Encoded(String text,int fa,int en){this.text=text;persianChars=fa;englishChars=en;persianSms=fa<=70?1:(fa+66)/67;englishSms=en<=160?1:(en+152)/153;}
+    }
+    public static Encoded encodeCompared(String text,boolean persian,boolean secure,char[] password,int target)throws Exception{
+        if(target!=24&&target!=32&&target!=40)throw new IllegalArgumentException("Unsupported compatibility target");
+        Packed p=packLimit(text,target);boolean legacy=target==24;
+        byte[] w=secure?protectedFrame(p,password):frame(p);
+        String result=persian?persianWire(w,legacy):secure?protectedEnglish(p,w):densePacked(p);
+        int fa32=(w.length*8+4)/5,fa42=1+(w.length/16)*24+TAIL42[w.length%16];
+        int fa=legacy?fa32:Math.min(fa32,fa42);
+        int n=p.method>=32?w.length:w.length-1;
+        int en=1+(n/8)*10+TAIL85[n%8];
+        return new Encoded(result,fa,en);
     }
     private static byte[] readWire(String encoded){
         if(encoded.length()>MAX_WIRE_CHARS)throw new IllegalArgumentException("Input too large");String s=encoded.trim();if(s.isEmpty())throw new IllegalArgumentException("Missing header");byte[] w;
         if(s.charAt(0)=='۰') {w=unbase42(s.substring(1));}
-        else if(s.charAt(0)=='?') {w=unbase85(s.substring(1));if(w.length<1||(w[0]&0xf0)!=0x50)throw new IllegalArgumentException("Invalid encrypted frame");}
+        else if(s.charAt(0)=='?') {w=unbase85(s.substring(1));if(w.length<1||!((w[0]&0xf0)==0x50||((w[0]&255)>=0x28&&(w[0]&255)<=0x2f)||((w[0]&255)>=0xa0&&(w[0]&255)<=0xa7)))throw new IllegalArgumentException("Invalid encrypted frame");}
         else if(MIX_PLAIN85.indexOf(s.charAt(0))>=0||MIX_SECURE85.indexOf(s.charAt(0))>=0){boolean secure=MIX_SECURE85.indexOf(s.charAt(0))>=0;int m=28+(secure?MIX_SECURE85:MIX_PLAIN85).indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=secure?secureHeader(m):plainHeader(m);System.arraycopy(data,0,w,1,data.length);}
         else if(EXTRA85.indexOf(s.charAt(0))>=0){int m=16+EXTRA85.indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=plainHeader(m);System.arraycopy(data,0,w,1,data.length);}
         else if(SECURE85.indexOf(s.charAt(0))>=0){int m=SECURE85.indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=secureHeader(m);System.arraycopy(data,0,w,1,data.length);}
@@ -186,13 +228,13 @@ public final class Codec {
         else{w=Base64.getDecoder().decode(s);if(!Base64.getEncoder().withoutPadding().encodeToString(w).equals(s))throw new IllegalArgumentException("Noncanonical Base64");}
         if(w.length<1||w.length>MAX_BYTES+33)throw new IllegalArgumentException("Invalid frame size");return w;
     }
-    public static boolean isProtected(String encoded){int h=readWire(encoded)[0]&255;return (h&0xf0)==0x50||(h>=0x80&&h<0xa0); }
+    public static boolean isProtected(String encoded){int h=readWire(encoded)[0]&255;return (h&0xf0)==0x50||(h>=0x80&&h<0xa8); }
     public static String decode(String encoded)throws Exception{return decode(encoded,null);}
     public static String decode(String encoded,char[] password)throws Exception{
         byte[] w=readWire(encoded);int h=w[0]&255,v=h&0xf0,m=h&15;byte[] p;
-        if(v==0x50||(h>=0x80&&h<0xa0)){int minimum=v==0x50?33:29;if(w.length<minimum)throw new IllegalArgumentException("Truncated protected frame");if(v!=0x50)m=h-0x80;p=crypt(Cipher.DECRYPT_MODE,password,Arrays.copyOfRange(w,1,17),Arrays.copyOfRange(w,1,13),w[0],Arrays.copyOfRange(w,17,w.length));}
-        else{if(v==0x60&&m<8)m+=16;else if(v==0x20&&m<8)m+=24;else if(!((v==0x30&&m<=11)||(v==0x40&&m>=12)))throw new IllegalArgumentException("Unsupported format");if(w.length>MAX_BYTES+1)throw new IllegalArgumentException("Frame too large");p=Arrays.copyOfRange(w,1,w.length);}
-        byte[] raw=m==0?p:m==1?inflate(p,null):m==2?inflate(p,DICT):m==3?unphrases(p):m==4?Compact.decode(p):m==5?Compact.decode(inflate(p,null)):m==6?inflate(p,Compact.dictionary()):m<=9?BitText.decode(p,m-7):m==10?ArithmeticText.decode(p):m==11?Compact.decode(ArithmeticText.decode(p)):m==12?unmap(p):m==13?unmap(inflate(p,null)):m==14?unmap(inflate(p,MAPPED_DICT)):m==15?unmap(ArithmeticText.decode(p,true)):m<=17?unmap(PpmText.decode(p,false,m-15)):m<=19?Compact.decode(PpmText.decode(p,true,m-17)):m<=21?unmap(PpmText.decode(p,false,m==20?0:3)):m<=23?Compact.decode(PpmText.decode(p,true,m==22?0:3)):m<=25?unmap(PpmText.decode(p,false,3,m-23)):m<=27?Compact.decode(PpmText.decode(p,true,2,m-23)):m<=29?unmap(PpmText.mixDecode(p,m-27)):Compact.decode(PpmText.mixDecode(p,m-27));
+        if(v==0x50||(h>=0x80&&h<0xa8)){int minimum=v==0x50?33:29;if(w.length<minimum)throw new IllegalArgumentException("Truncated protected frame");if(v!=0x50)m=h-0x80;p=crypt(Cipher.DECRYPT_MODE,password,Arrays.copyOfRange(w,1,17),Arrays.copyOfRange(w,1,13),w[0],Arrays.copyOfRange(w,17,w.length));}
+        else{if(v==0x60&&m<8)m+=16;else if(v==0x20)m+=24;else if(!((v==0x30&&m<=11)||(v==0x40&&m>=12)))throw new IllegalArgumentException("Unsupported format");if(w.length>MAX_BYTES+1)throw new IllegalArgumentException("Frame too large");p=Arrays.copyOfRange(w,1,w.length);}
+        byte[] raw=m==0?p:m==1?inflate(p,null):m==2?inflate(p,DICT):m==3?unphrases(p):m==4?Compact.decode(p):m==5?Compact.decode(inflate(p,null)):m==6?inflate(p,Compact.dictionary()):m<=9?BitText.decode(p,m-7):m==10?ArithmeticText.decode(p):m==11?Compact.decode(ArithmeticText.decode(p)):m==12?unmap(p):m==13?unmap(inflate(p,null)):m==14?unmap(inflate(p,MAPPED_DICT)):m==15?unmap(ArithmeticText.decode(p,true)):m<=17?unmap(PpmText.decode(p,false,m-15)):m<=19?Compact.decode(PpmText.decode(p,true,m-17)):m<=21?unmap(PpmText.decode(p,false,m==20?0:3)):m<=23?Compact.decode(PpmText.decode(p,true,m==22?0:3)):m<=25?unmap(PpmText.decode(p,false,3,m-23)):m<=27?Compact.decode(PpmText.decode(p,true,2,m-23)):m<=29?unmap(PpmText.mixDecode(p,m-27)):m<=31?Compact.decode(PpmText.mixDecode(p,m-27)):m<=33?unmap(PpmText.mix31Decode(p,m-31)):m<=35?Compact.decode(PpmText.mix31Decode(p,m-31)):m<=37?WordText.decode(p,m==36):WordText.decode(PpmText.wordDecode(p,m==38),m==38);
         if(raw.length>MAX_BYTES)throw new IllegalArgumentException("Output too large");return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(raw)).toString();
     }
     static String base32(byte[] raw){StringBuilder s=new StringBuilder();int buf=0,bits=0;for(byte b:raw){buf=(buf<<8)|(b&255);bits+=8;while(bits>=5){bits-=5;s.append(ALPHABET.charAt((buf>>bits)&31));}}if(bits>0)s.append(ALPHABET.charAt((buf<<(5-bits))&31));return s.toString();}
@@ -220,7 +262,10 @@ public final class Codec {
         if(s.isEmpty())return 0;
         String basic="@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
         String ext="\f^{}\\[~]|€";
-        int units=0;for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(basic.indexOf(ch)>=0)units++;else if(ext.indexOf(ch)>=0)units+=2;else return s.length()<=70?1:(s.length()+66)/67;}
-        return units<=160?1:(units+152)/153;
+        int units=0;boolean gsm=true;
+        for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(basic.indexOf(ch)>=0)units++;else if(ext.indexOf(ch)>=0)units+=2;else{gsm=false;break;}}
+        if(!gsm){if(s.length()<=70)return 1;int parts=1,used=0;for(int i=0;i<s.length();){int n=Character.charCount(s.codePointAt(i));if(used+n>67){parts++;used=0;}used+=n;i+=n;}return parts;}
+        if(units<=160)return 1;int parts=1,used=0;
+        for(int i=0;i<s.length();i++){int n=ext.indexOf(s.charAt(i))>=0?2:1;if(used+n>153){parts++;used=0;}used+=n;}return parts;
     }
 }

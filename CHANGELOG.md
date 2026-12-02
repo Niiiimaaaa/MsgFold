@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.1.0 (release candidate)
+
+- Add eight bounded adaptive paths (40 total), including exact bilingual word tokenization and alternative integer context mixing.
+- Compare estimated Persian and English SMS counts from the same packed payload, without encrypting twice.
+- Add outgoing compatibility profile for v3.0.x; preserve v2.0–v2.1 mode.
+- Preserve empty-counter and keyboard-focus fixes.
+- Respect GSM extension and UTF-16 surrogate segment boundaries in desktop estimates.
+- Preserve signing identity, Keystore, encryption parameters and prior wire decoders.
+- Add 142-fixture regression benchmark and new format tests. Real-corpus and device testing remain pending.
+
+## 3.0.1 (release candidate)
+
+- Hide empty input and output counters on Android and desktop without collapsing their reserved layout rows.
+- Keep real text counts and SMS estimates visible.
+- Preserve all v3.0.0 codecs, encryption and message formats.
+- Add desktop empty-counter regression checks.
+
 ## 3.0.0 (release candidate)
 
 - Add four context-mixture compression candidates (32 total).

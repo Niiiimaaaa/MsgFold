@@ -1,14 +1,16 @@
-# MsgFold Desktop 3.0.0 — Created by Nima
+# MsgFold Desktop 3.1.0 — Created by Nima
+
+Empty input and output counters are visually blank; counts appear when text is present.
 
 The desktop application uses the exact same four Java codec source files as Android, directly from `app/src/main/java/ir/parspack/sms`. No separate wire implementation or network dependency. It supports both output alphabets, compression, optional authenticated encryption and automatic restoration of supported frames. Passphrases are entered per operation and are not saved to disk by MsgFold Desktop. No message history, telemetry or network service. The OS/clipboard/keyboard may retain data outside the application. The desktop does not retrieve SMS from a phone; paste the received string yourself.
 
 ## Windows (recommended)
 
-Download `MsgFold-Windows-x64-v3.0.0.zip` from the official release once available, extract the **entire** folder, and launch `MsgFold.exe`. The portable package includes a Java runtime. It is not Authenticode-signed; Windows may display a SmartScreen warning. Check the release source and published SHA-256 before running. Do not copy just the EXE out of its folder.
+Download `MsgFold-Windows-x64-v3.1.0.zip` from the official release once available, extract the **entire** folder, and launch `MsgFold.exe`. The portable package includes a Java runtime. It is not Authenticode-signed; Windows may display a SmartScreen warning. Check the release source and published SHA-256 before running. Do not copy just the EXE out of its folder.
 
 ## Java version (Windows/Linux/macOS)
 
-With Java 17 or newer and a graphical desktop, run `java -jar MsgFold-Desktop-v3.0.0.jar`. To verify the shared codec: `java -jar MsgFold-Desktop-v3.0.0.jar --self-test`. The jar has no external dependencies. There is no need to run an Android emulator.
+With Java 17 or newer and a graphical desktop, run `java -jar MsgFold-Desktop-v3.1.0.jar`. To verify the shared codec: `java -jar MsgFold-Desktop-v3.1.0.jar --self-test`. The jar has no external dependencies. There is no need to run an Android emulator.
 
 ## Usage
 
