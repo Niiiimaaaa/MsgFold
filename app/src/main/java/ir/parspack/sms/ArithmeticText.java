@@ -77,6 +77,85 @@ final class PpmText {
         static final Map<Integer,Node> MAPPED=train(Codec.map(CORPUS));
         static final Map<Integer,Node> COMPACT=train(Compact.encode(CORPUS));
     }
+    // Frozen original synthetic training samples for codec IDs 24–27. No user messages.
+    private static final String FA2 = String.join("\n",
+        "سلام رفیق خوبی؟ امروز حالت چطوره؟ دیگه بهتر شدی؟ دیشب خوب خوابیدی؟",
+        "صبح زود بیدار شدم ولی هنوز از تخت بلند نشدم. میخوام یه کم دیگه استراحت کنم.",
+        "اگه میای اینجا بهم بگو که خودمو برسونم. تا چند دقیقه دیگه راه میفتم.",
+        "قرارمون سر جاشه؟ یا باید یه وقت دیگه هماهنگ کنیم؟ هر جور راحتی همون کارو میکنیم.",
+        "من الان نمیتونم حرف بزنم. بعد که رسیدم یه زنگ بهت میزنم. گوشیت روشن باشه.",
+        "خیلی خوشحال شدم که بالاخره تونستیم همدیگه رو ببینیم. امیدوارم دوباره تکرار بشه.",
+        "بهش گفتم که امروز دستم بنده و نمیرسم کارشو انجام بدم. گفت مشکلی نیست.",
+        "اگه چیزی خواستی بگو برات بیارم. دارم میرم سمت بازار، تا عصر برمیگردم.",
+        "از دیروز دنبال اون کاغذ میگردم اما هیچ جا پیداش نکردم. تو ندیدیش؟",
+        "حواست باشه وقتی از خونه رفتی بیرون در رو قفل کنی و کلیدتو برداری.",
+        "این چند روز سرم خیلی شلوغه. از صبح تا شب درگیر کارای عقب افتاده ام.",
+        "فردا اگه هوا خوب بود بریم یه دوری بزنیم. دلم میخواد یه کم از شهر دور بشم.",
+        "مرسی از اینکه خبرم کردی. نمیدونستم همچین اتفاقی افتاده. خیلی ناراحت شدم.",
+        "من فکر میکردم همه چیز آماده است. حالا باید دوباره از اول شروع کنیم.",
+        "پول رو برات واریز کردم، ببین به حسابت اومده یا نه. رسیدشم نگه داشتم.",
+        "این هفته وقت دکتر دارم. اگه تموم شد میام دنبالت که با هم برگردیم.",
+        "گوشیم شارژ نداره. اگه جواب ندادم بدون باتریش تموم شده. به محض رسیدن خبر میدم.",
+        "غذا حاضره، تا سرد نشده بیاین بخوریم. بعدش باید ظرفا رو جمع کنیم.",
+        "از بس امروز کار داشتم یادم رفت صبحونه بخورم. الان یه چیزی میخورم.",
+        "ببین این چیزی که میگی با چیزی که قبلا گفتی فرق داره. بهتره دقیق بررسیش کنیم.",
+        "لطفا فایل جدید را بررسی کنید و در صورت تایید پاسخ خود را اعلام نمایید.",
+        "با سلام و احترام، پیرو تماس قبلی، مدارک مورد نیاز به پیوست ارسال می‌گردد.",
+        "نتیجه نهایی پس از انجام بررسی‌های لازم در اختیار متقاضیان قرار خواهد گرفت.",
+        "به دلیل تغییر شرایط، زمان برگزاری جلسه متعاقبا به اطلاع اعضا خواهد رسید.",
+        "از همکاری شما در اجرای این طرح صمیمانه قدردانی می‌کنیم.",
+        "برای کسب اطلاعات تکمیلی به بخش راهنمای سامانه مراجعه فرمایید.",
+        "دسترسی به حساب کاربری با استفاده از نام کاربری و گذرواژه امکان‌پذیر است.",
+        "در حال حاضر امکان ثبت درخواست جدید وجود ندارد. لطفا در زمان دیگری تلاش کنید.",
+        "پیشنهاد می‌شود قبل از شروع عملیات از صحت اطلاعات اطمینان حاصل شود.",
+        "مسئول مربوطه موظف است گزارش پیشرفت کار را به صورت دوره‌ای تهیه و ارائه کند.",
+        "مبلغ پرداختی، شماره پیگیری، تاریخ و مشخصات دریافت‌کننده را بررسی نمایید.",
+        "کارشناس پس از بازدید محل، موارد مشاهده شده را در گزارش خود ثبت خواهد کرد.",
+        "نسخه جدید نرم افزار آماده شده و می‌توانید آن را دریافت و نصب کنید.",
+        "برای رفع خطای اتصال ابتدا تنظیمات شبکه را بررسی کرده و دوباره امتحان کنید.",
+        "اگه برنامه باز نمیشه یه بار ببندش و دوباره اجراش کن. ببین مشکل حل میشه یا نه.",
+        "این پیام فقط برای اطلاع رسانی است و نیازی به پاسخ ندارد.",
+        "۰۱۲۳۴۵۶۷۸۹ ۱۲:۳۰ ۱۴۰۵/۰۹/۱۱ ، ؛ ؟ ! . - / ( )");
+    private static final String EN2 = String.join("\n",
+        "Hey, are you free later today? I was wondering if we could catch up after work.",
+        "Just wanted to let you know that I am running a bit late. Please don't wait for me.",
+        "Could you pick up something for dinner on your way home? We are almost out of food.",
+        "Sorry I missed your call. My phone was in my bag and I didn't hear it ring.",
+        "That sounds great to me. Let me know when you have worked out the details.",
+        "I will be away for a couple of days, but you can send me a message if anything comes up.",
+        "Did you get a chance to look at the document I sent you earlier this morning?",
+        "We haven't decided yet. I think it would be better to talk about it in person.",
+        "The weather is supposed to be nice this weekend. Do you want to go for a walk?",
+        "I am so glad you are feeling better. Take care of yourself and get some rest.",
+        "Thanks again for everything. I really appreciate your help with all of this.",
+        "Please remember to turn off the lights and close the windows before you leave.",
+        "I checked the address and it looks like the entrance is on the other side of the building.",
+        "There has been a change to the schedule. The meeting will take place at a later time.",
+        "Your request has been received and is currently being reviewed by our support team.",
+        "If you have any questions about the payment, please contact the relevant department.",
+        "Please check the attached document and confirm whether the information is correct.",
+        "The latest version is now available. You can download the application and install the update.",
+        "Before making changes to the configuration, make sure that you have a working backup.",
+        "The connection could not be established. Check the network settings and try again.",
+        "A confirmation message will be sent once the operation has completed successfully.",
+        "The system is temporarily unavailable due to scheduled maintenance.",
+        "This is an automated notification. You do not need to reply to this message.",
+        "The following information is required to complete the registration process.",
+        "The order has been shipped. You can track its progress using the reference number.",
+        "Could you send me the link when you find it? I cannot access the previous one.",
+        "I'm not sure what happened, but everything seems to be working normally now.",
+        "We can try a different approach if the current solution does not work as expected.",
+        "https://example.invalid/ api version status token response request value name id user password time date",
+        "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz");
+    private static class NewPriors {
+        static final byte[] FA=(FA2+"\n"+TRAIN).getBytes(StandardCharsets.UTF_8);
+        static final byte[] EN=(EN2+"\n"+TRAIN).getBytes(StandardCharsets.UTF_8);
+        static final Map<Integer,Node> FM=train(Codec.map(FA));
+        static final Map<Integer,Node> EM=train(Codec.map(EN));
+        static final Map<Integer,Node> FC=train(Compact.encode(FA));
+        static final Map<Integer,Node> EC=train(Compact.encode(EN));
+        static Map<Integer,Node> get(int profile){switch(profile){case 1:return FM;case 2:return EM;case 3:return FC;case 4:return EC;default:throw new IllegalArgumentException("profile");}}
+    }
     private static class Range {
         long lo=0,hi=TOP,value;int pending,pos;final byte[] input;final ByteArrayOutputStream out=new ByteArrayOutputStream();int b,n;
         Range(byte[] input,int pos){this.input=input;this.pos=pos;if(input!=null)for(int j=0;j<32;j++)value=(value<<1)|read();}
@@ -91,6 +170,60 @@ final class PpmText {
     // to shorter contexts with exclusion; final distribution is uniform over unseen bytes.
     private static int symbol(Model m,Range r,int wanted,boolean[] excluded){Arrays.fill(excluded,false);for(int o=Math.min(m.maxOrder,m.seen);o>=0;o--){Node node=m.get(o);if(node==null)continue;int total=0,distinct=0,below=0,freq=0;for(int i=0;i<256;i++)if(!excluded[i]&&node.f[i]>0){int f=node.f[i];total+=f;distinct++;if(i<wanted)below+=f;if(i==wanted)freq=f;}if(distinct==0)continue;int all=total+distinct;if(wanted>=0){if(freq>0){r.interval(below,below+freq,all);return wanted;}r.interval(total,all,all);}else{int t=r.target(all);if(t<total){int cum=0;for(int i=0;i<256;i++)if(!excluded[i]&&node.f[i]>0){int end=cum+node.f[i];if(t<end){r.interval(cum,end,all);return i;}cum=end;}throw new IllegalArgumentException("PPM symbol");}r.interval(total,all,all);}for(int i=0;i<256;i++)if(node.f[i]>0)excluded[i]=true;}
         int count=0,rank=0;for(int i=0;i<256;i++)if(!excluded[i]){if(i<wanted)rank++;count++;}if(count==0)throw new IllegalArgumentException("PPM escape");if(wanted>=0){if(excluded[wanted])throw new IllegalArgumentException("PPM excluded");r.interval(rank,rank+1,count);return wanted;}int rankDecoded=r.target(count),t=rankDecoded;for(int i=0;i<256;i++)if(!excluded[i]&&t--==0){r.interval(rankDecoded,rankDecoded+1,count);return i;}throw new IllegalArgumentException("PPM fallback");}
-    static byte[] encode(byte[] data,boolean compact,int order){if(data.length>LIMIT)throw new IllegalArgumentException("PPM limit");Model m=new Model(compact?Priors.COMPACT:Priors.MAPPED,order);Range r=new Range(null,0);boolean[] excluded=new boolean[256];for(byte b:data){int s=b&255;symbol(m,r,s,excluded);m.update(s);}ByteArrayOutputStream out=new ByteArrayOutputStream();int len=data.length;while(len>=128){out.write((len&127)|128);len>>>=7;}out.write(len);byte[] body=r.finish();out.write(body,0,body.length);return out.toByteArray();}
-    static byte[] decode(byte[] input,boolean compact,int order){int i=0,len=0,shift=0;while(true){if(i>=input.length||shift>14)throw new IllegalArgumentException("PPM length");int b=input[i++]&255;len|=(b&127)<<shift;if((b&128)==0)break;shift+=7;}if(len>LIMIT||i>=input.length)throw new IllegalArgumentException("PPM length");Model m=new Model(compact?Priors.COMPACT:Priors.MAPPED,order);Range r=new Range(input,i*8);boolean[] excluded=new boolean[256];byte[] out=new byte[len];for(int j=0;j<len;j++){int s=symbol(m,r,-1,excluded);out[j]=(byte)s;m.update(s);}if(!Arrays.equals(input,encode(out,compact,order)))throw new IllegalArgumentException("Invalid or noncanonical PPM stream");return out;}
+    static byte[] encode(byte[] data,boolean compact,int order){return encode(data,compact,order,0);}
+    static byte[] encode(byte[] data,boolean compact,int order,int profile){if(data.length>LIMIT)throw new IllegalArgumentException("PPM limit");Model m=new Model(profile==0?(compact?Priors.COMPACT:Priors.MAPPED):NewPriors.get(profile),order);Range r=new Range(null,0);boolean[] excluded=new boolean[256];for(byte b:data){int s=b&255;symbol(m,r,s,excluded);m.update(s);}ByteArrayOutputStream out=new ByteArrayOutputStream();int len=data.length;while(len>=128){out.write((len&127)|128);len>>>=7;}out.write(len);byte[] body=r.finish();out.write(body,0,body.length);return out.toByteArray();}
+    static byte[] decode(byte[] input,boolean compact,int order){return decode(input,compact,order,0);}
+    static byte[] decode(byte[] input,boolean compact,int order,int profile){int i=0,len=0,shift=0;while(true){if(i>=input.length||shift>14)throw new IllegalArgumentException("PPM length");int b=input[i++]&255;len|=(b&127)<<shift;if((b&128)==0)break;shift+=7;}if(len>LIMIT||i>=input.length)throw new IllegalArgumentException("PPM length");Model m=new Model(profile==0?(compact?Priors.COMPACT:Priors.MAPPED):NewPriors.get(profile),order);Range r=new Range(input,i*8);boolean[] excluded=new boolean[256];byte[] out=new byte[len];for(int j=0;j<len;j++){int s=symbol(m,r,-1,excluded);out[j]=(byte)s;m.update(s);}if(!Arrays.equals(input,encode(out,compact,order,profile)))throw new IllegalArgumentException("Invalid or noncanonical PPM stream");return out;}
+    // V3: interpolate probabilities instead of paying a discrete PPM escape at each order.
+    // The priors are the frozen v2.2 language-specific profiles, not external corpus data.
+    private static void mixedDistribution(Model m,int[] f){
+        final int scale=16384;
+        Arrays.fill(f,scale/256);
+        for(int order=0;order<=Math.min(m.maxOrder,m.seen);order++){
+            Node n=m.get(order);if(n==null||n.total==0)continue;
+            int distinct=0;for(int x:n.f)if(x>0)distinct++;
+            int weight=Math.min(248,(256*n.total)/(n.total+2*distinct+4));
+            for(int i=0;i<256;i++)f[i]=Math.max(1,(f[i]*(256-weight)+(n.f[i]*scale/n.total)*weight+128)/256);
+        }
+    }
+    static byte[] mixEncode(byte[] data,int profile){return mixEncode(data,NewPriors.get(profile));}
+    private static byte[] mixEncode(byte[] data,Map<Integer,Node> prior){
+        if(data.length>4096)throw new IllegalArgumentException("Mix limit");
+        Model m=new Model(prior,3);Range r=new Range(null,0);int[] f=new int[256];
+        for(byte b:data){int s=b&255; mixedDistribution(m,f);int total=0,low=0;for(int i=0;i<256;i++){total+=f[i];if(i<s)low+=f[i];}r.interval(low,low+f[s],total);m.update(s);}
+        ByteArrayOutputStream out=new ByteArrayOutputStream();int len=data.length;while(len>=128){out.write((len&127)|128);len>>>=7;}out.write(len);byte[] body=r.finish();out.write(body,0,body.length);return out.toByteArray();
+    }
+    static byte[] mixDecode(byte[] input,int profile){return mixDecode(input,NewPriors.get(profile));}
+    private static byte[] mixDecode(byte[] input,Map<Integer,Node> prior){
+        int i=0,len=0,shift=0;while(true){if(i>=input.length||shift>14)throw new IllegalArgumentException("Mix length");int b=input[i++]&255;len|=(b&127)<<shift;if((b&128)==0)break;shift+=7;}
+        if(len>4096||i>=input.length)throw new IllegalArgumentException("Mix length");
+        Model m=new Model(prior,3);Range r=new Range(input,i*8);int[] f=new int[256];byte[] out=new byte[len];
+        for(int j=0;j<len;j++){mixedDistribution(m,f);int total=0;for(int x:f)total+=x;int target=r.target(total),low=0,s=0;while(target>=low+f[s])low+=f[s++];r.interval(low,low+f[s],total);out[j]=(byte)s;m.update(s);}
+        if(!Arrays.equals(input,mixEncode(out,prior)))throw new IllegalArgumentException("Invalid or noncanonical mixed stream");return out;
+    }
+
+    /** Offline research only. Never used as a runtime/wire model. Train on separate records. */
+    static final class ExternalModel {
+        private final Map<Integer,Node> prior;
+        private ExternalModel(Map<Integer,Node> prior){this.prior=prior;}
+        byte[] encode(byte[] data){return mixEncode(data,prior);}
+        byte[] decode(byte[] data){return mixDecode(data,prior);}
+        int contexts(){return prior.size();}
+        void save(java.io.OutputStream stream)throws java.io.IOException{
+            java.io.DataOutputStream out=new java.io.DataOutputStream(stream);out.writeInt(0x4d464d31);out.writeInt(prior.size());
+            int[] keys=prior.keySet().stream().mapToInt(Integer::intValue).sorted().toArray();
+            for(int key:keys){Node n=prior.get(key);out.writeInt(key);int count=0;for(int f:n.f)if(f>0)count++;out.writeShort(count);for(int i=0;i<256;i++)if(n.f[i]>0){out.writeByte(i);out.writeShort(n.f[i]);}}
+            out.flush();
+        }
+    }
+    static ExternalModel trainExternal(java.util.List<byte[]> records,int maxContexts){
+        if(maxContexts<1||maxContexts>32768)throw new IllegalArgumentException("Context budget");
+        long length=0;Map<Integer,Integer> counts=new HashMap<>();
+        for(byte[] record:records){length+=record.length;if(length>2_000_000)throw new IllegalArgumentException("Research corpus limit: 2 MB mapped bytes per run");int hist=0,seen=0;for(byte b:record){for(int o=0;o<=Math.min(3,seen);o++)counts.merge(context(hist,seen,o),1,Integer::sum);hist=(hist<<8)|(b&255);seen++;}}
+        java.util.List<Integer> keys=new java.util.ArrayList<>(counts.keySet());keys.sort((a,b)->{int cmp=Integer.compare(counts.get(b),counts.get(a));return cmp==0?Integer.compare(a,b):cmp;});Map<Integer,Node> prior=new HashMap<>();
+        for(int i=0;i<Math.min(keys.size(),maxContexts);i++)prior.put(keys.get(i),new Node());
+        for(byte[] record:records){int hist=0,seen=0;for(byte b:record){for(int o=0;o<=Math.min(3,seen);o++){Node node=prior.get(context(hist,seen,o));if(node!=null)node.add(b&255);}hist=(hist<<8)|(b&255);seen++;}}
+        return new ExternalModel(prior);
+    }
+
 }

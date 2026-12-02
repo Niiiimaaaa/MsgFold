@@ -33,9 +33,11 @@ public final class Codec {
     public static final class Packed {
         public final int method; public final byte[] data;
         Packed(int method, byte[] data) { this.method=method; this.data=data; }
-        public String methodName() { return new String[]{"RAW", "DEFLATE", "DICT-DEFLATE", "PHRASE", "COMPACT", "COMPACT-DEFLATE", "EXTENDED-DEFLATE", "BIT-PERSIAN", "BIT-ENGLISH", "BIT-MIXED", "ARITHMETIC", "COMPACT-ARITHMETIC", "UNICODE-MAP", "MAP-DEFLATE", "MAP-DICT-DEFLATE", "MAP-ARITHMETIC", "MAP-PPM1", "MAP-PPM2", "COMPACT-PPM1", "COMPACT-PPM2", "MAP-PPM0", "MAP-PPM3", "COMPACT-PPM0", "COMPACT-PPM3"}[method]; }
+        public String methodName() { return new String[]{"RAW", "DEFLATE", "DICT-DEFLATE", "PHRASE", "COMPACT", "COMPACT-DEFLATE", "EXTENDED-DEFLATE", "BIT-PERSIAN", "BIT-ENGLISH", "BIT-MIXED", "ARITHMETIC", "COMPACT-ARITHMETIC", "UNICODE-MAP", "MAP-DEFLATE", "MAP-DICT-DEFLATE", "MAP-ARITHMETIC", "MAP-PPM1", "MAP-PPM2", "COMPACT-PPM1", "COMPACT-PPM2", "MAP-PPM0", "MAP-PPM3", "COMPACT-PPM0", "COMPACT-PPM3", "FA-MAP-PPM3", "EN-MAP-PPM3", "FA-COMPACT-PPM2", "EN-COMPACT-PPM2", "FA-MAP-MIX", "EN-MAP-MIX", "FA-COMPACT-MIX", "EN-COMPACT-MIX"}[method]; }
     }
-    public static Packed pack(String text) {
+    public static Packed pack(String text) { return pack(text,false); }
+    public static Packed pack(String text,boolean legacy) { return packLimit(text,legacy?24:32); }
+    static Packed packLimit(String text,int limit) {
         byte[] raw = strictUtf8(text);
         if(raw.length>MAX_BYTES) throw new IllegalArgumentException("متن بیش از حد طولانی است.");
         Packed best = new Packed(0, raw);
@@ -51,6 +53,23 @@ public final class Codec {
             if(compact.length<=PpmText.LIMIT) for(int order=1;order<=2;order++){byte[] c=PpmText.encode(compact,true,order);if(c.length<best.data.length)best=new Packed(17+order,c);}
             if(mapped.length<=PpmText.LIMIT) for(int order:new int[]{0,3}){byte[] c=PpmText.encode(mapped,false,order);if(c.length<best.data.length)best=new Packed(order==0?20:21,c);}
             if(compact.length<=PpmText.LIMIT) for(int order:new int[]{0,3}){byte[] c=PpmText.encode(compact,true,order);if(c.length<best.data.length)best=new Packed(order==0?22:23,c);}
+        }
+        // Preserve all 24 original candidates. New frozen profiles have new wire IDs.
+        if(limit>24 && raw.length>=4 && raw.length<=4096){
+            for(int profile=1;profile<=4;profile++){
+                boolean c=profile>=3; byte[] input=c?compact:mapped;
+                if(input.length>4096)continue;
+                byte[] candidate=PpmText.encode(input,c,c?2:3,profile);
+                if(candidate.length<best.data.length)best=new Packed(23+profile,candidate);
+            }
+        }
+        if(limit>28 && raw.length>=4 && raw.length<=4096){
+            for(int profile=1;profile<=4;profile++){
+                byte[] input=profile>=3?compact:mapped;
+                if(input.length>4096)continue;
+                byte[] candidate=PpmText.mixEncode(input,profile);
+                if(candidate.length<best.data.length)best=new Packed(27+profile,candidate);
+            }
         }
         return best;
     }
@@ -104,10 +123,13 @@ public final class Codec {
     static final String HEAD85 = "!#$%&()*,-.:;<=>"; // 16 methods, disjoint from Base64/Persian initial characters
     private static final BigInteger RADIX85=BigInteger.valueOf(85);
     private static final int[] TAIL85={0,2,3,4,5,7,8,9,10};
-    private static final String EXTRA85="01234567", SECURE85="abcdefghijklmnopqrstuvwx";
-    private static byte plainHeader(int m){return (byte)(m<12?0x30|m:m<16?0x40|m:0x60|(m-16));}
+    private static final String EXTRA85="0123456789@_", SECURE85="abcdefghijklmnopqrstuvwxyz\"'";
+    private static final String MIX_PLAIN85="ABCD", MIX_SECURE85="EFGH";
+    private static byte plainHeader(int m){return (byte)(m<12?0x30|m:m<16?0x40|m:m<24?0x60|(m-16):0x20|(m-24));}
     private static byte secureHeader(int m){return (byte)(0x80|m);}
-    public static String encodeDense(String text){Packed p=pack(text);return (p.method<16?HEAD85.charAt(p.method):EXTRA85.charAt(p.method-16))+base85(p.data);}
+    public static String encodeDense(String text){return encodeDense(text,false);}
+    public static String encodeDense(String text,boolean legacy){return densePacked(pack(text,legacy));}
+    static String densePacked(Packed p){return (p.method>=28?MIX_PLAIN85.charAt(p.method-28):p.method<16?HEAD85.charAt(p.method):EXTRA85.charAt(p.method-16))+base85(p.data);}
     static String base85(byte[] bytes){
         StringBuilder out=new StringBuilder();
         for(int i=0;i<bytes.length;i+=8){int n=Math.min(8,bytes.length-i),digits=TAIL85[n];BigInteger v=new BigInteger(1,Arrays.copyOfRange(bytes,i,i+n));char[] buf=new char[digits];for(int j=digits-1;j>=0;j--){BigInteger[] qr=v.divideAndRemainder(RADIX85);buf[j]=GSM85.charAt(qr[1].intValue());v=qr[0];}if(v.signum()!=0)throw new IllegalStateException("Base85 overflow");out.append(buf);}
@@ -121,12 +143,15 @@ public final class Codec {
         return out.toByteArray();
     }
     public static String encode(String text) { return encode(text,false); }
-    public static String encode(String text, boolean persian) {
-        Packed p=pack(text);
+    public static String encode(String text, boolean persian) {return encode(text,persian,false);}
+    public static String encode(String text, boolean persian,boolean legacy) {
+        return plainPacked(pack(text,legacy),persian,legacy);
+    }
+    static String plainPacked(Packed p,boolean persian,boolean legacy){
         byte[] wire=new byte[p.data.length+1];
         wire[0]=plainHeader(p.method);
         System.arraycopy(p.data,0,wire,1,p.data.length);
-        return persian ? base32(wire) : Base64.getEncoder().withoutPadding().encodeToString(wire);
+        return persian ? persianWire(wire,legacy) : Base64.getEncoder().withoutPadding().encodeToString(wire);
     }
     private static final SecureRandom RNG=new SecureRandom();
     private static final int ITERATIONS=600_000;
@@ -140,14 +165,20 @@ public final class Codec {
         try{key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(mode,new SecretKeySpec(key,"AES"),new GCMParameterSpec(compactTag?96:128,nonce));c.updateAAD(new byte[]{header});return c.doFinal(input);}
         finally{spec.clearPassword();if(key!=null)Arrays.fill(key,(byte)0);}
     }
-    public static String encodeProtected(String text,boolean persian,char[] password)throws Exception{
-        Packed p=pack(text);byte h=secureHeader(p.method);byte[] salt=new byte[16];RNG.nextBytes(salt);byte[] nonce=Arrays.copyOf(salt,12);byte[] ciphertext=crypt(Cipher.ENCRYPT_MODE,password,salt,nonce,h,p.data);
+    public static String encodeProtected(String text,boolean persian,char[] password)throws Exception{return encodeProtected(text,persian,password,false);}
+    public static String encodeProtected(String text,boolean persian,char[] password,boolean legacy)throws Exception{
+        return protectedPacked(pack(text,legacy),persian,password,legacy);
+    }
+    static String protectedPacked(Packed p,boolean persian,char[] password,boolean legacy)throws Exception{
+        byte h=secureHeader(p.method);byte[] salt=new byte[16];RNG.nextBytes(salt);byte[] nonce=Arrays.copyOf(salt,12);byte[] ciphertext=crypt(Cipher.ENCRYPT_MODE,password,salt,nonce,h,p.data);
         byte[] w=new byte[17+ciphertext.length];w[0]=h;System.arraycopy(salt,0,w,1,16);System.arraycopy(ciphertext,0,w,17,ciphertext.length);
-        return persian?base32(w):SECURE85.charAt(p.method)+base85(Arrays.copyOfRange(w,1,w.length));
+        return persian?persianWire(w,legacy):(p.method>=28?MIX_SECURE85.charAt(p.method-28):SECURE85.charAt(p.method))+base85(Arrays.copyOfRange(w,1,w.length));
     }
     private static byte[] readWire(String encoded){
         if(encoded.length()>MAX_WIRE_CHARS)throw new IllegalArgumentException("Input too large");String s=encoded.trim();if(s.isEmpty())throw new IllegalArgumentException("Missing header");byte[] w;
-        if(s.charAt(0)=='?') {w=unbase85(s.substring(1));if(w.length<1||(w[0]&0xf0)!=0x50)throw new IllegalArgumentException("Invalid encrypted frame");}
+        if(s.charAt(0)=='۰') {w=unbase42(s.substring(1));}
+        else if(s.charAt(0)=='?') {w=unbase85(s.substring(1));if(w.length<1||(w[0]&0xf0)!=0x50)throw new IllegalArgumentException("Invalid encrypted frame");}
+        else if(MIX_PLAIN85.indexOf(s.charAt(0))>=0||MIX_SECURE85.indexOf(s.charAt(0))>=0){boolean secure=MIX_SECURE85.indexOf(s.charAt(0))>=0;int m=28+(secure?MIX_SECURE85:MIX_PLAIN85).indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=secure?secureHeader(m):plainHeader(m);System.arraycopy(data,0,w,1,data.length);}
         else if(EXTRA85.indexOf(s.charAt(0))>=0){int m=16+EXTRA85.indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=plainHeader(m);System.arraycopy(data,0,w,1,data.length);}
         else if(SECURE85.indexOf(s.charAt(0))>=0){int m=SECURE85.indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=secureHeader(m);System.arraycopy(data,0,w,1,data.length);}
         else if(HEAD85.indexOf(s.charAt(0))>=0){int m=HEAD85.indexOf(s.charAt(0));byte[] data=unbase85(s.substring(1));w=new byte[data.length+1];w[0]=(byte)((m<12?0x30:0x40)|m);System.arraycopy(data,0,w,1,data.length);}
@@ -155,16 +186,41 @@ public final class Codec {
         else{w=Base64.getDecoder().decode(s);if(!Base64.getEncoder().withoutPadding().encodeToString(w).equals(s))throw new IllegalArgumentException("Noncanonical Base64");}
         if(w.length<1||w.length>MAX_BYTES+33)throw new IllegalArgumentException("Invalid frame size");return w;
     }
-    public static boolean isProtected(String encoded){int h=readWire(encoded)[0]&255;return (h&0xf0)==0x50||(h>=0x80&&h<0x98); }
+    public static boolean isProtected(String encoded){int h=readWire(encoded)[0]&255;return (h&0xf0)==0x50||(h>=0x80&&h<0xa0); }
     public static String decode(String encoded)throws Exception{return decode(encoded,null);}
     public static String decode(String encoded,char[] password)throws Exception{
         byte[] w=readWire(encoded);int h=w[0]&255,v=h&0xf0,m=h&15;byte[] p;
-        if(v==0x50||(h>=0x80&&h<0x98)){int minimum=v==0x50?33:29;if(w.length<minimum)throw new IllegalArgumentException("Truncated protected frame");if(v!=0x50)m=h-0x80;p=crypt(Cipher.DECRYPT_MODE,password,Arrays.copyOfRange(w,1,17),Arrays.copyOfRange(w,1,13),w[0],Arrays.copyOfRange(w,17,w.length));}
-        else{if(v==0x60&&m<8)m+=16;else if(!((v==0x30&&m<=11)||(v==0x40&&m>=12)))throw new IllegalArgumentException("Unsupported format");if(w.length>MAX_BYTES+1)throw new IllegalArgumentException("Frame too large");p=Arrays.copyOfRange(w,1,w.length);}
-        byte[] raw=m==0?p:m==1?inflate(p,null):m==2?inflate(p,DICT):m==3?unphrases(p):m==4?Compact.decode(p):m==5?Compact.decode(inflate(p,null)):m==6?inflate(p,Compact.dictionary()):m<=9?BitText.decode(p,m-7):m==10?ArithmeticText.decode(p):m==11?Compact.decode(ArithmeticText.decode(p)):m==12?unmap(p):m==13?unmap(inflate(p,null)):m==14?unmap(inflate(p,MAPPED_DICT)):m==15?unmap(ArithmeticText.decode(p,true)):m<=17?unmap(PpmText.decode(p,false,m-15)):m<=19?Compact.decode(PpmText.decode(p,true,m-17)):m<=21?unmap(PpmText.decode(p,false,m==20?0:3)):Compact.decode(PpmText.decode(p,true,m==22?0:3));
+        if(v==0x50||(h>=0x80&&h<0xa0)){int minimum=v==0x50?33:29;if(w.length<minimum)throw new IllegalArgumentException("Truncated protected frame");if(v!=0x50)m=h-0x80;p=crypt(Cipher.DECRYPT_MODE,password,Arrays.copyOfRange(w,1,17),Arrays.copyOfRange(w,1,13),w[0],Arrays.copyOfRange(w,17,w.length));}
+        else{if(v==0x60&&m<8)m+=16;else if(v==0x20&&m<8)m+=24;else if(!((v==0x30&&m<=11)||(v==0x40&&m>=12)))throw new IllegalArgumentException("Unsupported format");if(w.length>MAX_BYTES+1)throw new IllegalArgumentException("Frame too large");p=Arrays.copyOfRange(w,1,w.length);}
+        byte[] raw=m==0?p:m==1?inflate(p,null):m==2?inflate(p,DICT):m==3?unphrases(p):m==4?Compact.decode(p):m==5?Compact.decode(inflate(p,null)):m==6?inflate(p,Compact.dictionary()):m<=9?BitText.decode(p,m-7):m==10?ArithmeticText.decode(p):m==11?Compact.decode(ArithmeticText.decode(p)):m==12?unmap(p):m==13?unmap(inflate(p,null)):m==14?unmap(inflate(p,MAPPED_DICT)):m==15?unmap(ArithmeticText.decode(p,true)):m<=17?unmap(PpmText.decode(p,false,m-15)):m<=19?Compact.decode(PpmText.decode(p,true,m-17)):m<=21?unmap(PpmText.decode(p,false,m==20?0:3)):m<=23?Compact.decode(PpmText.decode(p,true,m==22?0:3)):m<=25?unmap(PpmText.decode(p,false,3,m-23)):m<=27?Compact.decode(PpmText.decode(p,true,2,m-23)):m<=29?unmap(PpmText.mixDecode(p,m-27)):Compact.decode(PpmText.mixDecode(p,m-27));
         if(raw.length>MAX_BYTES)throw new IllegalArgumentException("Output too large");return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(raw)).toString();
     }
     static String base32(byte[] raw){StringBuilder s=new StringBuilder();int buf=0,bits=0;for(byte b:raw){buf=(buf<<8)|(b&255);bits+=8;while(bits>=5){bits-=5;s.append(ALPHABET.charAt((buf>>bits)&31));}}if(bits>0)s.append(ALPHABET.charAt((buf<<(5-bits))&31));return s.toString();}
     static byte[] unbase32(String s){ByteArrayOutputStream out=new ByteArrayOutputStream();int buf=0,bits=0;for(int i=0;i<s.length();i++){int v=ALPHABET.indexOf(s.charAt(i));if(v<0)throw new IllegalArgumentException("Invalid PersianBase32 character");buf=(buf<<5)|v;bits+=5;if(bits>=8){bits-=8;out.write((buf>>bits)&255);}}byte[] result=out.toByteArray();if(!base32(result).equals(s))throw new IllegalArgumentException("Noncanonical Base32");return result;}
-    public static int smsParts(String s){if(s.isEmpty())return 0;int n=s.length();boolean ascii=s.chars().allMatch(c->GSM85.indexOf(c)>=0);return ascii?(n<=160?1:(n+152)/153):(n<=70?1:(n+66)/67);}
+    // Persian 32 letters + ten Persian digits. No combining marks or Latin symbols.
+    // Leading Persian zero selects the new radix; v2 frames start with a letter.
+    static final String PERSIAN42=ALPHABET+"۰۱۲۳۴۵۶۷۸۹";
+    private static final BigInteger RADIX42=BigInteger.valueOf(42);
+    private static final int[] TAIL42={0,2,3,5,6,8,9,11,12,14,15,17,18,20,21,23,24};
+    static String persianWire(byte[] wire,boolean legacy){String old=base32(wire);if(legacy)return old;String alt="۰"+base42(wire);return alt.length()<old.length()?alt:old;}
+    static String base42(byte[] bytes){
+        StringBuilder out=new StringBuilder();
+        for(int i=0;i<bytes.length;i+=16){int n=Math.min(16,bytes.length-i);BigInteger v=new BigInteger(1,Arrays.copyOfRange(bytes,i,i+n));char[] buf=new char[TAIL42[n]];for(int j=buf.length-1;j>=0;j--){BigInteger[] qr=v.divideAndRemainder(RADIX42);buf[j]=PERSIAN42.charAt(qr[1].intValue());v=qr[0];}if(v.signum()!=0)throw new IllegalStateException("Base42 overflow");out.append(buf);}
+        return out.toString();
+    }
+    static byte[] unbase42(String s){
+        int tail=s.length()%24,n=0;while(n<16&&TAIL42[n]!=tail)n++;if(n==16)throw new IllegalArgumentException("Invalid Base42 length");
+        if((s.length()/24)*16+n>MAX_BYTES+33)throw new IllegalArgumentException("Frame too large");
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        for(int i=0;i<s.length();i+=24){int digits=Math.min(24,s.length()-i),count=digits==24?16:n;BigInteger v=BigInteger.ZERO;for(int j=0;j<digits;j++){int d=PERSIAN42.indexOf(s.charAt(i+j));if(d<0)throw new IllegalArgumentException("Invalid Base42 character");v=v.multiply(RADIX42).add(BigInteger.valueOf(d));}if(v.bitLength()>count*8)throw new IllegalArgumentException("Noncanonical Base42");byte[] b=v.toByteArray();for(int j=count;j>0;j--)out.write(j>b.length?0:b[b.length-j]&255);}
+        return out.toByteArray();
+    }
+    static String wireAlphabet(String s,boolean persian){return persian?(s.startsWith("۰")?PERSIAN42:ALPHABET):GSM85;}
+    public static int smsParts(String s){
+        if(s.isEmpty())return 0;
+        String basic="@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+        String ext="\f^{}\\[~]|€";
+        int units=0;for(int i=0;i<s.length();i++){char ch=s.charAt(i);if(basic.indexOf(ch)>=0)units++;else if(ext.indexOf(ch)>=0)units+=2;else return s.length()<=70?1:(s.length()+66)/67;}
+        return units<=160?1:(units+152)/153;
+    }
 }

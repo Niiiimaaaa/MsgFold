@@ -43,6 +43,7 @@ public final class MainActivity extends Activity {
     private boolean typingMode=false;
     private ViewTreeObserver.OnGlobalLayoutListener keyboardListener;
     private KeyVault vault; private Button keySettings;
+    private boolean legacyMode=false;
     private boolean decoding=false, busy=false; private int wireMode=0; private boolean encrypted=false;
     
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -63,7 +64,7 @@ public final class MainActivity extends Activity {
         doneTyping.setOnClickListener(v->{InputMethodManager imm=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(input.getWindowToken(),0);});
         first.addView(inputFooter);root.addView(first,new LinearLayout.LayoutParams(-1,panelMinimum(),1));space(root,6);
         alphabetRow=row();alphabetRow.setBackground(round(CARD,16,STROKE));alphabetRow.setPadding(dp(4),dp(4),dp(4),dp(4));
-        alphabet=button("انگلیسی · GSM-85",true);alphabetFa=button("فارسی · Base32",false);
+        alphabet=button("انگلیسی · GSM-85",true);alphabetFa=button("فارسی · Adaptive",false);
         alphabetRow.addView(alphabet,new LinearLayout.LayoutParams(0,dp(48),1));alphabetRow.addView(alphabetFa,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(alphabetRow);
         alphabet.setOnClickListener(v->selectAlphabet(0));alphabetFa.setOnClickListener(v->selectAlphabet(1));space(root,4);
         protection=button("رمزنگاری: خاموش",false);root.addView(protection,new LinearLayout.LayoutParams(-1,dp(48)));protection.setOnClickListener(v->{if(busy)return;encrypted=!encrypted;protection.setText(encrypted?"رمزنگاری: روشن":"رمزنگاری: خاموش");style(protection,encrypted);action.setText(encrypted?"فشرده‌سازی و رمزنگاری":"فشرده‌سازی");clearOutput();});space(root,4);
@@ -85,7 +86,11 @@ public final class MainActivity extends Activity {
         screenScroll.requestApplyInsets();
     }
     private void showAbout(){
-        new AlertDialog.Builder(this).setTitle("MsgFold").setMessage("Version " + "2.1.0" + "\nDesigned & Developed by Nima\n\nOffline text compression · Optional encryption\nZero Android permissions\n\nفشرده‌سازی به‌تنهایی محرمانه نیست.").setPositiveButton("OK",null).show();
+        new AlertDialog.Builder(this).setTitle("MsgFold").setMessage("Version " + "3.0.0" + "\nDesigned & Developed by Nima\n\nOffline text compression · Optional encryption\nZero Android permissions\n\nفشرده‌سازی به‌تنهایی محرمانه نیست.").setNeutralButton("سازگاری نسخه‌ها",(d,w)->chooseCompatibility()).setPositiveButton("OK",null).show();
+    }
+    private void chooseCompatibility(){
+        if(busy)return;
+        new AlertDialog.Builder(this).setTitle("حالت فشرده‌سازی").setSingleChoiceItems(new String[]{"پیشرفته (3.0.0 و جدیدتر)","سازگار با 2.0.0 تا 2.1.0"},legacyMode?1:0,(d,w)->{legacyMode=w==1;clearOutput();d.dismiss();toast(legacyMode?"حالت سازگار فعال شد":"حالت پیشرفته فعال شد");}).setNegativeButton("بستن",null).show();
     }
     /** API 30+ reports IME visibility directly; older Android uses resize/insets. */
     private boolean isKeyboardVisible(){
@@ -122,7 +127,7 @@ public final class MainActivity extends Activity {
     }
     private void mode(boolean decode){if(busy)return;decoding=decode;applyTypingLayout();style(enc,!decode);style(dec,decode);inputLabel.setText(decode?"پیام دریافتی":"متن اصلی");outputLabel.setText(decode?"متن بازیابی‌شده":"پیام آماده ارسال");input.setHint(decode?"پیام فشرده را اینجا بچسبانید…":"متن یا لینک را اینجا وارد کنید…");action.setText(decode?"بازکردن و بازیابی":encrypted?"فشرده‌سازی و رمزنگاری":"فشرده‌سازی");clearOutput();}
     private void selectAlphabet(int choice){if(busy)return;wireMode=choice;style(alphabet,choice==0);style(alphabetFa,choice==1);clearOutput();}
-    private void clearOutput(){output.setText("");outputScroll.scrollTo(0,0);outCount.setText("—");copy.setEnabled(false);info.setText("آفلاین · بدون مجوز · بدون ذخیره پیام‌ها");}
+    private void clearOutput(){output.setText("");outputScroll.scrollTo(0,0);outCount.setText("—");copy.setEnabled(false);info.setText(legacyMode?"حالت سازگار با نسخه‌های 2.0 تا 2.1":"آفلاین · بدون مجوز · بدون ذخیره پیام‌ها");}
     private void runCodec(){
         if(busy)return;String s=input.getText().toString();if(s.isEmpty()){toast("ابتدا متن را وارد کنید.");return;}
         final boolean d=decoding;final int f=wireMode;final boolean secure;
@@ -156,11 +161,11 @@ public final class MainActivity extends Activity {
     }
     private void process(String s,boolean d,int f,boolean secure,char[] password){process(s,d,f,secure,password,false);}
     private void process(String s,boolean d,int f,boolean secure,char[] password,boolean usingSaved){
-        busy=true;action.setEnabled(false);input.setEnabled(false);enc.setEnabled(false);dec.setEnabled(false);clearOutput();info.setText("در حال پردازش…");
+        final boolean legacy=legacyMode;busy=true;action.setEnabled(false);input.setEnabled(false);enc.setEnabled(false);dec.setEnabled(false);clearOutput();info.setText("در حال پردازش…");
         worker.execute(()->{try{
-            String result=d?Codec.decode(s,password):(secure?Codec.encodeProtected(s,f==1,password):(f==1?Codec.encode(s,true):Codec.encodeDense(s)));
+            String result=d?Codec.decode(s,password):(secure?Codec.encodeProtected(s,f==1,password,legacy):(f==1?Codec.encode(s,true,legacy):Codec.encodeDense(s,legacy)));
             runOnUiThread(()->{if(isDestroyed())return;output.setText(result);outputScroll.scrollTo(0,0);outCount.setText(d?result.length()+" واحد متنی بازیابی شد":result.length()+" واحد متنی · "+smsCount(result)+" SMS تخمینی");copy.setEnabled(true);
-                if(d)info.setText(secure?"رمزگشایی و بازیابی موفق":"بازیابی موفق · بدون رمزنگاری");else{int before=smsCount(s),after=smsCount(result);String msg=before+" → "+after+" SMS · "+(secure?"رمزنگاری فعال":"بدون رمزنگاری و محرمانگی");if(after>=before)msg+=" · کاهش تعداد پیامک ندارد.";if(result.length()>s.length())msg+=" · طول خروجی بیشتر است.";info.setText(msg);}finishWork();});
+                if(d)info.setText(secure?"رمزگشایی و بازیابی موفق":"بازیابی موفق · بدون رمزنگاری");else{int before=smsCount(s),after=smsCount(result);String msg=before+" → "+after+" SMS · "+(secure?"رمزنگاری فعال":"بدون رمزنگاری و محرمانگی");if(legacy)msg+=" · سازگار";if(after>=before)msg+=" · کاهش تعداد پیامک ندارد.";if(result.length()>s.length())msg+=" · طول خروجی بیشتر است.";info.setText(msg);}finishWork();});
         }catch(Exception ex){runOnUiThread(()->{if(isDestroyed())return;info.setText(d?"رمز اشتباه، پیام آسیب‌دیده یا فرمت ناسازگار است.":"پردازش ناموفق؛ متن یا رمز را بررسی کنید.");finishWork();if(d&&usingSaved)passwordDialog(true,false,key->process(s,d,f,true,key));});}finally{if(password!=null)Arrays.fill(password,'\0');}});
     }
     private void finishWork(){busy=false;action.setEnabled(true);input.setEnabled(true);enc.setEnabled(true);dec.setEnabled(true);}

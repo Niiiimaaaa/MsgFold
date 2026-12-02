@@ -6,8 +6,8 @@ android {
         applicationId 'ir.parspack.sms'
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName '2.1.0'
+        versionCode 11
+        versionName '3.0.0'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

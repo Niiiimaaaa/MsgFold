@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.0.0 (release candidate)
+
+- Add four context-mixture compression candidates (32 total).
+- Add adaptive Persian Base42/Base32 output; preserve GSM-85.
+- Preserve v2.0–v2.1 compatibility mode and all previously supported input frames.
+- Keep existing Android signing identity, Keystore and encryption parameters.
+- Add a reproducible 102-fixture benchmark and external-corpus research tooling.
+- Correct shared GSM-7 segment estimates; add v3 tests to Android CI.
+- Real corpus training and device/carrier release gates remain pending.
+
+## 2.2.0 (research preview)
+
+- Add four language-biased PPM candidates (28 total).
+- Retain all prior codec IDs and add distinct IDs 24–27.
+- Add outgoing compatibility mode to Android and desktop About dialogs.
+- Keep encryption, Keystore, application ID and signing identity unchanged.
+- Add 20 new synthetic holdout fixtures and 640 direct model tests.
+- See RESEARCH.md for measured gains and limitations.
+
 ## 2.1.0
 
 - New MsgFold identity and launcher artwork for Android and desktop.

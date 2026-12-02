@@ -1,8 +1,8 @@
 # Publishing MsgFold
 
-## 1. Test the 2.1.0 UI
+## 1. Test the 3.0.0 UI
 
-Use the existing `Build test APK` workflow. Install the latest debug artifact on both devices. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The 2.0.0 wire format is unchanged. With the main editor focused and the soft keyboard open, check that only the input panel, its buttons, counter and Done typing are visible. Close the keyboard both with Done typing and system Back; verify that both encode and restore layouts return, long text and cursor position remain intact, and no keyboard is needed for Paste. Check the password dialog separately. Outer scrolling is retained on extremely short windows. The maintainer reported that the 2.0.2 keyboard UI works well. Verify the 2.1.0 About dialog and long-press credit on the device; neither adds permanent screen height.
+Use the existing `Build test APK` workflow. Use a separate test device for Debug APKs, or use the signed release workflow to upgrade existing official installs without deleting data. Check portrait with keyboard closed, long input and output, keyboard open, landscape, large system fonts, both output alphabets, encrypted/unencrypted recovery and saved passphrases. The old format remains supported; verify About compatibility mode with an actual older client. With the main editor focused and the soft keyboard open, check that only the input panel, its buttons, counter and Done typing are visible. Close the keyboard both with Done typing and system Back; verify that both encode and restore layouts return, long text and cursor position remain intact, and no keyboard is needed for Paste. Check the password dialog separately. Outer scrolling is retained on extremely short windows. The maintainer reported that the 2.0.2 keyboard UI works well. Verify the 3.0.0 About dialog and long-press credit on the device; neither adds permanent screen height.
 
 ## 2. Reuse the existing private signing key
 
@@ -36,4 +36,8 @@ After committing both workflows and all source, Actions → Build Windows deskto
 
 ## 5. Publish
 
-Open the repository's Releases → Draft a new release. Create tag `v2.1.0` targeting the exact tested source commit (not an unrelated later main commit). Title `MsgFold v2.1.0 — New identity`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the Android artifact ZIP), plus the tested desktop portable ZIP, JAR and `SHA256SUMS-desktop.txt` (not the desktop outer artifact ZIP). Ensure both builds correspond to the same source commit. Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. The project uses the MIT License; retain the license and bundled runtime notices.
+Open the repository's Releases → Draft a new release. Create tag `v3.0.0` targeting the exact tested source commit (not an unrelated later main commit). Title `MsgFold v3.0.0 — Adaptive compression`. Attach the signed `.apk` and `SHA256SUMS.txt` (not the Android artifact ZIP), plus the tested desktop portable ZIP, JAR and `SHA256SUMS-desktop.txt` (not the desktop outer artifact ZIP). Ensure both builds correspond to the same source commit. Use the release notes in RELEASE-NOTES.md; publish only once testing is complete. The project uses the MIT License; retain the license and bundled runtime notices.
+
+## v3-specific gates
+
+Use the existing signing key and install the signed APK over the official v2.1 release; do not uninstall first. Confirm the previous passphrase remains saved. Advanced Persian mode may include Persian digits; confirm byte-exact clipboard and real SMS transfer. In About, Compatibility mode must send to v2.1 in both alphabets with encryption enabled and disabled. Run the separate `Research corpus compression` workflow for real-data exploration; it does not change application sources, produce a public model or publish releases. Keep v3 as a pre-release until the gates pass.

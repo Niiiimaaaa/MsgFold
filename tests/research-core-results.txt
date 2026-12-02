@@ -1,0 +1,45 @@
+case | UTF16 chars | UTF8 bytes | compressed bytes | method | output chars | output SMS
+1 | 32 | 57 | 8 | PHRASE | 12 | 1
+2 | 313 | 559 | 52 | PHRASE | 71 | 1
+3 | 86 | 161 | 36 | FA-MAP-PPM3 | 50 | 1
+4 | 43 | 43 | 21 | COMPACT | 30 | 1
+5 | 170 | 181 | 77 | COMPACT-PPM1 | 104 | 1
+6 | 33 | 52 | 29 | COMPACT-PPM1 | 40 | 1
+7 | 500 | 900 | 5 | COMPACT-PPM2 | 8 | 1
+8 | 0 | 0 | 0 | RAW | 2 | 1
+9 | 36 | 36 | 7 | EN-MAP-PPM3 | 11 | 1
+PASS: 9 samples, 800 randomized roundtrips, deterministic output, invalid alphabet.
+case,utf16,utf8,packed,method,base64_chars,source_sms,base64_sms,persian_chars,persian_sms,gsm85_chars,gsm85_sms
+Persian casual A,65,116,24,COMPACT-PPM1,34,1,1,40,1,31,1
+Persian casual B,85,153,27,MAP-PPM3,38,2,1,45,1,35,1
+Persian casual C,117,209,49,FA-COMPACT-PPM2,67,2,1,80,2,63,1
+Persian formal,123,224,42,FA-COMPACT-PPM2,58,2,1,69,1,54,1
+English A,97,97,29,EN-COMPACT-PPM2,40,1,1,48,1,38,1
+English B,109,109,30,EN-MAP-PPM3,42,1,1,50,1,39,1
+English C,108,108,33,EN-MAP-PPM3,46,1,1,55,1,43,1
+Mixed text,87,125,31,COMPACT-PPM2,43,2,1,52,1,40,1
+URL,43,43,21,COMPACT,30,1,1,36,1,28,1
+Subscription URL,59,59,30,COMPACT-PPM2,42,1,1,50,1,39,1
+Proxy address,17,17,10,COMPACT,15,1,1,18,1,14,1
+Proxy URL,55,55,31,EXTENDED-DEFLATE,43,1,1,52,1,40,1
+Random password,16,16,16,RAW,23,1,1,28,1,21,1
+UUID,36,36,17,PHRASE,24,1,1,29,1,23,1
+VLESS illustrative,170,181,77,COMPACT-PPM1,104,3,1,125,2,98,1
+JSON,136,136,65,MAP-PPM3,88,1,1,106,2,83,1
+Base64,44,44,36,COMPACT,50,1,1,60,1,46,1
+Hex,64,64,34,COMPACT,47,1,1,56,1,44,1
+Unicode and whitespace,42,66,45,ARITHMETIC,62,1,1,74,2,58,1
+Repeated text,500,900,5,COMPACT-PPM2,8,8,1,10,1,8,1
+Persian long,313,559,52,PHRASE,71,5,1,85,2,66,1
+English long,320,320,100,EN-MAP-PPM3,135,3,1,162,3,126,1
+Short Persian synthetic,31,56,16,MAP-PPM3,23,1,1,28,1,21,1
+SHORT_SAMPLE_OUTPUT=ZR++I+9mAUQuJvCZ2f6yDNA
+PASS: 2400 direct PPM roundtrips, 80 truncation rejections, 8 PPM size-limit roundtrips, 2 legacy v2 encrypted fixtures, 6 protected PPM frames.
+PASS: 8 protected roundtrips, 8 wrong passwords, 8 missing passwords, 8 tampered frames, 8 randomized salts; 4 password styles, both output alphabets.
+PASS: 23 benchmark samples, 3000 full-wire random roundtrips (Base64, Persian, GSM-85), 5000 direct codec roundtrips, 3 max-size roundtrips, invalid Unicode, old frame rejected.
+
+ResearchTest (separate run): PASS: 640 direct new-profile roundtrips; 40 truncation rejections; 62 inputs without regression; all 4 new IDs exercised with both alphabets and encryption, wrong passwords and tampering.
+PASS: 12 cross-version frames
+PASS: 12 cross-version frames
+PASS: 16 bidirectional desktop/shared-mobile-codec combinations; wrong passwords rejected.
+PASS: Swing window, multiline input, compression button and output recovery on Linux virtual display.

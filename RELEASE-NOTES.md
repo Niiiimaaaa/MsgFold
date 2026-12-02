@@ -1,39 +1,19 @@
-# MsgFold v2.1.0 — New identity
+# MsgFold 3.0.0 — Adaptive Compression (release candidate)
 
-Created by **Nima**. A fully offline Android and desktop utility for lossless text compression with optional encryption. Supports Android 8.0 and newer.
+**More message. Less space.** Created by Nima · MIT License.
 
-## What is new
+- 32 adaptive lossless compression candidates, including four new context-mixture models.
+- Persian Adaptive output selects the smaller of Base32 and Base42 (letters + Persian digits).
+- English GSM-85 retained; optional AES-256-GCM unchanged.
+- Compatibility mode in About supports older v2.0–v2.1 clients, and earlier supported frames remain readable.
+- Preserves offline operation, zero Android permissions, optional Keystore-protected password storage, typing focus, and Android/desktop shared codec.
+- 102 synthetic fixtures: compared with v2.1, packed bytes decreased 7.9%, Persian plain output length 12.2%, and estimated Persian plain SMS count 15.4%. No guaranteed ratio. English SMS count changed only slightly.
+- New external-corpus research tooling; full real-corpus evaluation is pending.
 
-- New MsgFold name and icon across Android and desktop.
-- New Windows launcher name and icon.
-- Existing Android signing identity, application ID, saved passwords and message compatibility are preserved.
-- No changes to the compression or encryption engine.
+Install the signed APK over the official prior version using the same certificate. Debug APKs may require a separate installation. Extract the entire Windows portable ZIP before launching MsgFold.exe. Cross-platform JAR requires Java 17+.
 
-## Features
+Encryption is optional; compression alone is not confidential. The encryption code has not been independently audited. Windows executable is not Authenticode-signed. Carrier digit and punctuation preservation must be tested. Do not publish as stable until the release checks pass.
 
-- Discreet creator credit: tap the Android title for About or long-press for the signature.
-- Desktop companion with the same wire format, including optional encryption, Persian Base32 and GSM-85.
-- Portable Windows x64 ZIP (includes Java runtime) and a cross-platform Java 17+ JAR. Desktop passphrases are entered per operation and are not saved.
+## فارسی
 
-- 24 adaptive compression paths, including statistical PPM models.
-- Persian and English text, Unicode, links and structured text.
-- Two text output formats: Persian Base32 and GSM-85 (ordinary GSM-7 SMS characters).
-- Optional AES-256-GCM encryption with a shared passphrase; manual or randomly generated passphrases, with optional Android Keystore-protected storage.
-- Zero requested Android permissions; no Internet dependency, advertisements or message history.
-- Copy and paste workflow; SMS segment estimates and expansion warnings.
-- Compact responsive layout, independent text scrolling, and automatic typing focus mode that hides other panels when the software keyboard is visible.
-- Compatible with the final v2.0.0 wire format.
-
-## Download and use
-
-Download the signed Android APK from Assets below. On Windows, extract the entire portable ZIP and run MsgFold.exe; alternatively use the JAR with Java 17+. Desktop packages are not Authenticode-signed. Install on both phones. Select the output format, choose whether to enable encryption, compress and copy the result. To recover a message, paste it in Restore mode. Both devices must use the same passphrase for encrypted messages.
-
-Compression-only output is not confidential. Compression ratios depend on the input; some messages may grow. SMS transport and tariffs depend on the carrier and messaging app. The cryptography has not been independently audited. Do not use a weak passphrase for sensitive content.
-
-Existing official installations can update in place using the same signing certificate. Previous debug installations may need to be removed before installing the signed release. Keep your shared passphrase before uninstalling, because app-private saved data will be removed. Future updates will use the same signing key.
-
----
-
-نسخه عمومی MsgFold، ابزار آفلاین فشرده‌سازی متن و رمزنگاری اختیاری برای اندروید ۸ به بالا؛ بدون درخواست مجوز اندروید. رابط کاربری برای نمایشگرهای کوچک بهینه شده و هنگام تایپ، کادر ورودی فضای آزاد صفحه را در اختیار می‌گیرد. خروجی فارسی یا انگلیسی را انتخاب کنید و با Copy برای ارسال دستی آماده کنید. در گوشی گیرنده از حالت بازیابی استفاده کنید. در حالت رمزنگاری، رمز مشترک باید یکسان باشد. فشرده‌سازی به‌تنهایی محرمانگی ایجاد نمی‌کند و نسبت ثابت فشرده‌سازی تضمین نمی‌شود.
-
-نسخه دسکتاپ با موتور مشترک اندروید و بدون نیاز به اینترنت نیز ارائه می‌شود. در دسکتاپ رمز به‌صورت دائمی ذخیره نمی‌شود. سازنده: **Nima**.
+نسخه ۳ دارای ۳۲ مسیر فشرده‌سازی، چهار مدل آماری آمیخته و خروجی تطبیقی فارسی Base32/Base42 است. رمزنگاری اختیاری و خروجی GSM-85 بدون تغییر باقی مانده‌اند. حالت سازگاری از بخش About امکان ارسال به نسخه‌های ۲.۰ تا ۲.۱ را فراهم می‌کند. در بنچمارک ۱۰۲ پیام ساختگی، تعداد پیامک تخمینی فارسی بدون رمز از ۱۴۹ به ۱۲۶ رسید. آموزش پیکره واقعی هنوز انجام نشده و نسبت فشرده‌سازی تضمین‌شده نیست. پیش از انتشار پایدار، APK امضاشده، انتقال پیامک و نسخه ویندوز باید آزمایش شوند.

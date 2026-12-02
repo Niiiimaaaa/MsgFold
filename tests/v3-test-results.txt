@@ -1,0 +1,12 @@
+MsgFold 3.0.0 local validation — OpenJDK 21, --release 17
+/tmp/msglogs/CoreTest.log:PASS: 9 samples, 800 randomized roundtrips, deterministic output, invalid alphabet.
+/tmp/msglogs/ReleaseTest.log:PASS: 2400 direct PPM roundtrips, 80 truncation rejections, 8 PPM size-limit roundtrips, 2 legacy v2 encrypted fixtures, 6 protected PPM frames.
+/tmp/msglogs/ReleaseTest.log:PASS: 8 protected roundtrips, 8 wrong passwords, 8 missing passwords, 8 tampered frames, 8 randomized salts; 4 password styles, both output alphabets.
+/tmp/msglogs/ReleaseTest.log:PASS: 23 benchmark samples, 3000 full-wire random roundtrips (Base64, Persian, GSM-85), 5000 direct codec roundtrips, 3 max-size roundtrips, invalid Unicode, old frame rejected.
+/tmp/msglogs/ResearchTest.log:PASS: 640 direct new-profile roundtrips; 40 truncation rejections; 62 inputs without regression; all 4 new IDs exercised with both alphabets and encryption, wrong passwords and tampering.
+PASS: 771 Base42 roundtrips; 512 mixed model roundtrips; 32 truncation checks; 4 max-size checks; 16 forced new-format frames; 8 wrong passwords; 8 tamper checks; deterministic external-model export; SMS estimates.
+PASS: 48 cross-version frames (12 v2.1 -> v3, 12 v2.2 -> v3, 12 v3 compatibility -> v2.1, 12 v3 compatibility -> v2.2).
+PASS: 16 bidirectional desktop/shared-mobile-codec combinations; wrong passwords rejected.
+PASS: Swing window, multiline input, compression button and output recovery on Linux virtual display.
+PASS: external corpus training/evaluation smoke on synthetic split, dataset parser mock input.
+NOT RUN: full real-corpus workflow, Android APK and Windows portable builds, actual device/carrier testing, security audit.
