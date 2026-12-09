@@ -17,6 +17,24 @@
   <p>English · <a href="README.fa.md">فارسی</a> · <a href="https://github.com/Niiiimaaaa/MsgFold/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/Niiiimaaaa/MsgFold/issues">Report an issue</a></p>
 </div>
 
+## What MsgFold is built for
+
+**Stay in touch when mobile data or internet access is unavailable, provided ordinary SMS service still works.** MsgFold is a local text-processing tool, not an internet messenger or a VPN. It was designed around the limited capacity and cost of text-only channels, with particular attention to Persian messages and Iranian SMS billing.
+
+On Android, you can compress a long message, optionally protect its contents with a shared passphrase, compare the estimated number and price of SMS parts, and send the resulting text directly from MsgFold after confirmation. You can also use the phone's messaging app or copy the output into another text channel. The receiver opens MsgFold and restores the exact original message, including whitespace and Unicode characters, using the same passphrase if encryption was enabled. No account, server or internet connection is needed for processing. Desktop shares the codec and supports copy/paste rather than direct cellular sending.
+
+| Situation | What MsgFold offers |
+| --- | --- |
+| Internet disruption, but SMS still available | Offline message compression, optional encryption and direct Android SMS sending. |
+| Long Persian or English messages | Adaptive selection of a lossless codec, with trained language models and a RAW candidate. |
+| Expensive SMS | Compare original and encoded text; select a cost, segment-count or character-count objective. The Iranian tariff model is empirical and rates are editable. |
+| Text-only channels outside Iran | Compression, encryption, transport selection and segment-count optimization remain useful independently of Iranian tariff rules. |
+| Receiving historical MsgFold messages | Automatic recognition of supported older formats, without matching the sender's outgoing settings. |
+
+**A concrete compression example:** in the project's recorded JVM benchmark, one 224-byte formal Persian sample compressed to a 38-byte payload (5.89:1, or 83.0% fewer payload bytes). The protected v5 frame would be 72 bytes before transport encoding. This is a measured example for the compression layer, not a promise of 5.89× fewer SMS or a universal average. The final SMS cost also depends on the selected transport and segment boundaries. See [measurements and methodology](docs/ENGINEERING.md#6-reproducible-results-not-marketing-ratios).
+
+MsgFold can be useful without encryption, and encryption can be useful even when compression saves little. Very short or random texts can grow after framing. Both endpoints need a compatible decoder for encoded messages; ordinary SMS coverage is still required for SMS delivery.
+
 ## Download & install
 
 | Platform | Requirements | Download |
@@ -93,6 +111,7 @@ These are engineering articles, not independent certification or nationwide bill
 
 - [Complete user guide, settings, privacy and build instructions](docs/USER-GUIDE.md)
 - [Wire protocol](WIRE-PROTOCOL-v5.md) · [Desktop build](desktop/README.md) · [Tests](tests/)
+- [Security policy](SECURITY.md) · [Release verification, APK signature and audit scope](docs/RELEASE-VERIFICATION.md)
 - [MIT application code license](LICENSE) · [Statistical model attribution](MODEL-NOTICE.txt)
 
 Compression alone is not confidential. Encryption does not conceal SMS metadata. Android has no internet or incoming-SMS permission; direct sending and SIM selection may request optional permissions. Prices and compression ratios are not guaranteed.
