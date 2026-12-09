@@ -8,6 +8,25 @@ MsgFold compresses text without loss, optionally encrypts it, and converts the b
 
 MIT licenses the application code. The bundled statistical models have separate source attribution; see [MODEL-NOTICE.txt](MODEL-NOTICE.txt). The project does not claim independent security certification or universal carrier compatibility.
 
+## Engineering research & reproducibility
+
+**Why can two SMS cost less than one?** MsgFold separates compression, authentication, transport encoding and monetary optimization. Its Hybrid transport uses an exact combinatorial count of valid strings and reversible integer ranking to satisfy the empirical tariff constraint per segment. The protected 74-byte example in the test suite uses 73 Hybrid characters (2 modeled parts, 468 IRR) versus 94 GSM85 characters (1 part, 524 IRR). The optimum changes with the objective and rates.
+
+| Evidence from the v5.1.0 validation | Recorded result |
+|---|---:|
+| Production compression identifiers / transports | 42 / 5 |
+| Source-generated historical fixtures | 285 from 18 archives |
+| Goal/family/security round trips | 160 |
+| Candidate-ranking comparisons | 14,720 |
+| Controlled tariff replay | 80/82 exact; 82/82 nominal |
+
+Explore the full engineering articles, with equations, worked examples, source links, empirical data and scientific references:
+
+- **[From information theory to offline communication](docs/ENGINEERING.md)** — entropy, PPM, sparse language models, AES-GCM, wire framing, interoperability and regression evidence. [فارسی](docs/ENGINEERING.fa.md)
+- **[Beyond character counts: SMS capacity, Iranian tariff inference and Hybrid coding](docs/SMS-TARIFF.md)** — GSM-7/Unicode capacity, measured boundary cases, V3 inference, dynamic programming and cost optimization. [فارسی](docs/SMS-TARIFF.fa.md)
+
+These are engineering articles, not independent certification or nationwide billing guarantees. The tariff figures are experimental defaults; the test counts are not a security proof. See the articles for methodology and limitations.
+
 ## Quick start
 1. Paste or enter original text. Select an optimization goal and, under Settings → Compression, an output format. Leave algorithm selection automatic unless you need a specific expert configuration.
 2. Optionally enable encryption. Agree on a strong shared passphrase using a separate secure channel. It is never transmitted with the message. Compression alone is not confidential.
