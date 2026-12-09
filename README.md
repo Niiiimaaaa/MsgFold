@@ -1,16 +1,78 @@
-# MsgFold 5.1.0
+<div align="center">
+  <img src="assets/msgfold-icon.png" width="112" height="112" alt="MsgFold app icon">
+  <h1>MsgFold</h1>
+  <p><strong>Less text. Smarter messaging.</strong></p>
+  <p>Offline lossless text compression, optional authenticated encryption, and SMS cost optimization.</p>
+  <p>
+    <a href="https://github.com/Niiiimaaaa/MsgFold/releases/latest"><img src="https://img.shields.io/github/v/release/Niiiimaaaa/MsgFold?style=flat-square&color=0D9488&label=release" alt="Latest release"></a>
+    <a href="https://github.com/Niiiimaaaa/MsgFold/actions/workflows/build.yml"><img src="https://github.com/Niiiimaaaa/MsgFold/actions/workflows/build.yml/badge.svg?branch=main" alt="Build test APK"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/code_license-MIT-64748B?style=flat-square" alt="MIT code license"></a>
+    <img src="https://img.shields.io/badge/processing-offline-0D9488?style=flat-square" alt="Offline processing">
+  </p>
+  <p>
+    <a href="https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-v5.1.0.apk"><img src="https://img.shields.io/badge/Android-Download_APK-087F5B?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK"></a>
+    <a href="https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-Windows-x64-v5.1.0.zip"><img src="https://img.shields.io/badge/Windows-Portable_ZIP-2563EB?style=for-the-badge" alt="Download Windows ZIP"></a>
+    <a href="https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-Desktop-v5.1.0.jar"><img src="https://img.shields.io/badge/Desktop-Java_JAR-475569?style=for-the-badge" alt="Download Java JAR"></a>
+  </p>
+  <p>English · <a href="README.fa.md">فارسی</a> · <a href="https://github.com/Niiiimaaaa/MsgFold/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/Niiiimaaaa/MsgFold/issues">Report an issue</a></p>
+</div>
 
-[فارسی](README.fa.md) · [Change history](CHANGELOG.md) · [SMS engineering and Iranian tariff model](docs/SMS-TARIFF.md) · [Compression, cryptography and protocol](docs/ENGINEERING.md)
+## Download & install
 
-![MsgFold](assets/msgfold-icon.png)
+| Platform | Requirements | Download |
+| --- | --- | --- |
+| Android | Android 8.0+ (API 26) | [Signed APK](https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-v5.1.0.apk) |
+| Windows | x64 · bundled Java runtime | [Portable ZIP](https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-Windows-x64-v5.1.0.zip) |
+| Windows / Linux / macOS | Java 17+ | [Desktop JAR](https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-Desktop-v5.1.0.jar) |
+| Developers | Source, tests and documentation | [Public source ZIP](https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/MsgFold-v5.1.0-Public-Source.zip) |
 
-MsgFold compresses text without loss, optionally encrypts it, and converts the binary result to a text alphabet suitable for sending through a text channel. Android and Windows/Java share the codec. The app can work offline. It is not a network tunneling app, a carrier billing service or an anonymity tool.
+[SHA-256 checksums](https://github.com/Niiiimaaaa/MsgFold/releases/download/v5.1.0/SHA256SUMS.txt) · [Release notes](RELEASE-NOTES.md)
 
-MIT licenses the application code. The bundled statistical models have separate source attribution; see [MODEL-NOTICE.txt](MODEL-NOTICE.txt). The project does not claim independent security certification or universal carrier compatibility.
+## Why MsgFold?
 
-## Engineering research & reproducibility
+| Capability | What it means for you |
+| --- | --- |
+| Adaptive compression | 42 registered method IDs, including statistical Persian and English models |
+| Optional encryption | AES-256-GCM with PBKDF2-HMAC-SHA256 |
+| Smart optimization | Four independent goals: cost, SMS count, character count and compressed payload bytes |
+| Five transport methods | Base32, Base42, GSM85, Ultra and Hybrid |
+| Historical compatibility | Automatic decoding of supported older wire formats |
+| Offline & bilingual | Persian/English UI, light/dark themes, shared Android and desktop codec |
 
-**Why can two SMS cost less than one?** MsgFold separates compression, authentication, transport encoding and monetary optimization. Its Hybrid transport uses an exact combinatorial count of valid strings and reversible integer ranking to satisfy the empirical tariff constraint per segment. The protected 74-byte example in the test suite uses 73 Hybrid characters (2 modeled parts, 468 IRR) versus 94 GSM85 characters (1 part, 524 IRR). The optimum changes with the objective and rates.
+## Four-layer architecture
+
+```mermaid
+flowchart LR
+    A[Original text] --> B[Lossless compression]
+    B --> C[Optional encryption]
+    C --> D[Text transport encoding]
+    D --> E[Copy or send]
+    O[Optimization objective] -.-> B
+    O -.-> D
+```
+
+Conceptual flow; the optimizer evaluates compatible candidates before producing the final frame.
+
+## Research highlight: when two SMS cost less than one
+
+Recorded optimizer example for a 74-byte protected frame:
+
+| Transport | Characters | Modeled parts | Estimated price |
+| --- | ---: | ---: | ---: |
+| GSM85 | 94 | 1 | 524 IRR |
+| Hybrid | 73 | 2 | 468 IRR |
+
+Hybrid is **10.7% cheaper** in this example. The tariff model is empirical, not a carrier guarantee. [Read the full study](docs/SMS-TARIFF.md).
+
+## Quick start
+
+1. Paste or enter original text. Select an optimization goal and, under Settings → Compression, an output format. Leave algorithm selection automatic unless you need a specific expert configuration.
+2. Optionally enable encryption. Agree on a strong shared passphrase using a separate secure channel. It is never transmitted with the message. Compression alone is not confidential.
+3. Tap Compress (or Compress & encrypt). Review the actual output format, predicted SMS count and estimated cost. A very short or incompressible message can grow; compare the estimates before sending.
+4. Copy the exact output, or on Android choose Send compressed SMS and review the recipient, SIM, segmentation and cost before confirming. Send original long text is a separate **plaintext** action even when encryption is enabled.
+5. The recipient pastes the received string into Restore. The decoder detects supported wire formats and compression IDs automatically; if protected it needs the correct shared passphrase or historical key. The outgoing format selector has no effect on incoming decoding. Do not edit or normalize encoded strings.
+
+## Engineering research & validation
 
 | Evidence from the v5.1.0 validation | Recorded result |
 |---|---:|
@@ -27,41 +89,16 @@ Explore the full engineering articles, with equations, worked examples, source l
 
 These are engineering articles, not independent certification or nationwide billing guarantees. The tariff figures are experimental defaults; the test counts are not a security proof. See the articles for methodology and limitations.
 
-## Quick start
-1. Paste or enter original text. Select an optimization goal and, under Settings → Compression, an output format. Leave algorithm selection automatic unless you need a specific expert configuration.
-2. Optionally enable encryption. Agree on a strong shared passphrase using a separate secure channel. It is never transmitted with the message. Compression alone is not confidential.
-3. Tap Compress (or Compress & encrypt). Review the actual output format, predicted SMS count and estimated cost. A very short or incompressible message can grow; compare the estimates before sending.
-4. Copy the exact output, or on Android choose Send compressed SMS and review the recipient, SIM, segmentation and cost before confirming. Send original long text is a separate **plaintext** action even when encryption is enabled.
-5. The recipient pastes the received string into Restore. The decoder detects supported wire formats and compression IDs automatically; if protected it needs the correct shared passphrase or historical key. The outgoing format selector has no effect on incoming decoding. Do not edit or normalize encoded strings.
+## Documentation & development
 
-## Settings
-| Goal | Optimized measure |
-|---|---|
-| Lowest SMS cost in Iran | Predicted total price using editable rates and Tariff V3 |
-| Fewest SMS parts | Number of modeled segments |
-| Fewest output characters | Length of the encoded transport string |
-| Maximum lossless compression | Compressed payload bytes, before framing and text encoding |
+- [Complete user guide, settings, privacy and build instructions](docs/USER-GUIDE.md)
+- [Wire protocol](WIRE-PROTOCOL-v5.md) · [Desktop build](desktop/README.md) · [Tests](tests/)
+- [MIT application code license](LICENSE) · [Statistical model attribution](MODEL-NOTICE.txt)
 
-| Output format | Allowed transports |
-|---|---|
-| Automatic (recommended) | All compatible transports |
-| Persian | Persian Base32 or Base42 |
-| English | GSM-85, an ASCII single-septet subset of GSM-7 |
-| Unicode | Ultra (Braille) or Hybrid (mixed constrained alphabet) |
+Compression alone is not confidential. Encryption does not conceal SMS metadata. Android has no internet or incoming-SMS permission; direct sending and SIM selection may request optional permissions. Prices and compression ratios are not guaranteed.
 
-Persian itself uses Unicode; the UI's Unicode label specifically denotes high-density non-GSM transports. English is useful if an SMS route does not preserve non-GSM characters. It cannot guarantee delivery. A manually selected format is a hard restriction; changing the goal does not change it. Custom/manual method masks and the outgoing receiver-version profile further restrict the set. Incompatible combinations are rejected, not silently switched. Restore remains independent. Settings → Compression and Settings → Advanced expose the related outgoing settings together so conflicts can be resolved before saving. Advanced also exposes technical details. Reset compression settings restores goal, family, algorithm mode and receiver compatibility to defaults. Cancelling leaves the previous saved settings unchanged.
+[Contributors](app/src/main/resources/ir/parspack/sms/models/TATOEBA-CONTRIBUTORS.tsv) · [Sentence IDs](app/src/main/resources/ir/parspack/sms/models/TATOEBA-SENTENCE-IDS.tsv) · [Model provenance](app/src/main/resources/ir/parspack/sms/models/MODEL-PROVENANCE.json)
 
-## Android SMS and privacy
-Android 8+ (API 26), target/compile SDK 36. Compression, encryption, restoring and copying need no SMS permission. Direct sending optionally requests SEND_SMS; explicit SIM selection optionally requests READ_PHONE_STATE. System contact picker does not require the address-book permission. No INTERNET or incoming-SMS permission. The program can also open the system messaging app; that app may choose SMS/RCS/MMS under its own rules. Direct SMS review checks Android's returned segment boundaries and exact join. Delivery status is not a guarantee of receipt unless a delivery report is received; reports can be absent or separately charged. Default cap is 20 parts, configurable 1–255, not a network guarantee. No automatic retry or switching SIM. Android may retain sent SMS; MsgFold keeps no message history, but a pending-send marker and preferences can persist. Saved shared passphrase is optional and wrapped with Android Keystore. Clipboard, screen, endpoints and backups outside the app remain risks. Desktop provides copy/paste rather than direct cellular sending.
-
-## Build and verify
-Use JDK 17, Gradle 8.11.1, Android SDK 36, Build Tools 35.0.0. `bash tests/run-core.sh` runs the Java tests; `python3 tests/check-android-ui.py` checks source invariants (not UI rendering). `gradle --no-daemon :app:assembleDebug` builds a debug APK; use the maintainer’s signed workflow for an in-place upgrade of a signed APK. Never share signing keys or CI secrets. The workflow verifies the permission allowlist, bundled model hashes and release certificate. On Windows, `desktop/build.ps1` builds the Java JAR and Windows app image (with Java runtime). Run `java -jar MsgFold-Desktop-v5.1.0.jar --self-test`. Do not distribute unsigned or debug builds as stable. Compare SHA256 and signing certificate with a trusted source.
-
-## Learn more / audit
-- [SMS encoding, segment boundaries, Iran tariff experiments and economic optimization](docs/SMS-TARIFF.md) ([فارسی](docs/SMS-TARIFF.fa.md))
-- [Architecture, compression, cryptographic framing, compatibility and threat model](docs/ENGINEERING.md) ([فارسی](docs/ENGINEERING.fa.md))
-- [Frozen wire protocol and codec registry](WIRE-PROTOCOL-v5.md), [model notice](MODEL-NOTICE.txt), [release notes](RELEASE-NOTES.md), `tests/`.
-- No claim of certified security, universal operator pricing or guaranteed compression ratio.
-
-## Downloads and source attribution
-The release assets are the signed APK, Windows x64 portable ZIP, Java 17+ JAR and SHA256 sums. See [release notes](RELEASE-NOTES.md). Model credits: [contributors](app/src/main/resources/ir/parspack/sms/models/TATOEBA-CONTRIBUTORS.tsv), [sentence IDs and source links](app/src/main/resources/ir/parspack/sms/models/TATOEBA-SENTENCE-IDS.tsv), [provenance and hashes](app/src/main/resources/ir/parspack/sms/models/MODEL-PROVENANCE.json). The original corpus is not distributed in the release tree.
+<div align="center">
+  <strong>Created by Nima</strong>
+</div>
