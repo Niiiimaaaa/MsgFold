@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/msgfold-icon.png" width="112" height="112" alt="MsgFold app icon">
+  <img src="assets/msgfold-icon-clean.png" width="112" height="112" alt="MsgFold app icon">
   <h1>MsgFold</h1>
   <p><strong>پیام‌های کوتاه‌تر، ارتباط هوشمندتر.</strong></p>
   <p>فشرده‌سازی بدون اتلاف، رمزنگاری اختیاری و بهینه‌سازی هزینه پیامک؛ کاملاً آفلاین.</p>

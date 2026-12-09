@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/msgfold-icon.png" width="112" height="112" alt="MsgFold app icon">
+  <img src="assets/msgfold-icon-clean.png" width="112" height="112" alt="MsgFold app icon">
   <h1>MsgFold</h1>
   <p><strong>Less text. Smarter messaging.</strong></p>
   <p>Offline lossless text compression, optional authenticated encryption, and SMS cost optimization.</p>
