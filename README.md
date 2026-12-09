@@ -31,6 +31,16 @@ On Android, you can compress a long message, optionally protect its contents wit
 | Text-only channels outside Iran | Compression, encryption, transport selection and segment-count optimization remain useful independently of Iranian tariff rules. |
 | Receiving historical MsgFold messages | Automatic recognition of supported older formats, without matching the sender's outgoing settings. |
 
+### Practical uses during internet outages
+
+When internet access is disrupted but SMS service remains available, MsgFold can help exchange information needed for communication and recovery:
+
+- **VPN and proxy configurations:** transfer configuration strings, subscription URLs and connection parameters as lossless text, preserving their exact contents. Enable encryption when they contain credentials or other sensitive values.
+- **Website addresses and essential information:** share URLs, contact details, instructions and longer written messages even when online messaging services are inaccessible. Receiving a URL or configuration does not itself restore internet access.
+- **Private correspondence over ordinary SMS:** optionally encrypt the compressed message with AES-256-GCM and a strong shared passphrase before sending. This is designed to protect the message contents from carriers and other parties who can access or intercept the transmitted SMS, provided the key and endpoints remain secure. It does not hide the fact that an encrypted message was sent, the sender or recipient numbers, timing, message length or other network metadata. Compression or transport encoding alone provides no confidentiality.
+
+MsgFold does not establish a VPN connection or bypass network restrictions by itself. Both parties need a compatible decoder, and protected messages require the shared passphrase agreed through a separate secure channel. See the [security policy](SECURITY.md) for limitations.
+
 **A concrete compression example:** in the project's recorded JVM benchmark, one 224-byte formal Persian sample compressed to a 38-byte payload (5.89:1, or 83.0% fewer payload bytes). The protected v5 frame would be 72 bytes before transport encoding. This is a measured example for the compression layer, not a promise of 5.89× fewer SMS or a universal average. The final SMS cost also depends on the selected transport and segment boundaries. See [measurements and methodology](docs/ENGINEERING.md#6-reproducible-results-not-marketing-ratios).
 
 MsgFold can be useful without encryption, and encryption can be useful even when compression saves little. Very short or random texts can grow after framing. Both endpoints need a compatible decoder for encoded messages; ordinary SMS coverage is still required for SMS delivery.
