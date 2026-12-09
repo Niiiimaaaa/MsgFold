@@ -1,0 +1,19 @@
+MsgFold 5.1.0 — third-party model provenance and attribution
+
+The Java application code remains MIT. Model/data attribution is distinct.
+Model IDs 40 (FA) and 41 (EN) are frozen for compatibility. Never replace a model under the same ID: byte-exact decoding requires the exact file.
+
+FA: Tatoeba Persian per-language export (pes_sentences.tsv.bz2), 12,003 training records; source snapshot SHA256 f773468f3e7db7dd8ae998371c1a0e6e488b7b9211680dbd5f9cf34ef1ae25b5.
+Source: https://downloads.tatoeba.org/exports/per_language/pes/pes_sentences.tsv.bz2
+Authors: Tatoeba contributors. The exact 12,003 source IDs and 195 matching contributor usernames were recovered on 2026-12-09; see TATOEBA-SENTENCE-IDS.tsv, TATOEBA-CONTRIBUTORS.tsv and MODEL-PROVENANCE.json in ir/parspack/sms/models/ within the APK/JAR and the model-attribution folder of the Windows package. In source: app/src/main/resources/ir/parspack/sms/models/.
+Dataset default terms reported by Tatoeba: CC BY 2.0 FR (https://creativecommons.org/licenses/by/2.0/fr/). The model is derived from this corpus; source attribution and license links are retained. The official FAQ describes text attribution: https://en.wiki.tatoeba.org/articles/show/faq ; terms: https://tatoeba.org/en/terms_of_use. This notice does not claim Tatoeba endorsement or a separate legal determination for the trained binary.
+FA model: 675436 bytes, SHA256 d2ed5faa86510712e66d1de2f357bfc144c1b224ff628035e43b4171d567b680
+
+EN: Tatoeba English CC0-designated export, 12,025 training records; source snapshot SHA256 5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa.
+Source: https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2
+Contributors: Tatoeba. CC0 1.0-designated subset, https://creativecommons.org/publicdomain/zero/1.0/.
+EN model: 938880 bytes, SHA256 333036f1fb156346f511f615e43857f18271dcec6420578c7f694023220e21eb
+
+UCI SMS Spam Collection (ham only) was used for English out-of-domain evaluation, NOT training. Almeida & Hidalgo, https://archive.ics.uci.edu/dataset/228/sms+spam+collection, DOI 10.24432/C5CC84, CC BY 4.0 per repository; source SHA256 1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3.
+
+Trainer: research-v4/train_mkn_v4.py, fixed 32768-context cap, min-count 3, 15000 selected records per language before split. Training uses floating point; integer runtime only. Models are sparse escape arithmetic models using MKN-derived weights, not exact interpolated MKN runtime. Training data itself not bundled. PII filtering is heuristic, not anonymization.

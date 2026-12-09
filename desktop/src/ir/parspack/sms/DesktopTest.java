@@ -15,6 +15,15 @@ final class DesktopTest {
                 if(secure){boolean rejected=false;try{DesktopApp.transform(desktop,true,false,true,"wrong".toCharArray());}catch(Exception e){rejected=true;}if(!rejected)throw new AssertionError("Wrong password accepted");}
                 Arrays.fill(pw,'\0');count++;
             }
+            // Fixed v3.1.0 JAR fixtures: same Unicode password and plaintext across providers.
+            char[] goldenPass="  آزمون فارسی 👋 Unicode  ".toCharArray();
+            String goldenText="  Golden test سلام‌دنیا 🔑\n";
+            try {
+                for(String fixture:new String[]{"kD%=TJ+P@<eh=ndt@Y-IEbwsfXk!rg0'iMsbLVILF4Tw:$7oJ+6WR13Vkuv7-@zC","۰خغجکیندذص۸نپعدذژعهد۹۵طغعبلصدس۹کلوغدغ۰ع۳۱سبحذ۲ف۸۱او۲ی۷تذد۴۱فغقثه۲۱ذ۷دهبح۴تذ۲ذک"}) {
+                    if(!goldenText.equals(Codec.decode(fixture,goldenPass)))throw new AssertionError("Unicode golden fixture");
+                }
+            } finally {Arrays.fill(goldenPass,'\0');}
+            System.out.println("PASS: 2 fixed encrypted v3.1.0 Unicode-password golden fixtures.");
             System.out.println("PASS: "+count+" bidirectional desktop/shared-mobile-codec combinations; wrong passwords rejected.");
         }catch(Exception e){throw new IllegalStateException(e);}
     }

@@ -1,0 +1,14 @@
+{
+  "en-dev": 1456,
+  "en-mapped-train-bytes": 949992,
+  "en-ood": 3000,
+  "en-sha256": "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa",
+  "en-test": 1519,
+  "en-train": 12025,
+  "fa-dev": 1480,
+  "fa-mapped-train-bytes": 419302,
+  "fa-sha256": "f773468f3e7db7dd8ae998371c1a0e6e488b7b9211680dbd5f9cf34ef1ae25b5",
+  "fa-test": 1517,
+  "fa-train": 12003,
+  "uci-sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+}

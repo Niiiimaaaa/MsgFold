@@ -1,0 +1,3 @@
+app/src/main/resources/ir/parspack/sms/models/*.bin -text
+app/src/main/resources/ir/parspack/sms/models/*.tsv text eol=lf
+app/src/main/resources/ir/parspack/sms/models/*.json text eol=lf

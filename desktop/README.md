@@ -1,25 +1,21 @@
-# MsgFold Desktop 3.1.0 — Created by Nima
+# MsgFold Desktop 5.1.0
 
-Empty input and output counters are visually blank; counts appear when text is present.
+[English main README](../README.md) · [راهنمای فارسی](../README.fa.md) · [Model notice](../MODEL-NOTICE.txt)
 
-The desktop application uses the exact same four Java codec source files as Android, directly from `app/src/main/java/ir/parspack/sms`. No separate wire implementation or network dependency. It supports both output alphabets, compression, optional authenticated encryption and automatic restoration of supported frames. Passphrases are entered per operation and are not saved to disk by MsgFold Desktop. No message history, telemetry or network service. The OS/clipboard/keyboard may retain data outside the application. The desktop does not retrieve SMS from a phone; paste the received string yourself.
+See the model notice for source attribution and licensing scope.
 
-## Windows (recommended)
+The Java desktop app shares the Android codec and both frozen models; there is no separate wire implementation. Four objectives and four output families independently constrain five transports, with automatic incoming detection for supported versions. Settings also expose expert algorithm and receiver-version choices. Passphrases are entered per operation and not persisted by desktop. The app does not directly send SMS, retrieve contacts or synchronize a phone. Clipboard and OS behavior are outside its privacy boundary.
 
-Download `MsgFold-Windows-x64-v3.1.0.zip` from the official release once available, extract the **entire** folder, and launch `MsgFold.exe`. The portable package includes a Java runtime. It is not Authenticode-signed; Windows may display a SmartScreen warning. Check the release source and published SHA-256 before running. Do not copy just the EXE out of its folder.
+## Run
 
-## Java version (Windows/Linux/macOS)
+- Windows x64: extract the entire `MsgFold-Windows-x64-v5.1.0.zip`, then run `MsgFold.exe` inside its folder. Java runtime included. The launcher is not Authenticode-signed; check SHA256 and origin.
+- Windows/Linux/macOS: install Java 17+ with a GUI, then run `java -jar MsgFold-Desktop-v5.1.0.jar`. For self-test add `--self-test`.
+- Compare published SHA256 with the release artifact. Keep the included LICENSE and MODEL-NOTICE.
 
-With Java 17 or newer and a graphical desktop, run `java -jar MsgFold-Desktop-v3.1.0.jar`. To verify the shared codec: `java -jar MsgFold-Desktop-v3.1.0.jar --self-test`. The jar has no external dependencies. There is no need to run an Android emulator.
+## Use
 
-## Usage
+Paste original text, choose Compress, optionally enable encryption, select goal and output format in settings, and copy output. Restore automatically identifies the supported incoming format; use the exact shared passphrase when required. Non-sensitive settings persist; outgoing settings do not restrict decoding. SMS counts and costs are estimates, not carrier bills. See the [tariff guide](../docs/SMS-TARIFF.md) and [engineering guide](../docs/ENGINEERING.md).
 
-Paste or type the text in the top field. Select Compress or Restore. For compression, choose English GSM-85 or Persian Adaptive (Base32/Base42) and optionally Encrypt. Enter exactly the same nonempty shared passphrase used on Android. Copy the lower field. For restoration, the format and encryption requirement are detected automatically; encrypted messages prompt for the passphrase. The desktop SMS count is an estimate based on standard GSM-7/Unicode capacity, not a carrier-specific calculation. Unencrypted output provides no confidentiality or authentication. Weak passphrases can be guessed offline.
+## Build and test
 
-## Build and verification
-
-On Windows x64 with JDK 17+ (including jpackage), run `powershell -NoProfile -ExecutionPolicy Bypass -File desktop/build.ps1` from the repo. GitHub Actions also includes a manually triggered `Build Windows desktop app` workflow. It builds and tests the JAR, packages a Windows portable app image using jpackage, and uploads a ZIP, JAR and SHA256SUMS-desktop.txt. No Android signing secrets are needed for desktop. The new Windows launcher and package must be built and tested in GitHub Actions and on Windows.
-
-The JAR was compiled with JDK 21 targeting Java 17 and tested with 16 bidirectional shared-codec combinations, both alphabets and protection modes, Unicode passwords and incorrect-password rejection. The desktop Swing window and multiline input/compress/recovery were smoke-tested under a Linux virtual display. Actual Android↔Windows interoperability and Windows launcher execution still require device verification. Desktop passwords are deliberately not persisted; Android's Keystore storage is unchanged.
-
-Use the About dialog to enable outgoing compatibility with versions 2.0–2.1. Advanced mode is the default, with new wire IDs; the compatibility choice is session-only.
+Run `desktop/build.ps1` on Windows with JDK 17+ and jpackage, or run the GitHub Actions desktop workflow. Core and Swing tests run before Windows packaging. The Windows ZIP includes LICENSE.txt and MODEL-NOTICE.txt alongside the launcher; the JAR contains both. Actual Windows launcher and Android interoperability still require acceptance.

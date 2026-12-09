@@ -1,7 +1,17 @@
-# Android signing keys
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
 *.jks
 *.keystore
+
 *.p12
 *.pfx
+
 key.properties
 keystore.properties
+
+__pycache__/
+*.pyc
+research-v4/private-work/

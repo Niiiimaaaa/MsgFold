@@ -30,23 +30,26 @@ final class Compact {
     private static final String ALNUM="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     private static final String[] ALPH={HEX,HEXU,B64,B64U,PRINT,ALNUM};
     private static final int[] BITS={4,4,6,6,7,6};
+    private static final int[][] ALPH_MAP=new int[ALPH.length][128];
+    static {for(int k=0;k<ALPH.length;k++){Arrays.fill(ALPH_MAP[k],-1);for(int i=0;i<ALPH[k].length();i++)ALPH_MAP[k][ALPH[k].charAt(i)]=i;}}
+
     private static int ipv4(byte[] raw,int i,byte[] dst){int n=raw.length,p=i;for(int k=0;k<4;k++){int st=p,v=0;while(p<n&&raw[p]>='0'&&raw[p]<='9'&&p-st<3){v=v*10+raw[p++]-'0';}if(p==st||v>255||(p-st>1&&raw[st]=='0')||(p<n&&raw[p]>='0'&&raw[p]<='9'))return 0;if(dst!=null)dst[k]=(byte)v;if(k<3){if(p>=n||raw[p++]!='.')return 0;}}return p-i;}
     private static boolean uuid(byte[] raw,int i){if(raw.length-i<36)return false;for(int j=0;j<36;j++){char c=(char)(raw[i+j]&255);if(j==8||j==13||j==18||j==23){if(c!='-')return false;}else if(HEX.indexOf(c)<0)return false;}return true;}
     private static int bytes(int n,int bits){return (n*bits+7)/8;}
     static byte[] encode(byte[] raw){
-        int n=raw.length;int[] cost=new int[n+1],len=new int[n],op=new int[n];
-        for(int i=n-1;i>=0;i--){int v=raw[i]&255;int best=Integer.MAX_VALUE,bl=1,bo=240;
+        int n=raw.length;int[] cost=new int[n+1],len=new int[n],op=new int[n],run=new int[5];
+        for(int i=n-1;i>=0;i--){if((i&1023)==0&&Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();int v=raw[i]&255;int best=Integer.MAX_VALUE,bl=1,bo=240;
             if(v<128){best=1+cost[i+1];bo=v;}
             // Every literal run length through 255; minimizes token overhead globally.
             for(int l=1;l<=Math.min(255,n-i);l++){int c=2+l+cost[i+l];if(c<best){best=c;bl=l;bo=240;}}
             Node p=ROOT; for(int j=i;j<n;j++){p=p.edges.get(raw[j]&255);if(p==null)break;if(p.id>=0){int c=(p.id<96?1:2)+cost[j+1];if(c<best){best=c;bl=j-i+1;bo=1000+p.id;}}}
-            for(int k=0;k<ALPH.length;k++){String a=ALPH[k];int bit=BITS[k];if(a.indexOf((char)v)<0)continue;for(int l=1;l<=Math.min(255,n-i);l++){if(a.indexOf((char)(raw[i+l-1]&255))<0)break;if(l<5)continue;int c=2+bytes(l,bit)+cost[i+l];if(c<best){best=c;bl=l;bo=241+k;}}}
+            for(int k=0;k<run.length;k++){run[k]=v<128&&ALPH_MAP[k][v]>=0?Math.min(255,run[k]+1):0;int bit=BITS[k];for(int l=5;l<=run[k];l++){int c=2+bytes(l,bit)+cost[i+l];if(c<best){best=c;bl=l;bo=241+k;}}}
             int ip=ipv4(raw,i,null);if(ip>0&&5+cost[i+ip]<best){best=5+cost[i+ip];bl=ip;bo=247;}
             if(uuid(raw,i)&&17+cost[i+36]<best){best=17+cost[i+36];bl=36;bo=248;}
             cost[i]=best;len[i]=bl;op[i]=bo;
         }
         ByteArrayOutputStream out=new ByteArrayOutputStream(cost[0]);
-        for(int i=0;i<n;){int o=op[i],l=len[i];if(o<128)out.write(o);else if(o>=1000){int id=o-1000;if(id<96)out.write(128+id);else{int z=id-96;out.write(224+(z>>>8));out.write(z&255);}}else if(o==240){out.write(o);out.write(l);out.write(raw,i,l);}else if(o==247){out.write(o);byte[] addr=new byte[4];ipv4(raw,i,addr);out.write(addr,0,4);}else if(o==248){out.write(o);int h=-1;for(int j=0;j<36;j++){int z=HEX.indexOf((char)raw[i+j]);if(z<0)continue;if(h<0)h=z;else{out.write(h*16+z);h=-1;}}}else{out.write(o);out.write(l);String a=ALPH[o-241];int bit=BITS[o-241],buf=0,bc=0;for(int j=0;j<l;j++){buf=(buf<<bit)|a.indexOf((char)(raw[i+j]&255));bc+=bit;while(bc>=8){bc-=8;out.write((buf>>>bc)&255);}}if(bc>0)out.write((buf<<(8-bc))&255);}i+=l;}
+        for(int i=0;i<n;){int o=op[i],l=len[i];if(o<128)out.write(o);else if(o>=1000){int id=o-1000;if(id<96)out.write(128+id);else{int z=id-96;out.write(224+(z>>>8));out.write(z&255);}}else if(o==240){out.write(o);out.write(l);out.write(raw,i,l);}else if(o==247){out.write(o);byte[] addr=new byte[4];ipv4(raw,i,addr);out.write(addr,0,4);}else if(o==248){out.write(o);int h=-1;for(int j=0;j<36;j++){int z=HEX.indexOf((char)raw[i+j]);if(z<0)continue;if(h<0)h=z;else{out.write(h*16+z);h=-1;}}}else{out.write(o);out.write(l);int[] a=ALPH_MAP[o-241];int bit=BITS[o-241],buf=0,bc=0;for(int j=0;j<l;j++){buf=(buf<<bit)|a[raw[i+j]&255];bc+=bit;while(bc>=8){bc-=8;out.write((buf>>>bc)&255);}}if(bc>0)out.write((buf<<(8-bc))&255);}i+=l;}
         return out.toByteArray();
     }
     static byte[] decode(byte[] stream){ByteArrayOutputStream out=new ByteArrayOutputStream();int i=0;
@@ -88,7 +91,7 @@ final class WordText {
     private static Dict dict(boolean fa){return fa?Dictionaries.FA:Dictionaries.EN;}
     static byte[] encode(byte[] raw,boolean fa){
         Dict d=dict(fa);int n=raw.length;int[] cost=new int[n+1],len=new int[n],op=new int[n];
-        for(int i=n-1;i>=0;i--){int best=Integer.MAX_VALUE,bl=1,bo=-1;
+        for(int i=n-1;i>=0;i--){if((i&1023)==0&&Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();int best=Integer.MAX_VALUE,bl=1,bo=-1;
             for(int l=1;l<=Math.min(255,n-i);l++){int c=2+l+cost[i+l];if(c<best){best=c;bl=l;bo=-1;}}
             Node p=d.root;for(int j=i;j<n;j++){p=p.edges.get(raw[j]&255);if(p==null)break;if(p.id>=0){int c=(p.id<SHORT?1:2)+cost[j+1];if(c<=best){best=c;bl=j-i+1;bo=p.id;}}}
             cost[i]=best;len[i]=bl;op[i]=bo;

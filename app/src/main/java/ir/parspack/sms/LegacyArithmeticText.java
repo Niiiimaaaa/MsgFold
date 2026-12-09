@@ -1,0 +1,16 @@
+package ir.parspack.sms;
+import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
+
+/** Deterministic adaptive order-1 arithmetic coder. Priors come from the frozen built-in vocabulary, not a downloaded model. */
+final class LegacyArithmeticText {
+    private static final long TOP=0xffffffffL, HALF=0x80000000L, Q1=0x40000000L, Q3=0xc0000000L;
+    private static final int[][] PRIOR=prior();
+    private static int[][] prior(){int[][] a=new int[257][256];for(int[] f:a)Arrays.fill(f,1);byte[] d=LegacyCompact.dictionary();int prev=256;for(byte b:d){int v=b&255;a[prev][v]+=8;prev=v;}return a;}
+    private static class Model{int[] f,t=new int[257];int total;Model(int[] p){f=p.clone();for(int i=0;i<256;i++){int v=f[i];total+=v;for(int j=i+1;j<=256;j+=j&-j)t[j]+=v;}}int sum(int i){int z=0;for(;i>0;i-=i&-i)z+=t[i];return z;}int find(int x){int i=0;for(int bit=256;bit>0;bit>>>=1){int n=i+bit;if(n<=256&&t[n]<=x){x-=t[n];i=n;}}if(i>=256)throw new IllegalArgumentException("Arithmetic symbol");return i;}void add(int s){f[s]+=4;total+=4;for(int i=s+1;i<=256;i+=i&-i)t[i]+=4;if(total>=30000){Arrays.fill(t,0);total=0;for(int i=0;i<256;i++){f[i]=(f[i]+1)/2;total+=f[i];for(int j=i+1;j<=256;j+=j&-j)t[j]+=f[i];}}}}
+    private static Model get(Model[] m,int p){if(m[p]==null)m[p]=new Model(PRIOR[p]);return m[p];}
+    private static class Bits{ByteArrayOutputStream o=new ByteArrayOutputStream();int b,n;void put(int v){b=(b<<1)|v;if(++n==8){o.write(b);n=0;}}byte[] finish(){if(n>0)o.write(b<<(8-n));return o.toByteArray();}}
+    static byte[] encode(byte[] a){ByteArrayOutputStream out=new ByteArrayOutputStream();int len=a.length;while(len>=128){out.write((len&127)|128);len>>>=7;}out.write(len);Bits bits=new Bits();long lo=0,hi=TOP;int pending=0,p=256;Model[] models=new Model[257];for(byte b:a){int s=b&255;Model m=get(models,p);long r=hi-lo+1;hi=lo+r*m.sum(s+1)/m.total-1;lo+=r*m.sum(s)/m.total;while(true){int bit;if(hi<HALF)bit=0;else if(lo>=HALF){bit=1;lo-=HALF;hi-=HALF;}else if(lo>=Q1&&hi<Q3){pending++;lo-=Q1;hi-=Q1;lo<<=1;hi=(hi<<1)|1;continue;}else break;bits.put(bit);while(pending>0){bits.put(1-bit);pending--;}lo<<=1;hi=(hi<<1)|1;}m.add(s);p=s;}pending++;int bit=lo<Q1?0:1;bits.put(bit);while(pending-->0)bits.put(1-bit);byte[] body=bits.finish();out.write(body,0,body.length);return out.toByteArray();}
+    static byte[] decode(byte[] a){int i=0,len=0,shift=0;while(true){if(i>=a.length||shift>14)throw new IllegalArgumentException("Arithmetic length");int b=a[i++]&255;len|=(b&127)<<shift;if((b&128)==0)break;shift+=7;}if(len>LegacyCodec.MAX_BYTES||i>=a.length)throw new IllegalArgumentException("Arithmetic length");int[] pos={i*8};long lo=0,hi=TOP,v=0;for(int j=0;j<32;j++)v=(v<<1)|bit(a,pos);byte[] out=new byte[len];Model[] models=new Model[257];int p=256;for(int j=0;j<len;j++){Model m=get(models,p);long r=hi-lo+1;int value=(int)(((v-lo+1)*m.total-1)/r);if(value<0||value>=m.total)throw new IllegalArgumentException("Arithmetic range");int s=m.find(value);out[j]=(byte)s;hi=lo+r*m.sum(s+1)/m.total-1;lo+=r*m.sum(s)/m.total;while(true){if(hi<HALF){}else if(lo>=HALF){lo-=HALF;hi-=HALF;v-=HALF;}else if(lo>=Q1&&hi<Q3){lo-=Q1;hi-=Q1;v-=Q1;}else break;lo<<=1;hi=(hi<<1)|1;v=(v<<1)|bit(a,pos);}m.add(s);p=s;}return out;}
+    private static int bit(byte[] a,int[] p){int i=p[0]++;if(i>=a.length*8)return 0;return(a[i/8]>>>(7-i%8))&1;}
+}

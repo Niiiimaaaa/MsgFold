@@ -36,5 +36,10 @@ final class KeyVault {
   String record=prefs.getString(RECORD,null);if(record==null)return null;byte[] wire=Base64.getDecoder().decode(record);if(wire.length<29)throw new IllegalArgumentException("Invalid record");Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Arrays.copyOf(wire,12)));byte[] plain=c.doFinal(wire,12,wire.length-12);
   try{CharBuffer cb=StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(plain));char[] result=new char[cb.remaining()];cb.get(result);if(cb.hasArray())Arrays.fill(cb.array(),'\0');return result;}finally{Arrays.fill(plain,(byte)0);}
  }
+ /** Read original v0/v1 raw key only for historical receive. No deletion or automatic change to modern passphrase. */
+ static char[] loadLegacy(SharedPreferences legacy)throws Exception{
+  byte[] key=null;
+  try{String wrapped=legacy.getString("wrapped",null);if(wrapped!=null){byte[] wire=Base64.getDecoder().decode(wrapped);if(wire.length!=44)throw new IllegalArgumentException("Invalid legacy key record");KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);SecretKey wrapping=(SecretKey)ks.getKey("parspack.shared.wrap.v1",null);if(wrapping==null)throw new IllegalStateException("Legacy wrapping key unavailable");Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,wrapping,new GCMParameterSpec(128,Arrays.copyOf(wire,12)));key=c.doFinal(wire,12,wire.length-12);}else{String raw=legacy.getString("shared",null);if(raw==null)return null;key=LegacyCodec.importKey(raw);}if(key.length!=16)throw new IllegalArgumentException("Invalid legacy key");byte[] ascii=Base64.getUrlEncoder().withoutPadding().encode(key);try{char[] pass=new char[ascii.length];for(int i=0;i<ascii.length;i++)pass[i]=(char)(ascii[i]&255);return pass;}finally{Arrays.fill(ascii,(byte)0);}}finally{if(key!=null)Arrays.fill(key,(byte)0);}
+ }
  void forget()throws Exception{if(!prefs.edit().remove(RECORD).commit())throw new IllegalStateException("Delete failed");store().deleteEntry(ALIAS);}
 }
