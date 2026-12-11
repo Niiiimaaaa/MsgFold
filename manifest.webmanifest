@@ -8,5 +8,5 @@
   "display": "standalone",
   "background_color": "#101418",
   "theme_color": "#101418",
-  "icons": [{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+  "icons": [{"src":"icon-clean-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-clean.png","sizes":"512x512","type":"image/png","purpose":"any"}]
 }
