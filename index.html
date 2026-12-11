@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101418"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<title>MsgFold Web — Decoder preview</title><link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+<header><div class="brand"><img src="icon.png" width="48" height="48" alt=""><div><h1>MsgFold</h1><p id="subtitle">Web decoder · Private preview</p></div></div><button id="language" type="button" aria-label="Change language">فارسی</button></header>
+<p id="intro">Restore messages from Android and desktop. All decoding is local to this browser. Prepare offline files before losing connectivity.</p>
+<section class="offline"><p id="offlineStatus" role="status" aria-live="polite" data-state="pending">Preparing offline files…</p><p id="installHint"></p><div class="toolbar"><button id="offlineCheck" type="button">Check offline readiness</button><button id="install" type="button" hidden>Install MsgFold</button></div></section>
+<section><label for="wire" id="wireLabel">Received compressed message</label><textarea id="wire" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="161000" rows="6"></textarea>
+<div class="toolbar"><button id="paste" type="button">Paste</button><button id="clear" type="button">Clear</button></div>
+<label for="mode" id="modeLabel">Message protection</label><select id="mode"><option value="plain" id="plainOpt">Not encrypted</option><option value="protected" id="protectedOpt">Encrypted (authenticate)</option></select>
+<div id="keyArea" hidden><label for="password" id="keyLabel">Shared passphrase / legacy key</label><input id="password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100000"></div>
+<button class="primary" id="restore" type="button" disabled>Restore original text</button><button id="cancel" type="button" hidden>Cancel</button><p role="status" aria-live="polite" id="status">Starting decoder…</p></section>
+<section><label for="output" id="outputLabel">Original text</label><textarea id="output" dir="auto" readonly rows="7" spellcheck="false"></textarea><div class="toolbar"><button id="copy" type="button" disabled>Copy</button><button id="save" type="button" disabled>Save UTF-8 text</button></div></section>
+<footer><p id="notice">Encrypted mode never falls back to plaintext. Ordinary messages are not authenticated. Legacy suites have weaker security than current F1. No input is intentionally persisted. Use synthetic data only in this private preview.</p><p>Created by Nima</p></footer>
+</main><script type="module" src="app.mjs"></script><script type="module" src="offline.mjs"></script></body></html>

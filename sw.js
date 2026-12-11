@@ -1,0 +1,61 @@
+/* Generated from the packaged asset bytes. Not a signature or protection against a compromised host. */
+const ASSETS = {"LICENSE":"2f109a3bf1b9e230ca17db72374b055259eedd5bf998a808043ab5bd47fcffb9","MODEL-NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","MODEL-PROVENANCE.json":"898e9e3fdb0cf87e4ae5382f822d279656ecf5fccaf00f012816a1cba6831414","NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","TATOEBA-CONTRIBUTORS.tsv":"791a1a596e6cac1c2f0df7f559d3c33afd1c12f785a062b9383149c117f2214f","TATOEBA-SENTENCE-IDS.tsv":"6418e3bf274f405dabf4030c326ff6d156f47105749276fa7b910762f9209e81","app.mjs":"69f2935e3d8d3e862c648d627d7259b9ce4235d302b985a855cdfbf6a5dfabe8","decoder.mjs":"746c0b9512231b7899beab3b9b5e39dd97c2d3efecda087a314581eaf162e938","engine.js":"1f9d2bccd89cd69ed73688ff85e477a304edcdab0ac54660029f6033f3fb1d13","icon-192.png":"f82b70ece3e91bd664d84b200c440d4570dcbee7feb34aaf0c981d256ecf47f7","icon.png":"793a08af618c0d519b70cc8783c488b91262003777166726ad8f8ab300d73966","index.html":"24de27a6f8cbbcc2549f2a1e12a090662255f0d910d405bd7d94d31b3b010884","manifest.webmanifest":"dbca83d4076848bac661680704a11d70aa73d46593ae427f0ed55b38bd3642f8","offline.mjs":"beea80775860af043ac072ba672664e2541d5dc95859f269cbb6acf6d851bacc","receive-crypto.mjs":"658faaf7defcc8879ac1b9e2228dd4c6a157d15df9e3c566e08bcecd4d6a1179","style.css":"ccd0bef5f8c4cbb3d54bb4551b789b1970c6ea5ea4f9bb23eebbd8722e79bf21","webcrypto.mjs":"3a90fee68e6092c48304d4d87ef77894cb1a674f427fd4ef656812e72102add3","worker.mjs":"71df60c324898b583595bcf03d35ed7fe5b2e0e227b4f1d9879aeba10e784adb"};
+const VERSION = 'b1cffa898056efa62861aa7beb2842a8c6d43c5d6cacc32ef6b51774314d97b0';
+const SCOPE = self.registration.scope;
+const PREFIX = 'msgfold-offline:' + SCOPE + ':';
+const CACHE = PREFIX + VERSION;
+const URLS = new Map(Object.entries(ASSETS).map(([name, hash]) => [new URL(name, SCOPE).href, hash]));
+const HOME = new URL('index.html', SCOPE).href;
+async function valid(response, hash) {
+  if (!response || !response.ok || response.type === 'opaque') return false;
+  const bytes = await response.clone().arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') === hash;
+}
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      for (const [url, hash] of URLS) {
+        const response = await fetch(url, {cache:'no-store', credentials:'same-origin', redirect:'error'});
+        if (!await valid(response, hash)) throw Error('Asset integrity check failed');
+        await cache.put(url, response);
+      }
+    } catch (e) { await caches.delete(CACHE); throw e; }
+    // Do not skipWaiting: an existing page must keep its matching engine/assets.
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  // Only serve the packaged, same-scope assets. Never cache arbitrary URLs or user data.
+  let key = url.href;
+  if (request.mode === 'navigate' && (url.origin + url.pathname === SCOPE || url.origin + url.pathname === HOME)) key = HOME;
+  if (request.method !== 'GET' || !URLS.has(key)) {
+    event.respondWith(new Response('Not a packaged MsgFold resource', {status:403})); return;
+  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const response = await cache.match(key);
+    if (await valid(response, URLS.get(key))) return response;
+    return new Response('Offline assets missing or invalid. Reinstall while online.', {status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'CHECK_OFFLINE' || !event.ports[0]) return;
+  event.waitUntil((async () => {
+    let ok = false;
+    try {
+      const cache = await caches.open(CACHE);
+      ok = true;
+      for (const [url, hash] of URLS) if (!await valid(await cache.match(url),hash)) {ok=false;break;}
+    } catch {ok=false;}
+    event.ports[0].postMessage({ok,version:VERSION});
+  })());
+});

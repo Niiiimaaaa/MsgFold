@@ -1,0 +1,21 @@
+{
+  "source": "https://tatoeba.org",
+  "source_sha256": "f773468f3e7db7dd8ae998371c1a0e6e488b7b9211680dbd5f9cf34ef1ae25b5",
+  "metadata_sha256": "de79aae59782098ed1a5d00303c77b29bdf20b7012d3cb4d969de90e144d6bb1",
+  "recovery_date": "2026-12-09",
+  "training_records": 12003,
+  "unique_contributors": 195,
+  "matched_records": 12003,
+  "model_sha256": {
+    "fa-v4-r1.bin": "d2ed5faa86510712e66d1de2f357bfc144c1b224ff628035e43b4171d567b680",
+    "en-v4-r1.bin": "333036f1fb156346f511f615e43857f18271dcec6420578c7f694023220e21eb"
+  },
+  "source_license_fa": "https://creativecommons.org/licenses/by/2.0/fr/",
+  "source_license_en": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "scope": "Matching source IDs and snapshot usernames; not an independent legal clearance. No raw sentence text included.",
+  "english_source_sha256": "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa",
+  "credits_sha256": {
+    "TATOEBA-CONTRIBUTORS.tsv": "791a1a596e6cac1c2f0df7f559d3c33afd1c12f785a062b9383149c117f2214f",
+    "TATOEBA-SENTENCE-IDS.tsv": "6418e3bf274f405dabf4030c326ff6d156f47105749276fa7b910762f9209e81"
+  }
+}
