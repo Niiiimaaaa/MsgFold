@@ -8,5 +8,30 @@
   "display": "standalone",
   "background_color": "#101418",
   "theme_color": "#101418",
-  "icons": [{"src":"icon-clean-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-clean.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+  "icons": [
+    {
+      "src": "icon-any-v3c-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-any-v3c-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-v3c-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-v3c-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
