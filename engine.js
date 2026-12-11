@@ -134,20 +134,24 @@ Long_hi = val => Number(BigInt.asIntN(64, val >> BigInt(32))) | 0,
 Long_lo = val => Number(BigInt.asIntN(32, val)) | 0,
 Long_eq = (a, b) => a === b,
 Long_ne = (a, b) => a !== b,
+Long_gt = (a, b) => a > b,
 Long_ge = (a, b) => a >= b,
 Long_lt = (a, b) => a < b,
 Long_le = (a, b) => a <= b,
 Long_add = (a, b) => BigInt.asIntN(64, a + b),
 Long_neg = a => BigInt.asIntN(64,  -a),
 Long_sub = (a, b) => BigInt.asIntN(64, a - b),
+Long_compare = (a, b) => a < b ?  -1 : a > b ? 1 : 0,
 Long_ucompare = (a, b) => {
     a = BigInt.asUintN(64, a);
     b = BigInt.asUintN(64, b);
     return a < b ?  -1 : a > b ? 1 : 0;
-},
-Long_mul = (a, b) => BigInt.asIntN(64, a * b),
-Long_div = (a, b) => BigInt.asIntN(64, a / b);
-let Long_rem = (a, b) => BigInt.asIntN(64, a % b),
+};
+let Long_mul = (a, b) => BigInt.asIntN(64, a * b),
+Long_div = (a, b) => BigInt.asIntN(64, a / b),
+Long_udiv = (a, b) => BigInt.asIntN(64, BigInt.asUintN(64, a) / BigInt.asUintN(64, b)),
+Long_rem = (a, b) => BigInt.asIntN(64, a % b),
+Long_urem = (a, b) => BigInt.asIntN(64, BigInt.asUintN(64, a) % BigInt.asUintN(64, b)),
 Long_and = (a, b) => BigInt.asIntN(64, a & b),
 Long_or = (a, b) => BigInt.asIntN(64, a | b),
 Long_xor = (a, b) => BigInt.asIntN(64, a ^ b),
@@ -320,14 +324,22 @@ $rt_fastStringToCharArray = string => {
     }
     return new $rt_charArrayCls(array);
 },
-$rt_str = str => str === null ? null : jl_String__init_4(str),
+$rt_str = str => str === null ? null : jl_String__init_6(str),
 $rt_ustr = str => str === null ? null : str.$nativeString,
 $rt_stringClassInit = () => jl_String_$callClinit(),
 $rt_intern;
 {
     $rt_intern = str => str;
 }
-let $rt_isInstance = (obj, cls) => obj instanceof $rt_objcls() && !!obj.constructor[$rt_meta] && $rt_isAssignable(obj.constructor, cls),
+let $rt_enumConstants = cls => {
+    let meta = cls[$rt_meta];
+    if (meta.resolvedEnumConstants === null) {
+        let result = meta.enumConstants();
+        meta.resolvedEnumConstants = result !== null ? result : [];
+    }
+    return meta.resolvedEnumConstants;
+},
+$rt_isInstance = (obj, cls) => obj instanceof $rt_objcls() && !!obj.constructor[$rt_meta] && $rt_isAssignable(obj.constructor, cls),
 $rt_isAssignable = (from, to) => {
     if (to === $rt_objcls()) {
         return from[$rt_meta].primitiveKind === 0;
@@ -529,6 +541,13 @@ $rt_metadata = data => {
             }
         }
     }
+},
+$rt_enumConstantsMetadata = data => {
+    let i = 0;
+    while (i < data.length) {
+        let cls = data[i++];
+        cls[$rt_meta].enumConstants = data[i++];
+    }
 };
 function jl_Object() {
     this.$id$ = 0;
@@ -628,20 +647,20 @@ ips_WordText$Dictionaries_$callClinit = () => {
     ips_WordText$Dictionaries__clinit_();
 },
 ips_WordText$Dictionaries__clinit_ = () => {
-    ips_WordText$Dictionaries_FA = ips_WordText$Dict__init_0(1);
-    ips_WordText$Dictionaries_EN = ips_WordText$Dict__init_0(0);
+    ips_WordText$Dictionaries_FA = ips_WordText$Dict__init_(1);
+    ips_WordText$Dictionaries_EN = ips_WordText$Dict__init_(0);
 };
 function jnci_BufferedEncoder$Controller() {
     let a = this; jl_Object.call(a);
     a.$in1 = null;
-    a.$out2 = null;
+    a.$out1 = null;
     a.$inPosition = 0;
     a.$outPosition0 = 0;
 }
 let jnci_BufferedEncoder$Controller__init_ = ($this, $in, $out) => {
     jl_Object__init_($this);
     $this.$in1 = $in;
-    $this.$out2 = $out;
+    $this.$out1 = $out;
 },
 jnci_BufferedEncoder$Controller__init_0 = (var_0, var_1) => {
     let var_2 = new jnci_BufferedEncoder$Controller();
@@ -655,7 +674,7 @@ jnci_BufferedEncoder$Controller_hasMoreInput0 = ($this, $sz) => {
     return jn_Buffer_remaining($this.$in1) < $sz ? 0 : 1;
 },
 jnci_BufferedEncoder$Controller_hasMoreOutput = ($this, $sz) => {
-    return jn_Buffer_remaining($this.$out2) < $sz ? 0 : 1;
+    return jn_Buffer_remaining($this.$out1) < $sz ? 0 : 1;
 },
 jnci_BufferedEncoder$Controller_setInPosition = ($this, $inPosition) => {
     $this.$inPosition = $inPosition;
@@ -707,7 +726,7 @@ jl_Integer_toString = $i => {
     jl_Integer_$callClinit();
     return jl_Integer_toString0($i, 10);
 },
-jl_Integer_parseInt = ($s, $radix) => {
+jl_Integer_parseInt0 = ($s, $radix) => {
     jl_Integer_$callClinit();
     if ($s === null)
         $rt_throw(jl_NumberFormatException__init_0($rt_s(0)));
@@ -792,9 +811,9 @@ jl_Integer_parseIntImpl = ($s, $beginIndex, $endIndex, $radix) => {
     }
     $rt_throw(jl_NumberFormatException__init_0($rt_s(7)));
 },
-jl_Integer_parseInt0 = $s => {
+jl_Integer_parseInt = $s => {
     jl_Integer_$callClinit();
-    return jl_Integer_parseInt($s, 10);
+    return jl_Integer_parseInt0($s, 10);
 },
 jl_Integer_valueOf = $i => {
     jl_Integer_$callClinit();
@@ -837,6 +856,10 @@ jl_Integer_decodeDigit = $c => {
     if ($c >= 65 && $c <= 90)
         return ($c - 65 | 0) + 10 | 0;
     return (-1);
+},
+jl_Integer_compare = (var$1, var$2) => {
+    jl_Integer_$callClinit();
+    return $rt_compare(var$1, var$2);
 },
 jl_Integer_numberOfLeadingZeros = $i => {
     let $n, var$3, var$4;
@@ -899,6 +922,16 @@ jl_Integer_numberOfTrailingZeros = $i => {
         return (32 - $n | 0) - 1 | 0;
     }
     return 32;
+},
+jl_Integer_bitCount = $i => {
+    let var$2;
+    jl_Integer_$callClinit();
+    var$2 = (($i & (-1431655766)) >>> 1 | 0) + ($i & 1431655765) | 0;
+    var$2 = ((var$2 & (-858993460)) >>> 2 | 0) + (var$2 & 858993459) | 0;
+    var$2 = ((var$2 & 1886417008) >>> 4 | 0) + (var$2 & 117901063) | 0;
+    var$2 = ((var$2 & 251662080) >>> 8 | 0) + (var$2 & 983055) | 0;
+    var$2 = ((var$2 & 2031616) >>> 16 | 0) + (var$2 & 31) | 0;
+    return var$2;
 },
 jl_Integer_rotateLeft = ($i, $distance) => {
     let var$3;
@@ -1193,12 +1226,12 @@ function jl_Thread() {
     a.$timeSliceStart = Long_ZERO;
     a.$finishedLock = null;
     a.$interruptedFlag = 0;
-    a.$name1 = null;
+    a.$name2 = null;
     a.$alive = 0;
-    a.$target0 = null;
+    a.$target1 = null;
 }
 let jl_Thread_mainThread = null,
-jl_Thread_currentThread = null,
+jl_Thread_currentThread0 = null,
 jl_Thread_nextId = 0,
 jl_Thread_activeCount = 0,
 jl_Thread_defaultUncaughtExceptionHandler = null,
@@ -1221,8 +1254,8 @@ jl_Thread__init_ = ($this, $target, $name) => {
     jl_Object__init_($this);
     $this.$finishedLock = jl_Object__init_0();
     $this.$alive = 1;
-    $this.$name1 = $name;
-    $this.$target0 = $target;
+    $this.$name2 = $name;
+    $this.$target1 = $target;
     var$3 = jl_Thread_nextId;
     jl_Thread_nextId = var$3 + 1 | 0;
     $this.$id2 = Long_fromInt(var$3);
@@ -1234,20 +1267,20 @@ jl_Thread__init_2 = (var_0, var_1) => {
 },
 jl_Thread_setCurrentThread = $thread_0 => {
     jl_Thread_$callClinit();
-    if (jl_Thread_currentThread !== $thread_0)
-        jl_Thread_currentThread = $thread_0;
-    jl_Thread_currentThread.$timeSliceStart = jl_System_currentTimeMillis();
+    if (jl_Thread_currentThread0 !== $thread_0)
+        jl_Thread_currentThread0 = $thread_0;
+    jl_Thread_currentThread0.$timeSliceStart = jl_System_currentTimeMillis();
 },
-jl_Thread_currentThread0 = () => {
+jl_Thread_currentThread = () => {
     jl_Thread_$callClinit();
-    return jl_Thread_currentThread;
+    return jl_Thread_currentThread0;
 },
 jl_Thread_isInterrupted = $this => {
     return $this.$interruptedFlag;
 },
 jl_Thread__clinit_ = () => {
     jl_Thread_mainThread = jl_Thread__init_1($rt_s(8));
-    jl_Thread_currentThread = jl_Thread_mainThread;
+    jl_Thread_currentThread0 = jl_Thread_mainThread;
     jl_Thread_nextId = 1;
     jl_Thread_activeCount = 1;
     jl_Thread_defaultUncaughtExceptionHandler = jl_DefaultUncaughtExceptionHandler__init_0();
@@ -1312,19 +1345,19 @@ function jl_Throwable() {
     a.$writableStackTrace = 0;
     a.$suppressed = null;
 }
-let jl_Throwable__init_1 = $this => {
+let jl_Throwable__init_ = $this => {
     $this.$suppressed = $rt_createArray(jl_Throwable, 0);
     jl_Throwable_initNativeException($this);
     $this.$suppressionEnabled = 1;
     $this.$writableStackTrace = 1;
     $this.$fillInStackTrace();
 },
-jl_Throwable__init_5 = () => {
+jl_Throwable__init_6 = () => {
     let var_0 = new jl_Throwable();
-    jl_Throwable__init_1(var_0);
+    jl_Throwable__init_(var_0);
     return var_0;
 },
-jl_Throwable__init_ = ($this, $message) => {
+jl_Throwable__init_1 = ($this, $message) => {
     $this.$suppressed = $rt_createArray(jl_Throwable, 0);
     jl_Throwable_initNativeException($this);
     $this.$suppressionEnabled = 1;
@@ -1334,7 +1367,7 @@ jl_Throwable__init_ = ($this, $message) => {
 },
 jl_Throwable__init_3 = var_0 => {
     let var_1 = new jl_Throwable();
-    jl_Throwable__init_(var_1, var_0);
+    jl_Throwable__init_1(var_1, var_0);
     return var_1;
 },
 jl_Throwable__init_0 = ($this, $message, $cause) => {
@@ -1346,7 +1379,7 @@ jl_Throwable__init_0 = ($this, $message, $cause) => {
     $this.$message = $message;
     $this.$cause = $cause;
 },
-jl_Throwable__init_4 = (var_0, var_1) => {
+jl_Throwable__init_5 = (var_0, var_1) => {
     let var_2 = new jl_Throwable();
     jl_Throwable__init_0(var_2, var_0, var_1);
     return var_2;
@@ -1360,7 +1393,7 @@ jl_Throwable__init_2 = ($this, $cause) => {
     $this.$message = $cause === null ? null : $cause.$toString();
     $this.$cause = $cause;
 },
-jl_Throwable__init_6 = var_0 => {
+jl_Throwable__init_4 = var_0 => {
     let var_1 = new jl_Throwable();
     jl_Throwable__init_2(var_1, var_0);
     return var_1;
@@ -1397,7 +1430,7 @@ jl_Throwable_toString = $this => {
 },
 jl_Exception = $rt_classWithoutFields(jl_Throwable),
 jl_Exception__init_ = $this => {
-    jl_Throwable__init_1($this);
+    jl_Throwable__init_($this);
 },
 jl_Exception__init_2 = () => {
     let var_0 = new jl_Exception();
@@ -1413,7 +1446,7 @@ jl_Exception__init_4 = (var_0, var_1) => {
     return var_2;
 },
 jl_Exception__init_0 = ($this, $message) => {
-    jl_Throwable__init_($this, $message);
+    jl_Throwable__init_1($this, $message);
 },
 jl_Exception__init_3 = var_0 => {
     let var_1 = new jl_Exception();
@@ -1623,12 +1656,12 @@ jl_IndexOutOfBoundsException__init_ = () => {
     jl_IndexOutOfBoundsException__init_0(var_0);
     return var_0;
 },
-jl_IndexOutOfBoundsException__init_2 = ($this, $message) => {
+jl_IndexOutOfBoundsException__init_1 = ($this, $message) => {
     jl_RuntimeException__init_0($this, $message);
 },
-jl_IndexOutOfBoundsException__init_1 = var_0 => {
+jl_IndexOutOfBoundsException__init_2 = var_0 => {
     let var_1 = new jl_IndexOutOfBoundsException();
-    jl_IndexOutOfBoundsException__init_2(var_1, var_0);
+    jl_IndexOutOfBoundsException__init_1(var_1, var_0);
     return var_1;
 },
 jl_StringIndexOutOfBoundsException = $rt_classWithoutFields(jl_IndexOutOfBoundsException),
@@ -1722,7 +1755,7 @@ jnc_CharsetDecoder_decode0 = ($this, $in, $out, $endOfInput) => {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_RuntimeException) {
                     $e = $$je;
-                    $rt_throw(jnc_CoderMalfunctionError__init_0($e));
+                    $rt_throw(jnc_CoderMalfunctionError__init_($e));
                 } else {
                     throw $$e;
                 }
@@ -1775,11 +1808,11 @@ jnc_CharsetDecoder_decode0 = ($this, $in, $out, $endOfInput) => {
         }
         return $result;
     }
-    $rt_throw(jl_IllegalStateException__init_());
+    $rt_throw(jl_IllegalStateException__init_0());
 },
 jnc_CharsetDecoder_flush = ($this, $out) => {
     if ($this.$state != 3 && $this.$state != 2)
-        $rt_throw(jl_IllegalStateException__init_());
+        $rt_throw(jl_IllegalStateException__init_0());
     $this.$state = 3;
     return $this.$implFlush($out);
 },
@@ -1791,7 +1824,7 @@ jnc_CharsetDecoder_reset = $this => {
 jnc_CharsetDecoder_decode = ($this, $in) => {
     let $out, $result, var$4;
     if ($this.$state && $this.$state != 3)
-        $rt_throw(jl_IllegalStateException__init_());
+        $rt_throw(jl_IllegalStateException__init_0());
     if (jn_Buffer_remaining($in)) {
         if ($this.$state)
             jnc_CharsetDecoder_reset($this);
@@ -1917,7 +1950,7 @@ jur_UCIBackReferenceSet_matches = ($this, $stringIndex, $testString, $matchResul
 };
 function jn_ByteOrder() {
     jl_Object.call(this);
-    this.$name0 = null;
+    this.$name3 = null;
 }
 let jn_ByteOrder_BIG_ENDIAN = null,
 jn_ByteOrder_LITTLE_ENDIAN = null,
@@ -1928,7 +1961,7 @@ jn_ByteOrder_$callClinit = () => {
 jn_ByteOrder__init_0 = ($this, $name) => {
     jn_ByteOrder_$callClinit();
     jl_Object__init_($this);
-    $this.$name0 = $name;
+    $this.$name3 = $name;
 },
 jn_ByteOrder__init_ = var_0 => {
     let var_1 = new jn_ByteOrder();
@@ -2154,10 +2187,10 @@ ju_Base64$Decoder__init_0 = var_0 => {
     ju_Base64$Decoder__init_(var_1, var_0);
     return var_1;
 },
-ju_Base64$Decoder_decode0 = ($this, $src) => {
+ju_Base64$Decoder_decode = ($this, $src) => {
     return otci_Base64Impl_decode0($src, $this.$mapping0);
 },
-ju_Base64$Decoder_decode = ($this, $src) => {
+ju_Base64$Decoder_decode0 = ($this, $src) => {
     let $bytes, $i, var$4;
     $bytes = $rt_createByteArray(jl_String_length($src));
     $i = 0;
@@ -2180,42 +2213,42 @@ ji_OutputStream__init_ = $this => {
 function ji_ByteArrayOutputStream() {
     let a = this; ji_OutputStream.call(a);
     a.$buf = null;
-    a.$count0 = 0;
+    a.$count1 = 0;
 }
-let ji_ByteArrayOutputStream__init_2 = $this => {
+let ji_ByteArrayOutputStream__init_1 = $this => {
     ji_ByteArrayOutputStream__init_0($this, 32);
 },
 ji_ByteArrayOutputStream__init_ = () => {
     let var_0 = new ji_ByteArrayOutputStream();
-    ji_ByteArrayOutputStream__init_2(var_0);
+    ji_ByteArrayOutputStream__init_1(var_0);
     return var_0;
 },
 ji_ByteArrayOutputStream__init_0 = ($this, $size) => {
     ji_OutputStream__init_($this);
     $this.$buf = $rt_createByteArray($size);
 },
-ji_ByteArrayOutputStream__init_1 = var_0 => {
+ji_ByteArrayOutputStream__init_2 = var_0 => {
     let var_1 = new ji_ByteArrayOutputStream();
     ji_ByteArrayOutputStream__init_0(var_1, var_0);
     return var_1;
 },
 ji_ByteArrayOutputStream_write = ($this, $b) => {
     let var$2, var$3;
-    ji_ByteArrayOutputStream_ensureCapacity($this, $this.$count0 + 1 | 0);
+    ji_ByteArrayOutputStream_ensureCapacity($this, $this.$count1 + 1 | 0);
     var$2 = $this.$buf.data;
-    var$3 = $this.$count0;
-    $this.$count0 = var$3 + 1 | 0;
+    var$3 = $this.$count1;
+    $this.$count1 = var$3 + 1 | 0;
     var$2[var$3] = $b << 24 >> 24;
 },
 ji_ByteArrayOutputStream_write0 = ($this, $b, $off, $len) => {
     let $i, var$5, var$6, var$7, var$8;
-    ji_ByteArrayOutputStream_ensureCapacity($this, $this.$count0 + $len | 0);
+    ji_ByteArrayOutputStream_ensureCapacity($this, $this.$count1 + $len | 0);
     $i = 0;
     while ($i < $len) {
         var$5 = $b.data;
         var$6 = $this.$buf.data;
-        var$7 = $this.$count0;
-        $this.$count0 = var$7 + 1 | 0;
+        var$7 = $this.$count1;
+        $this.$count1 = var$7 + 1 | 0;
         var$8 = $off + 1 | 0;
         var$6[var$7] = var$5[$off];
         $i = $i + 1 | 0;
@@ -2230,10 +2263,10 @@ ji_ByteArrayOutputStream_ensureCapacity = ($this, $capacity) => {
     }
 },
 ji_ByteArrayOutputStream_toByteArray = $this => {
-    return ju_Arrays_copyOf($this.$buf, $this.$count0);
+    return ju_Arrays_copyOf($this.$buf, $this.$count1);
 },
 ji_ByteArrayOutputStream_size = $this => {
-    return $this.$count0;
+    return $this.$count1;
 };
 function jur_LowHighSurrogateRangeSet() {
     let a = this; jur_JointSet.call(a);
@@ -2662,7 +2695,7 @@ ips_LegacyCompact__clinit_ = () => {
         ips_LegacyCompact_BITS = $rt_createIntArrayFromData([4, 4, 6, 6, 7, 6]);
         return;
     }
-    $rt_throw(jl_AssertionError__init_($rt_s(750)));
+    $rt_throw(jl_AssertionError__init_1($rt_s(750)));
 };
 function jnc_CharsetEncoder() {
     let a = this; jl_Object.call(a);
@@ -2729,7 +2762,7 @@ jnc_CharsetEncoder_encode = ($this, $in, $out, $endOfInput) => {
             if ($this.$status != 2)
                 break a;
         }
-        $rt_throw(jl_IllegalStateException__init_());
+        $rt_throw(jl_IllegalStateException__init_0());
     }
     $this.$status = !$endOfInput ? 1 : 2;
     while (true) {
@@ -2739,7 +2772,7 @@ jnc_CharsetEncoder_encode = ($this, $in, $out, $endOfInput) => {
             $$je = $rt_wrapException($$e);
             if ($$je instanceof jl_RuntimeException) {
                 $e = $$je;
-                $rt_throw(jnc_CoderMalfunctionError__init_0($e));
+                $rt_throw(jnc_CoderMalfunctionError__init_($e));
             } else {
                 throw $$e;
             }
@@ -2816,7 +2849,7 @@ jnc_CharsetEncoder_allocateMore = ($this, $buffer) => {
 jnc_CharsetEncoder_flush = ($this, $out) => {
     let $result;
     if ($this.$status != 2 && $this.$status != 4)
-        $rt_throw(jl_IllegalStateException__init_());
+        $rt_throw(jl_IllegalStateException__init_0());
     $result = $this.$implFlush0($out);
     jnc_CoderResult_$callClinit();
     if ($result === jnc_CoderResult_UNDERFLOW)
@@ -2838,19 +2871,19 @@ jnc_CharsetEncoder_implReset = $this => {
 function jnci_BufferedEncoder() {
     let a = this; jnc_CharsetEncoder.call(a);
     a.$inArray0 = null;
-    a.$outArray0 = null;
+    a.$outArray = null;
 }
 let jnci_BufferedEncoder__init_ = ($this, $cs, $averageBytesPerChar, $maxBytesPerChar) => {
     jnc_CharsetEncoder__init_($this, $cs, $averageBytesPerChar, $maxBytesPerChar);
     $this.$inArray0 = $rt_createCharArray(512);
-    $this.$outArray0 = $rt_createByteArray(512);
+    $this.$outArray = $rt_createByteArray(512);
 },
 jnci_BufferedEncoder_encodeLoop = ($this, $in, $out) => {
     let $inArray, $inPos, $inSize, $outArray, $i, var$8, var$9, $outPos, $outSize, $controller, $result;
     $inArray = $this.$inArray0;
     $inPos = 0;
     $inSize = 0;
-    $outArray = $this.$outArray0;
+    $outArray = $this.$outArray;
     a: {
         b: {
             while (true) {
@@ -2969,37 +3002,45 @@ jnci_AsciiEncoder_arrayEncode = ($this, $inArray, $inPos, $inSize, $outArray, $o
 },
 jl_ClassCastException = $rt_classWithoutFields(jl_RuntimeException),
 jl_Error = $rt_classWithoutFields(jl_Throwable),
-jl_Error__init_0 = ($this, $message, $cause) => {
+jl_Error__init_ = $this => {
+    jl_Throwable__init_($this);
+},
+jl_Error__init_4 = () => {
+    let var_0 = new jl_Error();
+    jl_Error__init_(var_0);
+    return var_0;
+},
+jl_Error__init_2 = ($this, $message, $cause) => {
     jl_Throwable__init_0($this, $message, $cause);
 },
-jl_Error__init_4 = (var_0, var_1) => {
+jl_Error__init_6 = (var_0, var_1) => {
     let var_2 = new jl_Error();
-    jl_Error__init_0(var_2, var_0, var_1);
+    jl_Error__init_2(var_2, var_0, var_1);
     return var_2;
 },
-jl_Error__init_1 = ($this, $message) => {
-    jl_Throwable__init_($this, $message);
+jl_Error__init_0 = ($this, $message) => {
+    jl_Throwable__init_1($this, $message);
 },
-jl_Error__init_2 = var_0 => {
+jl_Error__init_5 = var_0 => {
     let var_1 = new jl_Error();
-    jl_Error__init_1(var_1, var_0);
+    jl_Error__init_0(var_1, var_0);
     return var_1;
 },
-jl_Error__init_ = ($this, $cause) => {
+jl_Error__init_1 = ($this, $cause) => {
     jl_Throwable__init_2($this, $cause);
 },
 jl_Error__init_3 = var_0 => {
     let var_1 = new jl_Error();
-    jl_Error__init_(var_1, var_0);
+    jl_Error__init_1(var_1, var_0);
     return var_1;
 },
 jnc_CoderMalfunctionError = $rt_classWithoutFields(jl_Error),
-jnc_CoderMalfunctionError__init_ = ($this, $cause) => {
-    jl_Error__init_($this, $cause);
+jnc_CoderMalfunctionError__init_0 = ($this, $cause) => {
+    jl_Error__init_1($this, $cause);
 },
-jnc_CoderMalfunctionError__init_0 = var_0 => {
+jnc_CoderMalfunctionError__init_ = var_0 => {
     let var_1 = new jnc_CoderMalfunctionError();
-    jnc_CoderMalfunctionError__init_(var_1, var_0);
+    jnc_CoderMalfunctionError__init_0(var_1, var_0);
     return var_1;
 };
 function ju_AbstractMap() {
@@ -3150,7 +3191,7 @@ ju_HashMap_createHashedEntry = ($this, $key, $index, $hash) => {
     $this.$elementData.data[$index] = $entry;
     return $entry;
 },
-ju_HashMap_rehash0 = ($this, $capacity) => {
+ju_HashMap_rehash = ($this, $capacity) => {
     let $length, $newData, $i, $entry, var$6, $index, $next;
     $length = ju_HashMap_calculateCapacity(!$capacity ? 1 : $capacity << 1);
     $newData = $this.$newElementArray($length);
@@ -3171,7 +3212,7 @@ ju_HashMap_rehash0 = ($this, $capacity) => {
     $this.$elementData = $newData;
     ju_HashMap_computeThreshold($this);
 },
-ju_HashMap_rehash = $this => {
+ju_HashMap_rehash0 = $this => {
     $this.$rehash0($this.$elementData.data.length);
 },
 ju_HashMap_removeEntry = ($this, $entry) => {
@@ -3201,14 +3242,14 @@ function ju_LinkedHashMap() {
     a.$head = null;
     a.$tail = null;
 }
-let ju_LinkedHashMap__init_ = $this => {
+let ju_LinkedHashMap__init_0 = $this => {
     ju_HashMap__init_1($this);
     $this.$accessOrder = 0;
     $this.$head = null;
 },
-ju_LinkedHashMap__init_0 = () => {
+ju_LinkedHashMap__init_ = () => {
     let var_0 = new ju_LinkedHashMap();
-    ju_LinkedHashMap__init_(var_0);
+    ju_LinkedHashMap__init_0(var_0);
     return var_0;
 },
 ju_LinkedHashMap_newElementArray = ($this, $s) => {
@@ -3390,13 +3431,13 @@ jl_AbstractStringBuilder__init_1 = var_0 => {
     jl_AbstractStringBuilder__init_(var_1, var_0);
     return var_1;
 },
-jl_AbstractStringBuilder_append5 = ($this, $obj) => {
+jl_AbstractStringBuilder_append3 = ($this, $obj) => {
     return $this.$insert($this.$length2, $obj);
 },
-jl_AbstractStringBuilder_append2 = ($this, $string) => {
+jl_AbstractStringBuilder_append4 = ($this, $string) => {
     return $this.$insert0($this.$length2, $string);
 },
-jl_AbstractStringBuilder_insert2 = ($this, $index, $string) => {
+jl_AbstractStringBuilder_insert4 = ($this, $index, $string) => {
     let $i, var$4, var$5;
     if ($index >= 0 && $index <= $this.$length2) {
         if ($string === null)
@@ -3422,13 +3463,13 @@ jl_AbstractStringBuilder_insert2 = ($this, $index, $string) => {
     }
     $rt_throw(jl_StringIndexOutOfBoundsException__init_());
 },
-jl_AbstractStringBuilder_append3 = ($this, $value) => {
+jl_AbstractStringBuilder_append2 = ($this, $value) => {
     return $this.$append1($value, 10);
 },
-jl_AbstractStringBuilder_append6 = ($this, $value, $radix) => {
+jl_AbstractStringBuilder_append7 = ($this, $value, $radix) => {
     return $this.$insert1($this.$length2, $value, $radix);
 },
-jl_AbstractStringBuilder_insert4 = ($this, $target, $value, $radix) => {
+jl_AbstractStringBuilder_insert5 = ($this, $target, $value, $radix) => {
     let $positive, var$5, var$6, $pos, $sz, $posLimit, var$10, var$11;
     $positive = 1;
     if ($value < 0) {
@@ -3490,10 +3531,79 @@ jl_AbstractStringBuilder_insert4 = ($this, $target, $value, $radix) => {
     }
     return $this;
 },
-jl_AbstractStringBuilder_append4 = ($this, $value) => {
+jl_AbstractStringBuilder_append6 = ($this, $value) => {
     return $this.$insert2($this.$length2, $value);
 },
-jl_AbstractStringBuilder_insert1 = ($this, $target, $value) => {
+jl_AbstractStringBuilder_insert2 = ($this, $target, $value) => {
+    return $this.$insert3($target, $value, 10);
+},
+jl_AbstractStringBuilder_insert6 = ($this, $target, $value, $radix) => {
+    let $positive, var$5, var$6, var$7, $sz, $pos, $posLimit, var$11, var$12;
+    $positive = 1;
+    if (Long_lt($value, Long_ZERO)) {
+        $positive = 0;
+        $value = Long_neg($value);
+    }
+    a: {
+        var$5 = Long_fromInt($radix);
+        if (jl_Long_compareUnsigned($value, var$5) < 0) {
+            if ($positive)
+                jl_AbstractStringBuilder_insertSpace($this, $target, $target + 1 | 0);
+            else {
+                jl_AbstractStringBuilder_insertSpace($this, $target, $target + 2 | 0);
+                var$6 = $this.$buffer.data;
+                var$7 = $target + 1 | 0;
+                var$6[$target] = 45;
+                $target = var$7;
+            }
+            $this.$buffer.data[$target] = jl_Character_forDigit(Long_lo($value), $radix);
+        } else {
+            $sz = 1;
+            $pos = Long_fromInt(1);
+            $posLimit = jl_Long_divideUnsigned(Long_fromInt(-1), var$5);
+            b: {
+                c: {
+                    while (true) {
+                        var$11 = Long_mul($pos, var$5);
+                        if (jl_Long_compareUnsigned(var$11, $value) > 0)
+                            break c;
+                        $sz = $sz + 1 | 0;
+                        if (jl_Long_compareUnsigned(var$11, $posLimit) > 0)
+                            break;
+                        $pos = var$11;
+                    }
+                    break b;
+                }
+                var$11 = $pos;
+            }
+            if (!$positive)
+                $sz = $sz + 1 | 0;
+            jl_AbstractStringBuilder_insertSpace($this, $target, $target + $sz | 0);
+            if ($positive)
+                var$12 = $target;
+            else {
+                var$6 = $this.$buffer.data;
+                var$12 = $target + 1 | 0;
+                var$6[$target] = 45;
+            }
+            while (true) {
+                if (Long_eq(var$11, Long_ZERO))
+                    break a;
+                var$6 = $this.$buffer.data;
+                var$7 = var$12 + 1 | 0;
+                var$6[var$12] = jl_Character_forDigit(Long_lo((jl_Long_divideUnsigned($value, var$11))), $radix);
+                $value = jl_Long_remainderUnsigned($value, var$11);
+                var$11 = jl_Long_divideUnsigned(var$11, var$5);
+                var$12 = var$7;
+            }
+        }
+    }
+    return $this;
+},
+jl_AbstractStringBuilder_append5 = ($this, $value) => {
+    return $this.$insert4($this.$length2, $value);
+},
+jl_AbstractStringBuilder_insert3 = ($this, $target, $value) => {
     let var$3, $number, $mantissa, $exp, $negative, $intPart, $sz, $digits, $zeros, $leadingZeros, $leadingZero, var$14, var$15, $pos, var$17, $i, $intDigit, var$20;
     var$3 = $rt_compare_less($value, 0.0);
     if (var$3) {
@@ -3702,15 +3812,15 @@ jl_AbstractStringBuilder_trailingDecimalZeros = $n => {
     }
     return 9;
 },
-jl_AbstractStringBuilder_append1 = ($this, $c) => {
-    return $this.$insert3($this.$length2, $c);
+jl_AbstractStringBuilder_append = ($this, $c) => {
+    return $this.$insert5($this.$length2, $c);
 },
 jl_AbstractStringBuilder_insert0 = ($this, $index, $c) => {
     jl_AbstractStringBuilder_insertSpace($this, $index, $index + 1 | 0);
     $this.$buffer.data[$index] = $c;
     return $this;
 },
-jl_AbstractStringBuilder_insert3 = ($this, $index, $obj) => {
+jl_AbstractStringBuilder_insert1 = ($this, $index, $obj) => {
     return $this.$insert0($index, $obj === null ? $rt_s(690) : $obj.$toString());
 },
 jl_AbstractStringBuilder_ensureCapacity = ($this, $capacity) => {
@@ -3732,8 +3842,8 @@ jl_AbstractStringBuilder_charAt = ($this, $index) => {
         return $this.$buffer.data[$index];
     $rt_throw(jl_IndexOutOfBoundsException__init_());
 },
-jl_AbstractStringBuilder_append0 = ($this, $chars, $offset, $len) => {
-    return $this.$insert4($this.$length2, $chars, $offset, $len);
+jl_AbstractStringBuilder_append1 = ($this, $chars, $offset, $len) => {
+    return $this.$insert6($this.$length2, $chars, $offset, $len);
 },
 jl_AbstractStringBuilder_insert = ($this, $index, $chars, $offset, $len) => {
     let var$5, var$6, var$7, var$8, var$9;
@@ -3750,7 +3860,7 @@ jl_AbstractStringBuilder_insert = ($this, $index, $chars, $offset, $len) => {
     }
     return $this;
 },
-jl_AbstractStringBuilder_append = ($this, $chars) => {
+jl_AbstractStringBuilder_append0 = ($this, $chars) => {
     return $this.$append5($chars, 0, $chars.data.length);
 },
 jl_AbstractStringBuilder_deleteCharAt = ($this, $i) => {
@@ -3825,18 +3935,18 @@ jl_StringBuffer__init_0 = () => {
     return var_0;
 },
 jl_StringBuffer_append1 = ($this, $c) => {
-    jl_AbstractStringBuilder_append1($this, $c);
+    jl_AbstractStringBuilder_append($this, $c);
     return $this;
 },
 jl_StringBuffer_append2 = ($this, $chars, $offset, $len) => {
-    jl_AbstractStringBuilder_append0($this, $chars, $offset, $len);
+    jl_AbstractStringBuilder_append1($this, $chars, $offset, $len);
     return $this;
 },
 jl_StringBuffer_append0 = ($this, $chars) => {
-    jl_AbstractStringBuilder_append($this, $chars);
+    jl_AbstractStringBuilder_append0($this, $chars);
     return $this;
 },
-jl_StringBuffer_insert = ($this, $index, $chars, $offset, $len) => {
+jl_StringBuffer_insert0 = ($this, $index, $chars, $offset, $len) => {
     jl_AbstractStringBuilder_insert($this, $index, $chars, $offset, $len);
     return $this;
 },
@@ -3844,8 +3954,8 @@ jl_StringBuffer_insert2 = ($this, $index, $c) => {
     jl_AbstractStringBuilder_insert0($this, $index, $c);
     return $this;
 },
-jl_StringBuffer_insert1 = ($this, var$1, var$2, var$3, var$4) => {
-    return $this.$insert5(var$1, var$2, var$3, var$4);
+jl_StringBuffer_insert = ($this, var$1, var$2, var$3, var$4) => {
+    return $this.$insert7(var$1, var$2, var$3, var$4);
 },
 jl_StringBuffer_append = ($this, var$1, var$2, var$3) => {
     return $this.$append8(var$1, var$2, var$3);
@@ -3862,8 +3972,8 @@ jl_StringBuffer_toString = $this => {
 jl_StringBuffer_ensureCapacity = ($this, var$1) => {
     jl_AbstractStringBuilder_ensureCapacity($this, var$1);
 },
-jl_StringBuffer_insert0 = ($this, var$1, var$2) => {
-    return $this.$insert6(var$1, var$2);
+jl_StringBuffer_insert1 = ($this, var$1, var$2) => {
+    return $this.$insert8(var$1, var$2);
 };
 function jn_Buffer() {
     let a = this; jl_Object.call(a);
@@ -4002,10 +4112,10 @@ jur_AbstractCharClass__clinit_ = () => {
 };
 function jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$08 = null;
+    this.$this$07 = null;
 }
 let jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_ = ($this, $this$0) => {
-    $this.$this$08 = $this$0;
+    $this.$this$07 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_0 = var_0 => {
@@ -5056,7 +5166,7 @@ jur_AbstractCharClass$LazyJavaLetter_computeValue = $this => {
 function jur_DecomposedCharSet() {
     let a = this; jur_JointSet.call(a);
     a.$readCharsForCodePoint = 0;
-    a.$decomposedCharUTF160 = null;
+    a.$decomposedCharUTF16 = null;
     a.$decomposedChar0 = null;
     a.$decomposedCharLength0 = 0;
 }
@@ -5143,16 +5253,16 @@ jur_DecomposedCharSet_matches = ($this, $strIndex, $testString, $matchResult) =>
 },
 jur_DecomposedCharSet_getDecomposedChar = $this => {
     let $strBuff, $i;
-    if ($this.$decomposedCharUTF160 === null) {
+    if ($this.$decomposedCharUTF16 === null) {
         $strBuff = jl_StringBuilder__init_();
         $i = 0;
         while ($i < $this.$decomposedCharLength0) {
             $strBuff.$append9(jl_Character_toChars($this.$decomposedChar0.data[$i]));
             $i = $i + 1 | 0;
         }
-        $this.$decomposedCharUTF160 = $strBuff.$toString();
+        $this.$decomposedCharUTF16 = $strBuff.$toString();
     }
-    return $this.$decomposedCharUTF160;
+    return $this.$decomposedCharUTF16;
 },
 jur_DecomposedCharSet_codePointAt = ($this, $strIndex, $testString, $rightBound) => {
     let $curChar, var$5, $low, $curCodePointUTF16;
@@ -5165,7 +5275,7 @@ jur_DecomposedCharSet_codePointAt = ($this, $strIndex, $testString, $rightBound)
         $low = $testString.$charAt(var$5);
         if (jl_Character_isSurrogatePair($curChar, $low)) {
             $curCodePointUTF16 = $rt_createCharArrayFromData([$curChar, $low]);
-            $curChar = jl_Character_codePointAt($curCodePointUTF16, 0);
+            $curChar = jl_Character_codePointAt1($curCodePointUTF16, 0);
             $this.$readCharsForCodePoint = 2;
         }
     }
@@ -5263,6 +5373,10 @@ ips_ArithmeticText_get = ($m, $p, $mapped) => {
     }
     return var$4[$p];
 },
+ips_ArithmeticText_encode0 = $a => {
+    ips_ArithmeticText_$callClinit();
+    return ips_ArithmeticText_encode($a, 0);
+},
 ips_ArithmeticText_encode = ($a, $mapped) => {
     let var$3, $out, var$5, $len, $bits, $lo, $hi, $pending, $p, $models, $checked, var$14, var$15, $bit, var$17, $body, $b, $s, $m, $r, var$23, var$24;
     ips_ArithmeticText_$callClinit();
@@ -5301,7 +5415,7 @@ ips_ArithmeticText_encode = ($a, $mapped) => {
         }
         $b = var$3[var$14];
         var$17 = $checked + 1 | 0;
-        if (!($checked & 1023) && (jl_Thread_currentThread0()).$isInterrupted())
+        if (!($checked & 1023) && (jl_Thread_currentThread()).$isInterrupted())
             break;
         $s = $b & 255;
         $m = ips_ArithmeticText_get($models, $p, $mapped);
@@ -5628,6 +5742,9 @@ jn_CharBuffer_wrap0 = ($array, $offset, $length) => {
 jn_CharBuffer_wrap = $array => {
     return jn_CharBuffer_wrap0($array, 0, $array.data.length);
 },
+jn_CharBuffer_wrap1 = $csq => {
+    return jn_CharBuffer_wrap(jl_String_toCharArray($csq.$toString()));
+},
 jn_CharBuffer_get = ($this, $dst, $offset, $length) => {
     if ($length >= 0 && $offset >= 0 && ($offset + $length | 0) <= $dst.data.length) {
         if ($length <= jn_Buffer_remaining($this)) {
@@ -5717,13 +5834,13 @@ jn_ArrayBufferViewProvider = $rt_classWithoutFields(0);
 function jn_CharBufferOverTypedArray() {
     let a = this; jn_CharBufferImpl.call(a);
     a.$readOnly0 = 0;
-    a.$data1 = null;
+    a.$data2 = null;
     a.$array3 = null;
 }
 let jn_CharBufferOverTypedArray__init_0 = ($this, $position, $limit, $readOnly, $data, $array) => {
     jn_CharBufferImpl__init_($this, $position, $limit);
     $this.$readOnly0 = $readOnly;
-    $this.$data1 = $data;
+    $this.$data2 = $data;
     $this.$array3 = $array;
 },
 jn_CharBufferOverTypedArray__init_ = (var_0, var_1, var_2, var_3, var_4) => {
@@ -5735,7 +5852,7 @@ jn_CharBufferOverTypedArray_readOnly = $this => {
     return $this.$readOnly0;
 },
 jn_CharBufferOverTypedArray_getChar = ($this, $index) => {
-    return $this.$data1[$index] & 65535;
+    return $this.$data2[$index] & 65535;
 },
 jn_CharBufferOverTypedArray_isArrayPresent = $this => {
     return $this.$array3 === null ? 0 : 1;
@@ -5746,12 +5863,12 @@ jn_CharBufferOverTypedArray_getArray = $this => {
     return $this.$array3;
 },
 jn_CharBufferOverTypedArray_capacityImpl = $this => {
-    return $this.$data1.length;
+    return $this.$data2.length;
 },
 jn_CharBufferOverTypedArray_getImpl = ($this, $index, $dst, $offset, $length) => {
     let var$5, var$6, $slice;
-    var$5 = $this.$data1.buffer;
-    var$6 = $this.$data1.byteOffset + ($index * 2 | 0) | 0;
+    var$5 = $this.$data2.buffer;
+    var$6 = $this.$data2.byteOffset + ($index * 2 | 0) | 0;
     $slice = new Uint16Array(var$5, var$6, $length);
     $dst.data.set($slice, $offset);
 },
@@ -5760,7 +5877,7 @@ jn_CharBufferOverTypedArray_putImpl0 = ($this, $index, $src, $offset, $length) =
     var$5 = $src.data.buffer;
     var$6 = $offset * 2 | 0;
     $slice = new Uint16Array(var$5, var$6, $length);
-    $this.$data1.set($slice, $index);
+    $this.$data2.set($slice, $index);
 },
 jn_CharBufferOverTypedArray_putImpl = ($this, $index, $src, $offset, $length) => {
     let $length_0, var$6, $index_0, $offset_0, var$9;
@@ -5768,7 +5885,7 @@ jn_CharBufferOverTypedArray_putImpl = ($this, $index, $src, $offset, $length) =>
         $length_0 = $length + (-1) | 0;
         if ($length <= 0)
             break;
-        var$6 = $this.$data1;
+        var$6 = $this.$data2;
         $index_0 = $index + 1 | 0;
         $offset_0 = $offset + 1 | 0;
         var$9 = jl_String_charAt($src, $offset);
@@ -5985,17 +6102,17 @@ ji_InputStream__init_ = $this => {
 };
 function ji_ByteArrayInputStream() {
     let a = this; ji_InputStream.call(a);
-    a.$buf0 = null;
+    a.$buf1 = null;
     a.$pos0 = 0;
     a.$mark0 = 0;
-    a.$count2 = 0;
+    a.$count3 = 0;
 }
 let ji_ByteArrayInputStream__init_ = ($this, $buf, $offset, $length) => {
     ji_InputStream__init_($this);
-    $this.$buf0 = $buf;
+    $this.$buf1 = $buf;
     $this.$pos0 = $offset;
     $this.$mark0 = $offset;
-    $this.$count2 = $offset + $length | 0;
+    $this.$count3 = $offset + $length | 0;
 },
 ji_ByteArrayInputStream__init_2 = (var_0, var_1, var_2) => {
     let var_3 = new ji_ByteArrayInputStream();
@@ -6012,10 +6129,10 @@ ji_ByteArrayInputStream__init_1 = var_0 => {
 },
 ji_ByteArrayInputStream_read = $this => {
     let var$1, var$2, var$3;
-    if ($this.$pos0 >= $this.$count2)
+    if ($this.$pos0 >= $this.$count3)
         var$1 = (-1);
     else {
-        var$2 = $this.$buf0.data;
+        var$2 = $this.$buf1.data;
         var$3 = $this.$pos0;
         $this.$pos0 = var$3 + 1 | 0;
         var$1 = var$2[var$3] & 255;
@@ -6024,12 +6141,12 @@ ji_ByteArrayInputStream_read = $this => {
 },
 ji_ByteArrayInputStream_read0 = ($this, $b, $off, $len) => {
     let $bytesToRead, $i, var$6, var$7, var$8, var$9;
-    $bytesToRead = jl_Math_min($len, $this.$count2 - $this.$pos0 | 0);
+    $bytesToRead = jl_Math_min($len, $this.$count3 - $this.$pos0 | 0);
     $i = 0;
     while ($i < $bytesToRead) {
         var$6 = $b.data;
         var$7 = $off + 1 | 0;
-        var$8 = $this.$buf0.data;
+        var$8 = $this.$buf1.data;
         var$9 = $this.$pos0;
         $this.$pos0 = var$9 + 1 | 0;
         var$6[$off] = var$8[var$9];
@@ -6150,10 +6267,10 @@ jl_SecurityException__init_ = var_0 => {
 otji_JS = $rt_classWithoutFields();
 function jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$033 = null;
+    this.$this$035 = null;
 }
 let jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1__init_ = ($this, $this$0) => {
-    $this.$this$033 = $this$0;
+    $this.$this$035 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1__init_0 = var_0 => {
@@ -6247,7 +6364,7 @@ jnc_Charset_decode = ($this, $bb) => {
         $$je = $rt_wrapException($$e);
         if ($$je instanceof jnc_CharacterCodingException) {
             $e = $$je;
-            $rt_throw(jl_AssertionError__init_2($rt_s(956), $e));
+            $rt_throw(jl_AssertionError__init_0($rt_s(956), $e));
         } else {
             throw $$e;
         }
@@ -6268,7 +6385,7 @@ jnc_Charset_encode = ($this, $cb) => {
         $$je = $rt_wrapException($$e);
         if ($$je instanceof jnc_CharacterCodingException) {
             $e = $$je;
-            $rt_throw(jl_AssertionError__init_2($rt_s(956), $e));
+            $rt_throw(jl_AssertionError__init_0($rt_s(956), $e));
         } else {
             throw $$e;
         }
@@ -6421,7 +6538,7 @@ otciu_UnicodeHelper_extractRle = $encoded => {
                 }
                 $chunk = jl_Math_min($count, var$14 - var$15 | 0);
                 $index = var$15 + $chunk | 0;
-                ju_Arrays_fill1($buffer, var$15, $index, $b);
+                ju_Arrays_fill3($buffer, var$15, $index, $b);
                 $count = $count - $chunk | 0;
             }
         $i = $i + 1 | 0;
@@ -6546,8 +6663,8 @@ let jur_SequenceSet__init_ = ($this, $substring) => {
     jur_LeafSet__init_($this);
     $this.$string = $substring.$toString();
     $this.$charCount1 = $substring.$length();
-    $this.$leftToRight = jur_SequenceSet$IntHash__init_($this.$charCount1);
-    $this.$rightToLeft = jur_SequenceSet$IntHash__init_($this.$charCount1);
+    $this.$leftToRight = jur_SequenceSet$IntHash__init_0($this.$charCount1);
+    $this.$rightToLeft = jur_SequenceSet$IntHash__init_0($this.$charCount1);
     $j = 0;
     while ($j < ($this.$charCount1 - 1 | 0)) {
         $this.$leftToRight.$put5(jl_String_charAt($this.$string, $j), ($this.$charCount1 - $j | 0) - 1 | 0);
@@ -6732,7 +6849,7 @@ function ips_WordText$Dict() {
     a.$tokens = null;
     a.$root = null;
 }
-let ips_WordText$Dict__init_ = ($this, $fa) => {
+let ips_WordText$Dict__init_0 = ($this, $fa) => {
     let $words, $i, $i_0, $common, var$6, var$7, $c, var$9, $w, var$11, $b, var$13, $id, var$15, $word, var$17, $p, $x;
     a: {
         jl_Object__init_($this);
@@ -6753,7 +6870,7 @@ let ips_WordText$Dict__init_ = ($this, $fa) => {
             }
         }
     }
-    $common = jl_String_split0(!$fa ? $rt_s(961) : $rt_s(962), $rt_s(958));
+    $common = jl_String_split(!$fa ? $rt_s(961) : $rt_s(962), $rt_s(958));
     $i = 0;
     while (true) {
         var$6 = $common.data;
@@ -6807,19 +6924,19 @@ let ips_WordText$Dict__init_ = ($this, $fa) => {
         var$11 = 0;
         while (var$11 < var$9) {
             $x = var$17[var$11];
-            $p = $p.$edges.$computeIfAbsent(jl_Integer_valueOf($x & 255), ips_WordText$Dict$_init_$lambda$_0_0__init_0());
+            $p = $p.$edges0.$computeIfAbsent(jl_Integer_valueOf($x & 255), ips_WordText$Dict$_init_$lambda$_0_0__init_0());
             var$11 = var$11 + 1 | 0;
         }
         var$9 = $id + 1 | 0;
-        $p.$id0 = $id;
+        $p.$id = $id;
         $id = var$9;
     }
     if ($id > 4080)
-        $rt_throw(jl_IllegalStateException__init_0($rt_s(963)));
+        $rt_throw(jl_IllegalStateException__init_($rt_s(963)));
 },
-ips_WordText$Dict__init_0 = var_0 => {
+ips_WordText$Dict__init_ = var_0 => {
     let var_1 = new ips_WordText$Dict();
-    ips_WordText$Dict__init_(var_1, var_0);
+    ips_WordText$Dict__init_0(var_1, var_0);
     return var_1;
 },
 ips_WordText$Dict_lambda$new$0 = $z => {
@@ -6933,7 +7050,7 @@ function jur_MatchResultImpl() {
     a.$hitEnd = 0;
     a.$requireEnd = 0;
     a.$previousMatch = 0;
-    a.$mode1 = 0;
+    a.$mode2 = 0;
     a.$namedGroups1 = null;
 }
 let jur_MatchResultImpl__init_ = ($this, $string, $leftBound, $rightBound, $groupCount, $compQuantCount, $consumersCount, $namedGroups) => {
@@ -6989,10 +7106,10 @@ jur_MatchResultImpl_getGroupNoCheck = ($this, $group) => {
         return ($this.$string3.$subSequence($st, $end)).$toString();
     return null;
 },
-jur_MatchResultImpl_start = $this => {
+jur_MatchResultImpl_start0 = $this => {
     return $this.$start(0);
 },
-jur_MatchResultImpl_start0 = ($this, $group) => {
+jur_MatchResultImpl_start = ($this, $group) => {
     jur_MatchResultImpl_checkGroup($this, $group);
     return $this.$groupBounds.data[$group * 2 | 0];
 },
@@ -7013,9 +7130,9 @@ jur_MatchResultImpl_checkGroup = ($this, $group) => {
     if ($this.$valid) {
         if ($group >= 0 && $group < $this.$groupCount0)
             return;
-        $rt_throw(jl_IndexOutOfBoundsException__init_1(jl_String_valueOf1($group)));
+        $rt_throw(jl_IndexOutOfBoundsException__init_2(jl_String_valueOf1($group)));
     }
-    $rt_throw(jl_IllegalStateException__init_());
+    $rt_throw(jl_IllegalStateException__init_0());
 },
 jur_MatchResultImpl_setValid = $this => {
     $this.$valid = 1;
@@ -7025,7 +7142,7 @@ jur_MatchResultImpl_isValid = $this => {
 },
 jur_MatchResultImpl_reset0 = ($this, $newSequence, $leftBound, $rightBound) => {
     $this.$valid = 0;
-    $this.$mode1 = 2;
+    $this.$mode2 = 2;
     ju_Arrays_fill($this.$groupBounds, (-1));
     ju_Arrays_fill($this.$consumers, (-1));
     if ($newSequence !== null)
@@ -7054,10 +7171,10 @@ jur_MatchResultImpl_getRightBound = $this => {
     return $this.$rightBound0;
 },
 jur_MatchResultImpl_setMode = ($this, $mode) => {
-    $this.$mode1 = $mode;
+    $this.$mode2 = $mode;
 },
 jur_MatchResultImpl_mode = $this => {
-    return $this.$mode1;
+    return $this.$mode2;
 },
 jur_MatchResultImpl_useAnchoringBounds = ($this, $value) => {
     $this.$anchoringBounds = $value;
@@ -7073,22 +7190,22 @@ jur_MatchResultImpl_getPreviousMatchEnd = $this => {
 };
 function jur_UCIRangeSet() {
     let a = this; jur_LeafSet.call(a);
-    a.$chars1 = null;
-    a.$alt2 = 0;
+    a.$chars2 = null;
+    a.$alt1 = 0;
 }
-let jur_UCIRangeSet__init_ = ($this, $cc) => {
+let jur_UCIRangeSet__init_0 = ($this, $cc) => {
     jur_LeafSet__init_($this);
-    $this.$chars1 = $cc.$getInstance();
-    $this.$alt2 = $cc.$alt;
+    $this.$chars2 = $cc.$getInstance();
+    $this.$alt1 = $cc.$alt;
 },
-jur_UCIRangeSet__init_0 = var_0 => {
+jur_UCIRangeSet__init_ = var_0 => {
     let var_1 = new jur_UCIRangeSet();
-    jur_UCIRangeSet__init_(var_1, var_0);
+    jur_UCIRangeSet__init_0(var_1, var_0);
     return var_1;
 },
 jur_UCIRangeSet_accepts = ($this, $strIndex, $testString) => {
     let var$3, var$4;
-    var$3 = $this.$chars1;
+    var$3 = $this.$chars2;
     var$4 = jl_Character_toUpperCase($testString.$charAt($strIndex));
     return !var$3.$contains(jl_Character_toLowerCase(var$4)) ? (-1) : 1;
 },
@@ -7121,7 +7238,7 @@ otp_Platform_clone = var$1 => {
 };
 function jnc_CodingErrorAction() {
     jl_Object.call(this);
-    this.$name2 = null;
+    this.$name4 = null;
 }
 let jnc_CodingErrorAction_IGNORE = null,
 jnc_CodingErrorAction_REPLACE = null,
@@ -7133,7 +7250,7 @@ jnc_CodingErrorAction_$callClinit = () => {
 jnc_CodingErrorAction__init_0 = ($this, var$1) => {
     jnc_CodingErrorAction_$callClinit();
     jl_Object__init_($this);
-    $this.$name2 = var$1;
+    $this.$name4 = var$1;
 },
 jnc_CodingErrorAction__init_ = var_0 => {
     let var_1 = new jnc_CodingErrorAction();
@@ -7153,6 +7270,14 @@ jl_IllegalArgumentException__init_0 = () => {
     let var_0 = new jl_IllegalArgumentException();
     jl_IllegalArgumentException__init_2(var_0);
     return var_0;
+},
+jl_IllegalArgumentException__init_3 = ($this, $message, $cause) => {
+    jl_RuntimeException__init_1($this, $message, $cause);
+},
+jl_IllegalArgumentException__init_4 = (var_0, var_1) => {
+    let var_2 = new jl_IllegalArgumentException();
+    jl_IllegalArgumentException__init_3(var_2, var_0, var_1);
+    return var_2;
 },
 jl_IllegalArgumentException__init_1 = ($this, $message) => {
     jl_RuntimeException__init_0($this, $message);
@@ -7227,7 +7352,7 @@ jur_BackReferenceSet_matches = ($this, $stringIndex, $testString, $matchResult) 
     let $group, $shift;
     $group = $this.$getString($matchResult);
     if ($group !== null && ($stringIndex + jl_String_length($group) | 0) <= $matchResult.$getRightBound()) {
-        $shift = !jl_String_startsWith($testString.$toString(), $group, $stringIndex) ? (-1) : jl_String_length($group);
+        $shift = !jl_String_startsWith0($testString.$toString(), $group, $stringIndex) ? (-1) : jl_String_length($group);
         if ($shift >= 0) {
             $matchResult.$setConsumed($this.$consCounter1, $shift);
             return $this.$next2.$matches($stringIndex + $shift | 0, $testString, $matchResult);
@@ -7513,7 +7638,8 @@ function jl_Class() {
     let a = this; jl_Object.call(a);
     a.$flags1 = 0;
     a.$classInfo = null;
-    a.$name = null;
+    a.$name1 = null;
+    a.$enumConstantsCache = null;
 }
 let jl_Class__init_0 = ($this, $classInfo) => {
     jl_Object__init_($this);
@@ -7526,6 +7652,14 @@ jl_Class__init_ = var_0 => {
 },
 jl_Class_createClass = $classInfo => {
     return jl_Class__init_($classInfo);
+},
+jl_Class_toString = $this => {
+    let var$1, var$2, var$3;
+    var$1 = jl_Class_isInterface($this) ? $rt_s(967) : !jl_Class_isPrimitive($this) ? $rt_s(968) : $rt_s(12);
+    var$2 = jl_Class_getName($this);
+    var$3 = jl_StringBuilder__init_();
+    jl_StringBuilder_append(jl_StringBuilder_append(var$3, var$1), var$2);
+    return jl_StringBuilder_toString(var$3);
 },
 jl_Class_getClassInfo = $this => {
     return $this.$classInfo;
@@ -7553,28 +7687,64 @@ jl_Class_getName = $this => {
                         $result = jl_StringBuilder_toString(var$5);
                     } else {
                         var$5 = jl_StringBuilder__init_();
-                        jl_StringBuilder_append1(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(967)), $itemName), 59);
+                        jl_StringBuilder_append1(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(969)), $itemName), 59);
                         $result = jl_StringBuilder_toString(var$5);
                     }
                 }
             }
         }
-        $this.$name = $result;
+        $this.$name1 = $result;
     }
-    return $this.$name;
+    return $this.$name1;
 },
 jl_Class_isPrimitive = $this => {
     return !$this.$classInfo[$rt_meta].primitiveKind ? 0 : 1;
+},
+jl_Class_isEnum = $this => {
+    return !($this.$classInfo[$rt_meta].modifiers & 65536) ? 0 : 1;
+},
+jl_Class_isInterface = $this => {
+    return !($this.$classInfo[$rt_meta].modifiers & 512) ? 0 : 1;
 },
 jl_Class_getComponentType = $this => {
     let $itemTypeInfo;
     $itemTypeInfo = $this.$classInfo[$rt_meta].itemType;
     return $itemTypeInfo === null ? null : $rt_cls($itemTypeInfo);
+},
+jl_Class_getSuperclass = $this => {
+    return $this.$classInfo[$rt_meta].parent === null ? null : $rt_cls($this.$classInfo[$rt_meta].parent);
+},
+jl_Class_getEnumConstants = $this => {
+    let $result;
+    $result = jl_Class_getEnumConstantsFast($this);
+    return $result === null ? null : $result.$clone0();
+},
+jl_Class_getEnumConstantsFast = $this => {
+    let $data, $count, $i;
+    if (jl_Class_isEnum($this)) {
+        $data = $this.$enumConstantsCache;
+        if ($data === null) {
+            jl_Class_initialize($this);
+            $count = $rt_enumConstants($this.$classInfo).length;
+            $data = otrr_ClassInfo_newArrayInstance($this.$classInfo, $count);
+            $i = 0;
+            while ($i < $count) {
+                $data.data[$i] = $rt_enumConstants($this.$classInfo)[$i];
+                $i = $i + 1 | 0;
+            }
+            $this.$enumConstantsCache = $data;
+        }
+        return $data;
+    }
+    return null;
+},
+jl_Class_initialize = $this => {
+    $this.$classInfo[$rt_meta].clinit();
 };
 function ju_BitSet() {
     let a = this; jl_Object.call(a);
     a.$data = null;
-    a.$length1 = 0;
+    a.$length3 = 0;
 }
 let ju_BitSet__init_0 = $this => {
     jl_Object__init_($this);
@@ -7598,13 +7768,13 @@ ju_BitSet__init_2 = var_0 => {
     ju_BitSet__init_(var_1, var_0);
     return var_1;
 },
-ju_BitSet_set = ($this, $bitIndex) => {
+ju_BitSet_set0 = ($this, $bitIndex) => {
     let $index, var$3;
     if ($bitIndex >= 0) {
         $index = $bitIndex / 32 | 0;
-        if ($bitIndex >= $this.$length1) {
+        if ($bitIndex >= $this.$length3) {
             ju_BitSet_ensureCapacity($this, $index + 1 | 0);
-            $this.$length1 = $bitIndex + 1 | 0;
+            $this.$length3 = $bitIndex + 1 | 0;
         }
         var$3 = $this.$data.data;
         var$3[$index] = var$3[$index] | 1 << ($bitIndex % 32 | 0);
@@ -7612,7 +7782,7 @@ ju_BitSet_set = ($this, $bitIndex) => {
     }
     $rt_throw(jl_IndexOutOfBoundsException__init_());
 },
-ju_BitSet_set0 = ($this, $fromIndex, $toIndex) => {
+ju_BitSet_set = ($this, $fromIndex, $toIndex) => {
     let var$3, $fromDataIndex, $toDataIndex, var$6, $i;
     if ($fromIndex >= 0) {
         var$3 = $rt_compare($fromIndex, $toIndex);
@@ -7620,9 +7790,9 @@ ju_BitSet_set0 = ($this, $fromIndex, $toIndex) => {
             if (var$3) {
                 $fromDataIndex = $fromIndex / 32 | 0;
                 $toDataIndex = $toIndex / 32 | 0;
-                if ($toIndex > $this.$length1) {
+                if ($toIndex > $this.$length3) {
                     ju_BitSet_ensureCapacity($this, $toDataIndex + 1 | 0);
-                    $this.$length1 = $toIndex;
+                    $this.$length3 = $toIndex;
                 }
                 if ($fromDataIndex == $toDataIndex) {
                     var$6 = $this.$data.data;
@@ -7664,7 +7834,7 @@ ju_BitSet_clear0 = ($this, $bitIndex) => {
         if ($index < $this.$data.data.length) {
             var$3 = $this.$data.data;
             var$3[$index] = var$3[$index] & jl_Integer_rotateLeft((-2), $bitIndex % 32 | 0);
-            if ($bitIndex == ($this.$length1 - 1 | 0))
+            if ($bitIndex == ($this.$length3 - 1 | 0))
                 ju_BitSet_recalculateLength($this);
         }
         return;
@@ -7674,8 +7844,8 @@ ju_BitSet_clear0 = ($this, $bitIndex) => {
 ju_BitSet_clear = ($this, $fromIndex, $toIndex) => {
     let var$3, $fromDataIndex, $toDataIndex, var$6, $i;
     if ($fromIndex >= 0 && $fromIndex <= $toIndex) {
-        if ($fromIndex < $this.$length1) {
-            var$3 = jl_Math_min($this.$length1, $toIndex);
+        if ($fromIndex < $this.$length3) {
+            var$3 = jl_Math_min($this.$length3, $toIndex);
             if ($fromIndex != var$3) {
                 $fromDataIndex = $fromIndex / 32 | 0;
                 $toDataIndex = var$3 / 32 | 0;
@@ -7715,12 +7885,12 @@ ju_BitSet_get = ($this, $bitIndex) => {
 ju_BitSet_nextSetBit = ($this, $fromIndex) => {
     let $index, $val, var$4, $top, $i;
     if ($fromIndex >= 0) {
-        if ($fromIndex < $this.$length1) {
+        if ($fromIndex < $this.$length3) {
             $index = $fromIndex / 32 | 0;
             $val = $this.$data.data[$index];
             var$4 = $val >>> ($fromIndex % 32 | 0) | 0;
             if (!var$4) {
-                $top = ($this.$length1 + 31 | 0) / 32 | 0;
+                $top = ($this.$length3 + 31 | 0) / 32 | 0;
                 $i = $index + 1 | 0;
                 while ($i < $top) {
                     if ($this.$data.data[$i])
@@ -7738,19 +7908,19 @@ ju_BitSet_nextSetBit = ($this, $fromIndex) => {
 ju_BitSet_nextClearBit = ($this, $fromIndex) => {
     let $index, $val, var$4, $top, $i;
     if ($fromIndex >= 0) {
-        if ($fromIndex < $this.$length1) {
+        if ($fromIndex < $this.$length3) {
             $index = $fromIndex / 32 | 0;
             $val = $this.$data.data[$index] ^ (-1);
             var$4 = $val >>> ($fromIndex % 32 | 0) | 0;
             if (!var$4) {
-                $top = ($this.$length1 + 31 | 0) / 32 | 0;
+                $top = ($this.$length3 + 31 | 0) / 32 | 0;
                 $i = $index + 1 | 0;
                 while ($i < $top) {
                     if ($this.$data.data[$i] != (-1))
                         return ($i * 32 | 0) + jl_Integer_numberOfTrailingZeros($this.$data.data[$i] ^ (-1)) | 0;
                     $i = $i + 1 | 0;
                 }
-                return $this.$length1;
+                return $this.$length3;
             }
             return jl_Integer_numberOfTrailingZeros(var$4) + $fromIndex | 0;
         }
@@ -7768,8 +7938,8 @@ ju_BitSet_ensureCapacity = ($this, $capacity) => {
 },
 ju_BitSet_recalculateLength = $this => {
     let $top, $i, $sz;
-    $top = ($this.$length1 + 31 | 0) / 32 | 0;
-    $this.$length1 = $top * 32 | 0;
+    $top = ($this.$length3 + 31 | 0) / 32 | 0;
+    $this.$length3 = $top * 32 | 0;
     $i = $top - 1 | 0;
     a: {
         while (true) {
@@ -7779,9 +7949,9 @@ ju_BitSet_recalculateLength = $this => {
             if ($sz < 32)
                 break;
             $i = $i + (-1) | 0;
-            $this.$length1 = $this.$length1 - 32 | 0;
+            $this.$length3 = $this.$length3 - 32 | 0;
         }
-        $this.$length1 = $this.$length1 - $sz | 0;
+        $this.$length3 = $this.$length3 - $sz | 0;
     }
 },
 ju_BitSet_intersects = ($this, $set) => {
@@ -7808,7 +7978,7 @@ ju_BitSet_and = ($this, $set) => {
         $this.$data.data[$i] = 0;
         $i = $i + 1 | 0;
     }
-    $this.$length1 = jl_Math_min($this.$length1, $set.$length1);
+    $this.$length3 = jl_Math_min($this.$length3, $set.$length3);
     ju_BitSet_recalculateLength($this);
 },
 ju_BitSet_andNot = ($this, $set) => {
@@ -7824,8 +7994,8 @@ ju_BitSet_andNot = ($this, $set) => {
 },
 ju_BitSet_or = ($this, $set) => {
     let $sz, $i, var$4;
-    $this.$length1 = jl_Math_max($this.$length1, $set.$length1);
-    ju_BitSet_ensureCapacity($this, ($this.$length1 + 31 | 0) / 32 | 0);
+    $this.$length3 = jl_Math_max($this.$length3, $set.$length3);
+    ju_BitSet_ensureCapacity($this, ($this.$length3 + 31 | 0) / 32 | 0);
     $sz = jl_Math_min($this.$data.data.length, $set.$data.data.length);
     $i = 0;
     while ($i < $sz) {
@@ -7836,8 +8006,8 @@ ju_BitSet_or = ($this, $set) => {
 },
 ju_BitSet_xor = ($this, $set) => {
     let $sz, $i, var$4;
-    $this.$length1 = jl_Math_max($this.$length1, $set.$length1);
-    ju_BitSet_ensureCapacity($this, ($this.$length1 + 31 | 0) / 32 | 0);
+    $this.$length3 = jl_Math_max($this.$length3, $set.$length3);
+    ju_BitSet_ensureCapacity($this, ($this.$length3 + 31 | 0) / 32 | 0);
     $sz = jl_Math_min($this.$data.data.length, $set.$data.data.length);
     $i = 0;
     while ($i < $sz) {
@@ -7848,14 +8018,14 @@ ju_BitSet_xor = ($this, $set) => {
     ju_BitSet_recalculateLength($this);
 },
 ju_BitSet_isEmpty = $this => {
-    return $this.$length1 ? 0 : 1;
+    return $this.$length3 ? 0 : 1;
 };
 function jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$013 = null;
+    this.$this$024 = null;
 }
 let jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_ = ($this, $this$0) => {
-    $this.$this$013 = $this$0;
+    $this.$this$024 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_0 = var_0 => {
@@ -7967,7 +8137,7 @@ ju_Arrays_checkCopyOfRange = ($length, $from, $to) => {
     if ($from > $to) {
         var$4 = new jl_IllegalArgumentException;
         var$5 = jl_StringBuilder__init_();
-        jl_StringBuilder_append0(jl_StringBuilder_append(jl_StringBuilder_append0(var$5, $from), $rt_s(968)), $to);
+        jl_StringBuilder_append0(jl_StringBuilder_append(jl_StringBuilder_append0(var$5, $from), $rt_s(970)), $to);
         jl_IllegalArgumentException__init_1(var$4, jl_StringBuilder_toString(var$5));
         $rt_throw(var$4);
     }
@@ -7991,38 +8161,6 @@ ju_Arrays_fill0 = ($a, $fromIndex, $toIndex, $val) => {
 ju_Arrays_fill = ($a, $val) => {
     ju_Arrays_fill0($a, 0, $a.data.length, $val);
 },
-ju_Arrays_fill5 = ($a, $fromIndex, $toIndex, $val) => {
-    let var$5, var$6;
-    if ($fromIndex <= $toIndex) {
-        while ($fromIndex < $toIndex) {
-            var$5 = $a.data;
-            var$6 = $fromIndex + 1 | 0;
-            var$5[$fromIndex] = $val;
-            $fromIndex = var$6;
-        }
-        return;
-    }
-    $rt_throw(jl_IllegalArgumentException__init_0());
-},
-ju_Arrays_fill4 = ($a, $val) => {
-    ju_Arrays_fill5($a, 0, $a.data.length, $val);
-},
-ju_Arrays_fill1 = ($a, $fromIndex, $toIndex, $val) => {
-    let var$5, var$6;
-    if ($fromIndex <= $toIndex) {
-        while ($fromIndex < $toIndex) {
-            var$5 = $a.data;
-            var$6 = $fromIndex + 1 | 0;
-            var$5[$fromIndex] = $val;
-            $fromIndex = var$6;
-        }
-        return;
-    }
-    $rt_throw(jl_IllegalArgumentException__init_0());
-},
-ju_Arrays_fill2 = ($a, $val) => {
-    ju_Arrays_fill1($a, 0, $a.data.length, $val);
-},
 ju_Arrays_fill6 = ($a, $fromIndex, $toIndex, $val) => {
     let var$5, var$6;
     if ($fromIndex <= $toIndex) {
@@ -8036,8 +8174,40 @@ ju_Arrays_fill6 = ($a, $fromIndex, $toIndex, $val) => {
     }
     $rt_throw(jl_IllegalArgumentException__init_0());
 },
-ju_Arrays_fill3 = ($a, $val) => {
+ju_Arrays_fill5 = ($a, $val) => {
     ju_Arrays_fill6($a, 0, $a.data.length, $val);
+},
+ju_Arrays_fill3 = ($a, $fromIndex, $toIndex, $val) => {
+    let var$5, var$6;
+    if ($fromIndex <= $toIndex) {
+        while ($fromIndex < $toIndex) {
+            var$5 = $a.data;
+            var$6 = $fromIndex + 1 | 0;
+            var$5[$fromIndex] = $val;
+            $fromIndex = var$6;
+        }
+        return;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_0());
+},
+ju_Arrays_fill1 = ($a, $val) => {
+    ju_Arrays_fill3($a, 0, $a.data.length, $val);
+},
+ju_Arrays_fill4 = ($a, $fromIndex, $toIndex, $val) => {
+    let var$5, var$6;
+    if ($fromIndex <= $toIndex) {
+        while ($fromIndex < $toIndex) {
+            var$5 = $a.data;
+            var$6 = $fromIndex + 1 | 0;
+            var$5[$fromIndex] = $val;
+            $fromIndex = var$6;
+        }
+        return;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_0());
+},
+ju_Arrays_fill2 = ($a, $val) => {
+    ju_Arrays_fill4($a, 0, $a.data.length, $val);
 },
 ju_Arrays_binarySearch = ($a, $key) => {
     return ju_Arrays_binarySearch1($a, 0, $a.data.length, $key);
@@ -8203,10 +8373,10 @@ function jur_CharClass$3() {
     let a = this; jur_AbstractCharClass.call(a);
     a.$val$curAlt = 0;
     a.$val$cc = null;
-    a.$this$01 = null;
+    a.$this$00 = null;
 }
 let jur_CharClass$3__init_ = ($this, $this$0, var$2, var$3) => {
-    $this.$this$01 = $this$0;
+    $this.$this$00 = $this$0;
     $this.$val$curAlt = var$2;
     $this.$val$cc = var$3;
     jur_AbstractCharClass__init_($this);
@@ -8217,20 +8387,20 @@ jur_CharClass$3__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$3_contains = ($this, $ch) => {
-    return !(!($this.$val$curAlt ^ $this.$this$01.$bits.$get5($ch)) && !($this.$val$curAlt ^ $this.$this$01.$inverted ^ $this.$val$cc.$contains($ch))) ? 1 : 0;
+    return !(!($this.$val$curAlt ^ $this.$this$00.$bits.$get5($ch)) && !($this.$val$curAlt ^ $this.$this$00.$inverted ^ $this.$val$cc.$contains($ch))) ? 1 : 0;
 };
 function jur_CharClass$4() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt9 = 0;
-    a.$val$nb4 = null;
-    a.$val$cc2 = null;
-    a.$this$031 = null;
+    a.$val$curAlt2 = 0;
+    a.$val$nb2 = null;
+    a.$val$cc0 = null;
+    a.$this$033 = null;
 }
 let jur_CharClass$4__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$031 = $this$0;
-    $this.$val$curAlt9 = var$2;
-    $this.$val$nb4 = var$3;
-    $this.$val$cc2 = var$4;
+    $this.$this$033 = $this$0;
+    $this.$val$curAlt2 = var$2;
+    $this.$val$nb2 = var$3;
+    $this.$val$cc0 = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$4__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -8239,16 +8409,16 @@ jur_CharClass$4__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$4_contains = ($this, $ch) => {
-    return $this.$val$curAlt9 ^ (!(!$this.$val$nb4.$contains($ch) && !$this.$val$cc2.$contains($ch)) ? 1 : 0) ? 0 : 1;
+    return $this.$val$curAlt2 ^ (!(!$this.$val$nb2.$contains($ch) && !$this.$val$cc0.$contains($ch)) ? 1 : 0) ? 0 : 1;
 };
 function jur_CharClass$1() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$cc3 = null;
-    a.$this$07 = null;
+    a.$val$cc1 = null;
+    a.$this$021 = null;
 }
 let jur_CharClass$1__init_ = ($this, $this$0, var$2) => {
-    $this.$this$07 = $this$0;
-    $this.$val$cc3 = var$2;
+    $this.$this$021 = $this$0;
+    $this.$val$cc1 = var$2;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$1__init_0 = (var_0, var_1) => {
@@ -8257,18 +8427,18 @@ jur_CharClass$1__init_0 = (var_0, var_1) => {
     return var_2;
 },
 jur_CharClass$1_contains = ($this, $ch) => {
-    return $this.$val$cc3.$contains($ch);
+    return $this.$val$cc1.$contains($ch);
 };
 function jur_CharClass$2() {
     let a = this; jur_AbstractCharClass.call(a);
     a.$val$curAlt0 = 0;
-    a.$val$cc1 = null;
-    a.$this$00 = null;
+    a.$val$cc3 = null;
+    a.$this$01 = null;
 }
 let jur_CharClass$2__init_ = ($this, $this$0, var$2, var$3) => {
-    $this.$this$00 = $this$0;
+    $this.$this$01 = $this$0;
     $this.$val$curAlt0 = var$2;
-    $this.$val$cc1 = var$3;
+    $this.$val$cc3 = var$3;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$2__init_0 = (var_0, var_1, var_2) => {
@@ -8277,16 +8447,16 @@ jur_CharClass$2__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$2_contains = ($this, $ch) => {
-    return !(!($this.$val$curAlt0 ^ $this.$this$00.$bits.$get5($ch)) && !($this.$val$curAlt0 ^ $this.$this$00.$inverted ^ $this.$val$cc1.$contains($ch))) ? 0 : 1;
+    return !(!($this.$val$curAlt0 ^ $this.$this$01.$bits.$get5($ch)) && !($this.$val$curAlt0 ^ $this.$this$01.$inverted ^ $this.$val$cc3.$contains($ch))) ? 0 : 1;
 };
 function jur_CharClass$7() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz7 = null;
-    a.$this$032 = null;
+    a.$val$clazz2 = null;
+    a.$this$034 = null;
 }
 let jur_CharClass$7__init_ = ($this, $this$0, var$2) => {
-    $this.$this$032 = $this$0;
-    $this.$val$clazz7 = var$2;
+    $this.$this$034 = $this$0;
+    $this.$val$clazz2 = var$2;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$7__init_0 = (var_0, var_1) => {
@@ -8295,18 +8465,18 @@ jur_CharClass$7__init_0 = (var_0, var_1) => {
     return var_2;
 },
 jur_CharClass$7_contains = ($this, $ch) => {
-    return $this.$val$clazz7.$contains($ch);
+    return $this.$val$clazz2.$contains($ch);
 };
 function jur_CharClass$8() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz1 = null;
-    a.$val$curAlt2 = 0;
+    a.$val$clazz5 = null;
+    a.$val$curAlt5 = 0;
     a.$this$02 = null;
 }
 let jur_CharClass$8__init_ = ($this, $this$0, var$2, var$3) => {
     $this.$this$02 = $this$0;
-    $this.$val$clazz1 = var$2;
-    $this.$val$curAlt2 = var$3;
+    $this.$val$clazz5 = var$2;
+    $this.$val$curAlt5 = var$3;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$8__init_0 = (var_0, var_1, var_2) => {
@@ -8315,20 +8485,20 @@ jur_CharClass$8__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$8_contains = ($this, $ch) => {
-    return !(!$this.$val$clazz1.$contains($ch) && !($this.$val$curAlt2 ^ $this.$this$02.$bits.$get5($ch))) ? 0 : 1;
+    return !(!$this.$val$clazz5.$contains($ch) && !($this.$val$curAlt5 ^ $this.$this$02.$bits.$get5($ch))) ? 0 : 1;
 };
 function jur_CharClass$5() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt7 = 0;
-    a.$val$nb3 = null;
-    a.$val$cc0 = null;
-    a.$this$017 = null;
+    a.$val$curAlt10 = 0;
+    a.$val$nb4 = null;
+    a.$val$cc2 = null;
+    a.$this$011 = null;
 }
 let jur_CharClass$5__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$017 = $this$0;
-    $this.$val$curAlt7 = var$2;
-    $this.$val$nb3 = var$3;
-    $this.$val$cc0 = var$4;
+    $this.$this$011 = $this$0;
+    $this.$val$curAlt10 = var$2;
+    $this.$val$nb4 = var$3;
+    $this.$val$cc2 = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$5__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -8337,16 +8507,16 @@ jur_CharClass$5__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$5_contains = ($this, $ch) => {
-    return $this.$val$curAlt7 ^ (!(!$this.$val$nb3.$contains($ch) && !$this.$val$cc0.$contains($ch)) ? 1 : 0);
+    return $this.$val$curAlt10 ^ (!(!$this.$val$nb4.$contains($ch) && !$this.$val$cc2.$contains($ch)) ? 1 : 0);
 };
 function jur_CharClass$6() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz6 = null;
-    a.$this$019 = null;
+    a.$val$clazz8 = null;
+    a.$this$013 = null;
 }
 let jur_CharClass$6__init_ = ($this, $this$0, var$2) => {
-    $this.$this$019 = $this$0;
-    $this.$val$clazz6 = var$2;
+    $this.$this$013 = $this$0;
+    $this.$val$clazz8 = var$2;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$6__init_0 = (var_0, var_1) => {
@@ -8355,7 +8525,7 @@ jur_CharClass$6__init_0 = (var_0, var_1) => {
     return var_2;
 },
 jur_CharClass$6_contains = ($this, $ch) => {
-    return $this.$val$clazz6.$contains($ch) ? 0 : 1;
+    return $this.$val$clazz8.$contains($ch) ? 0 : 1;
 },
 ju_Iterator = $rt_classWithoutFields(0),
 ju_ListIterator = $rt_classWithoutFields(0),
@@ -8366,6 +8536,31 @@ ju_Collections$5__init_ = $this => {
 ju_Collections$5__init_0 = () => {
     let var_0 = new ju_Collections$5();
     ju_Collections$5__init_(var_0);
+    return var_0;
+},
+ju_List = $rt_classWithoutFields(0);
+function ju_AbstractList() {
+    ju_AbstractCollection.call(this);
+    this.$modCount0 = 0;
+}
+let ju_AbstractList__init_ = $this => {
+    ju_AbstractCollection__init_($this);
+},
+ju_AbstractList_iterator = $this => {
+    return ju_AbstractList$1__init_0($this);
+},
+ju_RandomAccess = $rt_classWithoutFields(0),
+ju_TemplateCollections$AbstractImmutableList = $rt_classWithoutFields(ju_AbstractList),
+ju_TemplateCollections$AbstractImmutableList__init_ = $this => {
+    ju_AbstractList__init_($this);
+},
+ju_Collections$3 = $rt_classWithoutFields(ju_TemplateCollections$AbstractImmutableList),
+ju_Collections$3__init_ = $this => {
+    ju_TemplateCollections$AbstractImmutableList__init_($this);
+},
+ju_Collections$3__init_0 = () => {
+    let var_0 = new ju_Collections$3();
+    ju_Collections$3__init_(var_0);
     return var_0;
 };
 function jur_DotSet() {
@@ -8408,42 +8603,17 @@ jur_DotSet_getType = $this => {
 },
 jur_DotSet_hasConsumed = ($this, $matchResult) => {
     return 1;
-},
-ju_List = $rt_classWithoutFields(0);
-function ju_AbstractList() {
-    ju_AbstractCollection.call(this);
-    this.$modCount0 = 0;
-}
-let ju_AbstractList__init_ = $this => {
-    ju_AbstractCollection__init_($this);
-},
-ju_AbstractList_iterator = $this => {
-    return ju_AbstractList$1__init_0($this);
-},
-ju_RandomAccess = $rt_classWithoutFields(0),
-ju_TemplateCollections$AbstractImmutableList = $rt_classWithoutFields(ju_AbstractList),
-ju_TemplateCollections$AbstractImmutableList__init_ = $this => {
-    ju_AbstractList__init_($this);
-},
-ju_Collections$3 = $rt_classWithoutFields(ju_TemplateCollections$AbstractImmutableList),
-ju_Collections$3__init_ = $this => {
-    ju_TemplateCollections$AbstractImmutableList__init_($this);
-},
-ju_Collections$3__init_0 = () => {
-    let var_0 = new ju_Collections$3();
-    ju_Collections$3__init_(var_0);
-    return var_0;
 };
 function jur_CharClass$9() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz = null;
-    a.$val$curAlt8 = 0;
+    a.$val$clazz4 = null;
+    a.$val$curAlt1 = 0;
     a.$this$04 = null;
 }
 let jur_CharClass$9__init_ = ($this, $this$0, var$2, var$3) => {
     $this.$this$04 = $this$0;
-    $this.$val$clazz = var$2;
-    $this.$val$curAlt8 = var$3;
+    $this.$val$clazz4 = var$2;
+    $this.$val$curAlt1 = var$3;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$9__init_0 = (var_0, var_1, var_2) => {
@@ -8452,7 +8622,7 @@ jur_CharClass$9__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$9_contains = ($this, $ch) => {
-    return !(!$this.$val$clazz.$contains($ch) && !($this.$val$curAlt8 ^ $this.$this$04.$bits.$get5($ch))) ? 1 : 0;
+    return !(!$this.$val$clazz4.$contains($ch) && !($this.$val$curAlt1 ^ $this.$this$04.$bits.$get5($ch))) ? 1 : 0;
 },
 ju_Collections$4 = $rt_classWithoutFields(),
 ju_Collections$4__init_ = $this => {
@@ -8564,7 +8734,7 @@ jl_Character_toCodePoint = ($high, $low) => {
     jl_Character_$callClinit();
     return (($high & 1023) << 10 | $low & 1023) + 65536 | 0;
 },
-jl_Character_codePointAt1 = ($seq, $index) => {
+jl_Character_codePointAt0 = ($seq, $index) => {
     let var$3;
     jl_Character_$callClinit();
     if ($index < ($seq.$length() - 1 | 0) && jl_Character_isHighSurrogate($seq.$charAt($index))) {
@@ -8574,11 +8744,11 @@ jl_Character_codePointAt1 = ($seq, $index) => {
     }
     return $seq.$charAt($index);
 },
-jl_Character_codePointAt = ($a, $index) => {
+jl_Character_codePointAt1 = ($a, $index) => {
     jl_Character_$callClinit();
-    return jl_Character_codePointAt0($a, $index, $a.data.length);
+    return jl_Character_codePointAt($a, $index, $a.data.length);
 },
-jl_Character_codePointAt0 = ($a, $index, $limit) => {
+jl_Character_codePointAt = ($a, $index, $limit) => {
     let var$4, var$5;
     jl_Character_$callClinit();
     if ($index < $limit && $index >= 0) {
@@ -8807,11 +8977,11 @@ jl_Character_getType = $codePoint => {
     while ($l <= $u) {
         $i = ($l + $u | 0) / 2 | 0;
         $range = var$3[$i];
-        if ($codePoint >= $range.$end2)
+        if ($codePoint >= $range.$end3)
             $l = $i + 1 | 0;
         else {
-            if ($codePoint >= $range.$start2)
-                return $range.$data3.data[$codePoint - $range.$start2 | 0];
+            if ($codePoint >= $range.$start1)
+                return $range.$data3.data[$codePoint - $range.$start1 | 0];
             $u = $i - 1 | 0;
         }
     }
@@ -9120,24 +9290,6 @@ ju_Collections$1__init_0 = () => {
     let var_0 = new ju_Collections$1();
     ju_Collections$1__init_(var_0);
     return var_0;
-};
-function jur_CICharSet() {
-    let a = this; jur_LeafSet.call(a);
-    a.$ch3 = 0;
-    a.$supplement = 0;
-}
-let jur_CICharSet__init_0 = ($this, $ch) => {
-    jur_LeafSet__init_($this);
-    $this.$ch3 = $ch;
-    $this.$supplement = jur_Pattern_getSupplement($ch);
-},
-jur_CICharSet__init_ = var_0 => {
-    let var_1 = new jur_CICharSet();
-    jur_CICharSet__init_0(var_1, var_0);
-    return var_1;
-},
-jur_CICharSet_accepts = ($this, $strIndex, $testString) => {
-    return !($this.$ch3 != $testString.$charAt($strIndex) && $this.$supplement != $testString.$charAt($strIndex)) ? 1 : (-1);
 },
 ju_TemplateCollections$AbstractImmutableMap = $rt_classWithoutFields(ju_AbstractMap),
 ju_TemplateCollections$AbstractImmutableMap__init_ = $this => {
@@ -9157,6 +9309,24 @@ ju_Collections$2__init_0 = () => {
 },
 ju_Collections$2_get = ($this, $key) => {
     return null;
+};
+function jur_CICharSet() {
+    let a = this; jur_LeafSet.call(a);
+    a.$ch4 = 0;
+    a.$supplement = 0;
+}
+let jur_CICharSet__init_0 = ($this, $ch) => {
+    jur_LeafSet__init_($this);
+    $this.$ch4 = $ch;
+    $this.$supplement = jur_Pattern_getSupplement($ch);
+},
+jur_CICharSet__init_ = var_0 => {
+    let var_1 = new jur_CICharSet();
+    jur_CICharSet__init_0(var_1, var_0);
+    return var_1;
+},
+jur_CICharSet_accepts = ($this, $strIndex, $testString) => {
+    return !($this.$ch4 != $testString.$charAt($strIndex) && $this.$supplement != $testString.$charAt($strIndex)) ? 1 : (-1);
 };
 function jur_SupplCharSet() {
     let a = this; jur_LeafSet.call(a);
@@ -9283,6 +9453,22 @@ jur_AbstractCharClass$LazyCategoryScope_computeValue = $this => {
         $chCl.$lowHighSurrogates.$set(0, 2048);
     $chCl.$mayContainSupplCodepoints0 = $this.$mayContainSupplCodepoints2;
     return $chCl;
+};
+function ju_Collections$9() {
+    ju_AbstractList.call(this);
+    this.$val$list = null;
+}
+let ju_Collections$9__init_ = ($this, var$1) => {
+    $this.$val$list = var$1;
+    ju_AbstractList__init_($this);
+},
+ju_Collections$9__init_0 = var_0 => {
+    let var_1 = new ju_Collections$9();
+    ju_Collections$9__init_(var_1, var_0);
+    return var_1;
+},
+ju_Collections$9_size = $this => {
+    return $this.$val$list.$size();
 },
 ju_SequencedSet = $rt_classWithoutFields(0),
 jur_AbstractLineTerminator = $rt_classWithoutFields(),
@@ -9308,23 +9494,70 @@ jur_AbstractLineTerminator_getInstance = $flag => {
 function ips_Codec$Packed() {
     let a = this; jl_Object.call(a);
     a.$method = 0;
-    a.$data2 = null;
+    a.$data0 = null;
 }
-let ips_Codec$Packed__init_ = ($this, $method, $data) => {
+let ips_Codec$Packed__init_0 = ($this, $method, $data) => {
     jl_Object__init_($this);
     $this.$method = $method;
-    $this.$data2 = $data;
+    $this.$data0 = $data;
 },
-ips_Codec$Packed__init_0 = (var_0, var_1) => {
+ips_Codec$Packed__init_ = (var_0, var_1) => {
     let var_2 = new ips_Codec$Packed();
-    ips_Codec$Packed__init_(var_2, var_0, var_1);
+    ips_Codec$Packed__init_0(var_2, var_0, var_1);
     return var_2;
+},
+ips_Codec$Packed_methodName = $this => {
+    let var$1;
+    var$1 = $rt_createArray(jl_String, 42).data;
+    var$1[0] = $rt_s(971);
+    var$1[1] = $rt_s(972);
+    var$1[2] = $rt_s(973);
+    var$1[3] = $rt_s(974);
+    var$1[4] = $rt_s(975);
+    var$1[5] = $rt_s(976);
+    var$1[6] = $rt_s(977);
+    var$1[7] = $rt_s(978);
+    var$1[8] = $rt_s(979);
+    var$1[9] = $rt_s(980);
+    var$1[10] = $rt_s(981);
+    var$1[11] = $rt_s(982);
+    var$1[12] = $rt_s(983);
+    var$1[13] = $rt_s(984);
+    var$1[14] = $rt_s(985);
+    var$1[15] = $rt_s(986);
+    var$1[16] = $rt_s(987);
+    var$1[17] = $rt_s(988);
+    var$1[18] = $rt_s(989);
+    var$1[19] = $rt_s(990);
+    var$1[20] = $rt_s(991);
+    var$1[21] = $rt_s(992);
+    var$1[22] = $rt_s(993);
+    var$1[23] = $rt_s(994);
+    var$1[24] = $rt_s(995);
+    var$1[25] = $rt_s(996);
+    var$1[26] = $rt_s(997);
+    var$1[27] = $rt_s(998);
+    var$1[28] = $rt_s(999);
+    var$1[29] = $rt_s(1000);
+    var$1[30] = $rt_s(1001);
+    var$1[31] = $rt_s(1002);
+    var$1[32] = $rt_s(1003);
+    var$1[33] = $rt_s(1004);
+    var$1[34] = $rt_s(1005);
+    var$1[35] = $rt_s(1006);
+    var$1[36] = $rt_s(1007);
+    var$1[37] = $rt_s(1008);
+    var$1[38] = $rt_s(1009);
+    var$1[39] = $rt_s(1010);
+    var$1[40] = $rt_s(1011);
+    var$1[41] = $rt_s(1012);
+    return var$1[$this.$method];
 },
 jl_IllegalStateException = $rt_classWithoutFields(jl_RuntimeException),
 jl_IllegalStateException__init_1 = $this => {
     jl_RuntimeException__init_($this);
 },
-jl_IllegalStateException__init_ = () => {
+jl_IllegalStateException__init_0 = () => {
     let var_0 = new jl_IllegalStateException();
     jl_IllegalStateException__init_1(var_0);
     return var_0;
@@ -9340,7 +9573,7 @@ jl_IllegalStateException__init_4 = (var_0, var_1) => {
 jl_IllegalStateException__init_3 = ($this, $message) => {
     jl_RuntimeException__init_0($this, $message);
 },
-jl_IllegalStateException__init_0 = var_0 => {
+jl_IllegalStateException__init_ = var_0 => {
     let var_1 = new jl_IllegalStateException();
     jl_IllegalStateException__init_3(var_1, var_0);
     return var_1;
@@ -9356,10 +9589,10 @@ juc_CancellationException__init_ = () => {
 };
 function jur_AbstractCharClass$LazyJavaTitleCase$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$014 = null;
+    this.$this$025 = null;
 }
 let jur_AbstractCharClass$LazyJavaTitleCase$1__init_ = ($this, $this$0) => {
-    $this.$this$014 = $this$0;
+    $this.$this$025 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaTitleCase$1__init_0 = var_0 => {
@@ -9386,9 +9619,9 @@ jnc_StandardCharsets__clinit_ = () => {
     jnc_StandardCharsets_UTF_8 = jnci_UTF8Charset_INSTANCE;
     jnc_StandardCharsets_US_ASCII = jnci_AsciiCharset__init_0();
     jnc_StandardCharsets_ISO_8859_1 = jnci_Iso8859Charset__init_0();
-    jnc_StandardCharsets_UTF_16 = jnci_UTF16Charset__init_($rt_s(969), 1, 0);
-    jnc_StandardCharsets_UTF_16BE = jnci_UTF16Charset__init_($rt_s(970), 0, 0);
-    jnc_StandardCharsets_UTF_16LE = jnci_UTF16Charset__init_($rt_s(971), 0, 1);
+    jnc_StandardCharsets_UTF_16 = jnci_UTF16Charset__init_($rt_s(1013), 1, 0);
+    jnc_StandardCharsets_UTF_16BE = jnci_UTF16Charset__init_($rt_s(1014), 0, 0);
+    jnc_StandardCharsets_UTF_16LE = jnci_UTF16Charset__init_($rt_s(1015), 0, 1);
 },
 ju_Collections$_clinit_$lambda$_59_0 = $rt_classWithoutFields(),
 ju_Collections$_clinit_$lambda$_59_0__init_ = var$0 => {
@@ -9401,10 +9634,10 @@ ju_Collections$_clinit_$lambda$_59_0__init_0 = () => {
 };
 function jur_AbstractCharClass$LazyJavaMirrored$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$021 = null;
+    this.$this$015 = null;
 }
 let jur_AbstractCharClass$LazyJavaMirrored$1__init_ = ($this, $this$0) => {
-    $this.$this$021 = $this$0;
+    $this.$this$015 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaMirrored$1__init_0 = var_0 => {
@@ -9484,10 +9717,10 @@ ju_LinkedHashMapIterator_makeNext = $this => {
 };
 function jur_AbstractCharClass$LazyJavaISOControl$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$035 = null;
+    this.$this$020 = null;
 }
 let jur_AbstractCharClass$LazyJavaISOControl$1__init_ = ($this, $this$0) => {
-    $this.$this$035 = $this$0;
+    $this.$this$020 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaISOControl$1__init_0 = var_0 => {
@@ -9500,11 +9733,11 @@ jur_AbstractCharClass$LazyJavaISOControl$1_contains = ($this, $ch) => {
 };
 function jur_UEOLSet() {
     jur_AbstractSet.call(this);
-    this.$consCounter3 = 0;
+    this.$consCounter2 = 0;
 }
 let jur_UEOLSet__init_ = ($this, $counter) => {
     jur_AbstractSet__init_($this);
-    $this.$consCounter3 = $counter;
+    $this.$consCounter2 = $counter;
 },
 jur_UEOLSet__init_0 = var_0 => {
     let var_1 = new jur_UEOLSet();
@@ -9516,18 +9749,18 @@ jur_UEOLSet_matches = ($this, $strIndex, $testString, $matchResult) => {
     $rightBound = !$matchResult.$hasAnchoringBounds() ? $testString.$length() : $matchResult.$getRightBound();
     if ($strIndex < $rightBound) {
         if (($rightBound - $strIndex | 0) == 1 && $testString.$charAt($strIndex) == 10) {
-            $matchResult.$setConsumed($this.$consCounter3, 1);
+            $matchResult.$setConsumed($this.$consCounter2, 1);
             return $this.$next2.$matches($strIndex + 1 | 0, $testString, $matchResult);
         }
         return (-1);
     }
-    $matchResult.$setConsumed($this.$consCounter3, 0);
+    $matchResult.$setConsumed($this.$consCounter2, 0);
     return $this.$next2.$matches($strIndex, $testString, $matchResult);
 },
 jur_UEOLSet_hasConsumed = ($this, $matchResult) => {
     let $res;
-    $res = !$matchResult.$getConsumed($this.$consCounter3) ? 0 : 1;
-    $matchResult.$setConsumed($this.$consCounter3, (-1));
+    $res = !$matchResult.$getConsumed($this.$consCounter2) ? 0 : 1;
+    $matchResult.$setConsumed($this.$consCounter2, (-1));
     return $res;
 };
 function ips_ArithmeticText$Model() {
@@ -9581,7 +9814,7 @@ ips_ArithmeticText$Model_find = ($this, $x) => {
         $bit = $bit >>> 1 | 0;
     }
     if ($i >= 256)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(972)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1016)));
     return $i;
 },
 ips_ArithmeticText$Model_add = ($this, $s) => {
@@ -9635,7 +9868,7 @@ jur_UCICharSet_accepts = ($this, $strIndex, $testString) => {
 },
 jnci_Iso8859Charset = $rt_classWithoutFields(jnc_Charset),
 jnci_Iso8859Charset__init_ = $this => {
-    jnc_Charset__init_($this, $rt_s(973), $rt_createArray(jl_String, 0));
+    jnc_Charset__init_($this, $rt_s(1017), $rt_createArray(jl_String, 0));
 },
 jnci_Iso8859Charset__init_0 = () => {
     let var_0 = new jnci_Iso8859Charset();
@@ -9680,7 +9913,7 @@ jusi_SimpleStreamImpl_toArray = ($this, $generator) => {
     let $estimatedSize, $list, $array, $i, var$6, $consumer;
     $estimatedSize = $this.$estimateSize();
     if ($estimatedSize < 0) {
-        $list = ju_ArrayList__init_0();
+        $list = ju_ArrayList__init_();
         while (true) {
             ju_Objects_requireNonNull($list);
             if (!$this.$next0(jusi_SimpleStreamImpl$toArray$lambda$_21_0__init_0($list)))
@@ -9724,13 +9957,13 @@ function jur_LowSurrogateCharSet() {
     jur_JointSet.call(this);
     this.$low = 0;
 }
-let jur_LowSurrogateCharSet__init_0 = ($this, $low) => {
+let jur_LowSurrogateCharSet__init_ = ($this, $low) => {
     jur_JointSet__init_($this);
     $this.$low = $low;
 },
-jur_LowSurrogateCharSet__init_ = var_0 => {
+jur_LowSurrogateCharSet__init_0 = var_0 => {
     let var_1 = new jur_LowSurrogateCharSet();
-    jur_LowSurrogateCharSet__init_0(var_1, var_0);
+    jur_LowSurrogateCharSet__init_(var_1, var_0);
     return var_1;
 },
 jur_LowSurrogateCharSet_setNext = ($this, $next) => {
@@ -9830,30 +10063,38 @@ jur_LowSurrogateCharSet_hasConsumed = ($this, $matchResult) => {
     return 1;
 },
 jl_AssertionError = $rt_classWithoutFields(jl_Error),
-jl_AssertionError__init_0 = ($this, $message, $cause) => {
-    jl_Error__init_0($this, $message, $cause);
+jl_AssertionError__init_3 = $this => {
+    jl_Error__init_($this);
 },
-jl_AssertionError__init_2 = (var_0, var_1) => {
+jl_AssertionError__init_4 = () => {
+    let var_0 = new jl_AssertionError();
+    jl_AssertionError__init_3(var_0);
+    return var_0;
+},
+jl_AssertionError__init_ = ($this, $message, $cause) => {
+    jl_Error__init_2($this, $message, $cause);
+},
+jl_AssertionError__init_0 = (var_0, var_1) => {
     let var_2 = new jl_AssertionError();
-    jl_AssertionError__init_0(var_2, var_0, var_1);
+    jl_AssertionError__init_(var_2, var_0, var_1);
     return var_2;
 },
-jl_AssertionError__init_1 = ($this, $message) => {
-    jl_Error__init_1($this, jl_String_valueOf($message));
+jl_AssertionError__init_2 = ($this, $message) => {
+    jl_Error__init_0($this, jl_String_valueOf($message));
 },
-jl_AssertionError__init_ = var_0 => {
+jl_AssertionError__init_1 = var_0 => {
     let var_1 = new jl_AssertionError();
-    jl_AssertionError__init_1(var_1, var_0);
+    jl_AssertionError__init_2(var_1, var_0);
     return var_1;
 };
 function jur_CompositeGroupQuantifierSet() {
     let a = this; jur_GroupQuantifierSet.call(a);
-    a.$quantifier0 = null;
+    a.$quantifier = null;
     a.$setCounter = 0;
 }
 let jur_CompositeGroupQuantifierSet__init_ = ($this, $quant, $innerSet, $next, $type, $setCounter) => {
     jur_GroupQuantifierSet__init_($this, $innerSet, $next, $type);
-    $this.$quantifier0 = $quant;
+    $this.$quantifier = $quant;
     $this.$setCounter = $setCounter;
 },
 jur_CompositeGroupQuantifierSet__init_0 = (var_0, var_1, var_2, var_3, var_4) => {
@@ -9865,7 +10106,7 @@ jur_CompositeGroupQuantifierSet_matches = ($this, $stringIndex, $testString, $ma
     let $enterCounter, var$5, var$6, $nextIndex;
     $enterCounter = $matchResult.$getEnterCounter($this.$setCounter);
     if ($this.$innerSet.$hasConsumed($matchResult)) {
-        if ($enterCounter < $this.$quantifier0.$max0()) {
+        if ($enterCounter < $this.$quantifier.$max0()) {
             var$5 = $this.$setCounter;
             var$6 = $enterCounter + 1 | 0;
             $matchResult.$setEnterCounter(var$5, var$6);
@@ -9874,7 +10115,7 @@ jur_CompositeGroupQuantifierSet_matches = ($this, $stringIndex, $testString, $ma
                 var$5 = $this.$setCounter;
                 var$6 = var$6 + (-1) | 0;
                 $matchResult.$setEnterCounter(var$5, var$6);
-                if (var$6 < $this.$quantifier0.$min0()) {
+                if (var$6 < $this.$quantifier.$min0()) {
                     $matchResult.$setEnterCounter($this.$setCounter, 0);
                     return (-1);
                 }
@@ -9900,8 +10141,8 @@ jur_RelCompositeGroupQuantifierSet_matches = ($this, $stringIndex, $testString, 
     let $enterCounter, $nextIndex;
     $enterCounter = $matchResult.$getEnterCounter($this.$setCounter);
     if ($this.$innerSet.$hasConsumed($matchResult)) {
-        if ($enterCounter < $this.$quantifier0.$max0()) {
-            if ($enterCounter < $this.$quantifier0.$min0()) {
+        if ($enterCounter < $this.$quantifier.$max0()) {
+            if ($enterCounter < $this.$quantifier.$min0()) {
                 $matchResult.$setEnterCounter($this.$setCounter, $enterCounter + 1 | 0);
                 $nextIndex = $this.$innerSet.$matches($stringIndex, $testString, $matchResult);
             } else {
@@ -9927,14 +10168,14 @@ function ju_ArrayList() {
     a.$size0 = 0;
 }
 let ju_ArrayList__init_1 = $this => {
-    ju_ArrayList__init_($this, 10);
+    ju_ArrayList__init_0($this, 10);
 },
-ju_ArrayList__init_0 = () => {
+ju_ArrayList__init_ = () => {
     let var_0 = new ju_ArrayList();
     ju_ArrayList__init_1(var_0);
     return var_0;
 },
-ju_ArrayList__init_ = ($this, $initialCapacity) => {
+ju_ArrayList__init_0 = ($this, $initialCapacity) => {
     ju_AbstractList__init_($this);
     if ($initialCapacity < 0)
         $rt_throw(jl_IllegalArgumentException__init_0());
@@ -9942,7 +10183,7 @@ ju_ArrayList__init_ = ($this, $initialCapacity) => {
 },
 ju_ArrayList__init_2 = var_0 => {
     let var_1 = new ju_ArrayList();
-    ju_ArrayList__init_(var_1, var_0);
+    ju_ArrayList__init_0(var_1, var_0);
     return var_1;
 },
 ju_ArrayList_ensureCapacity = ($this, $minCapacity) => {
@@ -9959,7 +10200,7 @@ ju_ArrayList_get = ($this, $index) => {
 ju_ArrayList_size = $this => {
     return $this.$size0;
 },
-ju_ArrayList_add = ($this, $element) => {
+ju_ArrayList_add0 = ($this, $element) => {
     let var$2, var$3;
     $this.$ensureCapacity($this.$size0 + 1 | 0);
     var$2 = $this.$array1.data;
@@ -9969,7 +10210,7 @@ ju_ArrayList_add = ($this, $element) => {
     $this.$modCount0 = $this.$modCount0 + 1 | 0;
     return 1;
 },
-ju_ArrayList_add0 = ($this, $index, $element) => {
+ju_ArrayList_add = ($this, $index, $element) => {
     let $i;
     ju_ArrayList_checkIndexForAdd($this, $index);
     $this.$ensureCapacity($this.$size0 + 1 | 0);
@@ -10008,13 +10249,55 @@ ju_ArrayList_checkIndexForAdd = ($this, $index) => {
         return;
     $rt_throw(jl_IndexOutOfBoundsException__init_());
 };
+function ips_SmsTariffEngine$Segment() {
+    let a = this; jl_Object.call(a);
+    a.$start5 = 0;
+    a.$end4 = 0;
+    a.$characters0 = 0;
+    a.$units0 = 0;
+    a.$gate0 = 0;
+    a.$score = 0;
+    a.$threshold0 = 0;
+    a.$cheap = 0;
+    a.$cost0 = Long_ZERO;
+}
+let ips_SmsTariffEngine$Segment__init_0 = ($this, $s, $i, $end, $units, $p) => {
+    let $n, $f, $k, $c;
+    jl_Object__init_($this);
+    $this.$start5 = $i;
+    $this.$end4 = $end;
+    $this.$units0 = $units;
+    $n = 0;
+    $f = 0;
+    $k = 0;
+    while ($i < $end) {
+        $c = jl_String_codePointAt($s, $i);
+        $n = $n + 1 | 0;
+        if (ips_SmsTariffEngine_gate($c))
+            $f = $f + 1 | 0;
+        if (ips_SmsTariffEngine_scored($c))
+            $k = $k + 1 | 0;
+        $i = $i + jl_Character_charCount($c) | 0;
+    }
+    $this.$characters0 = $n;
+    $this.$gate0 = $f;
+    $this.$score = $k;
+    $this.$threshold0 = $n / 5 | 0;
+    $this.$cheap = !($f > 0 && $k >= $this.$threshold0) ? 0 : 1;
+    $this.$cost0 = !$this.$cheap ? $p.$english : $p.$persian;
+},
+ips_SmsTariffEngine$Segment__init_ = (var_0, var_1, var_2, var_3, var_4) => {
+    let var_5 = new ips_SmsTariffEngine$Segment();
+    ips_SmsTariffEngine$Segment__init_0(var_5, var_0, var_1, var_2, var_3, var_4);
+    return var_5;
+};
 function jur_CompositeQuantifierSet() {
     jur_LeafQuantifierSet.call(this);
-    this.$quantifier = null;
+    this.$quantifier0 = null;
 }
 let jur_CompositeQuantifierSet__init_ = ($this, $quant, $innerSet, $next, $type) => {
     jur_LeafQuantifierSet__init_($this, $innerSet, $next, $type);
-    $this.$quantifier = $quant;
+    $this.$quantifier0 = $quant;
 },
 jur_CompositeQuantifierSet__init_0 = (var_0, var_1, var_2, var_3) => {
     let var_4 = new jur_CompositeQuantifierSet();
@@ -10023,8 +10306,8 @@ jur_CompositeQuantifierSet__init_0 = (var_0, var_1, var_2, var_3) => {
 },
 jur_CompositeQuantifierSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     let $min, $max, $i, $shift;
-    $min = $this.$quantifier.$min0();
-    $max = $this.$quantifier.$max0();
+    $min = $this.$quantifier0.$min0();
+    $max = $this.$quantifier0.$max0();
     $i = 0;
     while (true) {
         if ($i >= $min) {
@@ -10413,13 +10696,13 @@ jm_BitLevel_shiftRight0 = ($result, $resultLen, $source, $intCount, $count) => {
 };
 function jur_SupplRangeSet() {
     let a = this; jur_JointSet.call(a);
-    a.$chars = null;
-    a.$alt3 = 0;
+    a.$chars0 = null;
+    a.$alt2 = 0;
 }
 let jur_SupplRangeSet__init_ = ($this, $cc) => {
     jur_JointSet__init_($this);
-    $this.$chars = $cc.$getInstance();
-    $this.$alt3 = $cc.$alt;
+    $this.$chars0 = $cc.$getInstance();
+    $this.$alt2 = $cc.$alt;
 },
 jur_SupplRangeSet__init_0 = var_0 => {
     let var_1 = new jur_SupplRangeSet();
@@ -10447,24 +10730,24 @@ jur_SupplRangeSet_matches = ($this, $stringIndex, $testString, $matchResult) => 
     return (-1);
 },
 jur_SupplRangeSet_contains = ($this, $ch) => {
-    return $this.$chars.$contains($ch);
+    return $this.$chars0.$contains($ch);
 },
 jur_SupplRangeSet_first = ($this, $set) => {
     if (!($set instanceof jur_SupplCharSet)) {
         if (!($set instanceof jur_CharSet)) {
             if (!($set instanceof jur_SupplRangeSet)) {
                 if ($set instanceof jur_RangeSet)
-                    return jur_AbstractCharClass_intersects($this.$chars, $set.$getChars());
+                    return jur_AbstractCharClass_intersects($this.$chars0, $set.$getChars());
                 return 1;
             }
-            return jur_AbstractCharClass_intersects($this.$chars, $set.$chars);
+            return jur_AbstractCharClass_intersects($this.$chars0, $set.$chars0);
         }
-        return jur_AbstractCharClass_intersects0($this.$chars, $set.$getChar0());
+        return jur_AbstractCharClass_intersects0($this.$chars0, $set.$getChar0());
     }
-    return jur_AbstractCharClass_intersects0($this.$chars, $set.$getCodePoint());
+    return jur_AbstractCharClass_intersects0($this.$chars0, $set.$getCodePoint());
 },
 jur_SupplRangeSet_getChars = $this => {
-    return $this.$chars;
+    return $this.$chars0;
 },
 jur_SupplRangeSet_setNext = ($this, $next) => {
     $this.$next2 = $next;
@@ -10507,7 +10790,7 @@ jl_String__init_3 = $this => {
     jl_Object__init_($this);
     $this.$nativeString = "";
 },
-jl_String__init_6 = () => {
+jl_String__init_5 = () => {
     let var_0 = new jl_String();
     jl_String__init_3(var_0);
     return var_0;
@@ -10524,12 +10807,12 @@ jl_String__init_ = var_0 => {
     jl_String__init_1(var_1, var_0);
     return var_1;
 },
-jl_String__init_5 = (var$0, var$1) => {
+jl_String__init_4 = (var$0, var$1) => {
     var$0.$nativeString = var$1;
 },
-jl_String__init_4 = var_0 => {
+jl_String__init_6 = var_0 => {
     let var_1 = new jl_String();
-    jl_String__init_5(var_1, var_0);
+    jl_String__init_4(var_1, var_0);
     return var_1;
 },
 jl_String__init_7 = (var$0, var$1, $offset, $count) => {
@@ -10548,7 +10831,7 @@ jl_String__init_2 = (var_0, var_1, var_2) => {
 jl_String_fromArray = $characters => {
     let $s;
     jl_String_$callClinit();
-    $s = jl_String__init_6();
+    $s = jl_String__init_5();
     $s.$nativeString = $rt_fullArrayToString($characters.data);
     return $s;
 },
@@ -10581,7 +10864,7 @@ jl_String_charAt = ($this, $index) => {
     $rt_throw(jl_StringIndexOutOfBoundsException__init_());
 },
 jl_String_codePointAt = ($this, $index) => {
-    return jl_Character_codePointAt1($this, $index);
+    return jl_Character_codePointAt0($this, $index);
 },
 jl_String_length = $this => {
     return $this.$nativeString.length;
@@ -10589,7 +10872,7 @@ jl_String_length = $this => {
 jl_String_isEmpty = $this => {
     return $this.$nativeString.length ? 0 : 1;
 },
-jl_String_startsWith = ($this, $prefix, $toffset) => {
+jl_String_startsWith0 = ($this, $prefix, $toffset) => {
     let $i, var$4, var$5;
     if (($toffset + jl_String_length($prefix) | 0) <= jl_String_length($this)) {
         $i = 0;
@@ -10605,9 +10888,9 @@ jl_String_startsWith = ($this, $prefix, $toffset) => {
     }
     return 0;
 },
-jl_String_startsWith0 = ($this, $prefix) => {
+jl_String_startsWith = ($this, $prefix) => {
     if ($this !== $prefix)
-        return jl_String_startsWith($this, $prefix, 0);
+        return jl_String_startsWith0($this, $prefix, 0);
     return 1;
 },
 jl_String_indexOf0 = ($this, $ch, $fromIndex) => {
@@ -10711,7 +10994,7 @@ jl_String_substring = ($this, $beginIndex, $endIndex) => {
         if (!$beginIndex && $endIndex == $length)
             return $this;
         if ($beginIndex >= 0 && var$4 <= 0 && $endIndex <= $length)
-            return jl_String__init_4($this.$nativeString.substring($beginIndex, $endIndex));
+            return jl_String__init_6($this.$nativeString.substring($beginIndex, $endIndex));
         $rt_throw(jl_StringIndexOutOfBoundsException__init_());
     }
     return jl_String_EMPTY;
@@ -10809,10 +11092,10 @@ jl_String_hashCode = $this => {
     }
     return $this.$hashCode3;
 },
-jl_String_split0 = ($this, $regex) => {
+jl_String_split = ($this, $regex) => {
     return jur_Pattern_split0(jur_Pattern_compile($regex), jl_String_toString($this));
 },
-jl_String_split = ($this, $regex, $limit) => {
+jl_String_split0 = ($this, $regex, $limit) => {
     return jur_Pattern_split(jur_Pattern_compile($regex), jl_String_toString($this), $limit);
 },
 jl_String_join = ($delimiter, $elements) => {
@@ -10867,7 +11150,7 @@ jl_String_join = ($delimiter, $elements) => {
 },
 jl_String__clinit_ = () => {
     jl_String_EMPTY_CHARS = $rt_createCharArray(0);
-    jl_String_EMPTY = jl_String__init_6();
+    jl_String_EMPTY = jl_String__init_5();
     jl_String_CASE_INSENSITIVE_ORDER = jl_String$_clinit_$lambda$_118_0__init_0();
 },
 otjt_Uint16Array = $rt_classWithoutFields(otjt_TypedArray);
@@ -10895,7 +11178,7 @@ ju_HashSet_size = $this => {
 },
 ju_LinkedHashSet = $rt_classWithoutFields(ju_HashSet),
 ju_LinkedHashSet__init_0 = $this => {
-    ju_HashSet__init_($this, ju_LinkedHashMap__init_0());
+    ju_HashSet__init_($this, ju_LinkedHashMap__init_());
 },
 ju_LinkedHashSet__init_ = () => {
     let var_0 = new ju_LinkedHashSet();
@@ -11048,7 +11331,7 @@ jur_PosCompositeGroupQuantifierSet__init_0 = (var_0, var_1, var_2, var_3, var_4)
 jur_PosCompositeGroupQuantifierSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     let $counter, $max, $nextIndex;
     $counter = 0;
-    $max = $this.$quantifier0.$max0();
+    $max = $this.$quantifier.$max0();
     a: {
         while (true) {
             $nextIndex = $this.$innerSet.$matches($stringIndex, $testString, $matchResult);
@@ -11060,9 +11343,125 @@ jur_PosCompositeGroupQuantifierSet_matches = ($this, $stringIndex, $testString, 
             $stringIndex = $nextIndex;
         }
     }
-    if ($nextIndex < 0 && $counter < $this.$quantifier0.$min0())
+    if ($nextIndex < 0 && $counter < $this.$quantifier.$min0())
         return (-1);
     return $this.$next2.$matches($stringIndex, $testString, $matchResult);
+};
+function jl_Enum() {
+    let a = this; jl_Object.call(a);
+    a.$name0 = null;
+    a.$ordinal0 = 0;
+}
+let jl_Enum__init_ = ($this, $name, $ordinal) => {
+    jl_Object__init_($this);
+    $this.$name0 = $name;
+    $this.$ordinal0 = $ordinal;
+},
+jl_Enum_name = $this => {
+    return $this.$name0;
+},
+jl_Enum_ordinal = $this => {
+    return $this.$ordinal0;
+},
+jl_Enum_equals = ($this, $other) => {
+    return $this !== $other ? 0 : 1;
+},
+jl_Enum_hashCode = $this => {
+    return jl_Object_hashCode($this);
+},
+jl_Enum_getDeclaringClass = $this => {
+    let $result;
+    $result = jl_Object_getClass($this);
+    if (!(jl_Class_getSuperclass($result)).$equals($rt_cls(jl_Enum)))
+        $result = jl_Class_getSuperclass($result);
+    return $result;
+},
+jl_Enum_compareTo = ($this, $o) => {
+    let var$2, var$3, var$4, var$5;
+    if (jl_Enum_getDeclaringClass($o) !== jl_Enum_getDeclaringClass($this)) {
+        var$2 = new jl_IllegalArgumentException;
+        var$3 = jl_String_valueOf(jl_Enum_getDeclaringClass($this));
+        var$4 = jl_String_valueOf(jl_Enum_getDeclaringClass($o));
+        var$5 = jl_StringBuilder__init_();
+        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(1018)), var$3), $rt_s(412)), var$4);
+        jl_IllegalArgumentException__init_1(var$2, jl_StringBuilder_toString(var$5));
+        $rt_throw(var$2);
+    }
+    return jl_Integer_compare($this.$ordinal0, jl_Enum_ordinal($o));
+},
+jl_Enum_valueOf = ($enumType, $name) => {
+    let $constants, var$4, var$5, var$6, var$7, var$8, var$9, var$10, $constant;
+    $constants = jl_Class_getEnumConstants($enumType);
+    if ($constants !== null) {
+        var$4 = $constants.data;
+        var$5 = var$4.length;
+        var$6 = 0;
+        while (true) {
+            if (var$6 >= var$5) {
+                var$7 = new jl_IllegalArgumentException;
+                var$8 = jl_String_valueOf($enumType);
+                var$9 = jl_String_valueOf($name);
+                var$10 = jl_StringBuilder__init_();
+                jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$10, $rt_s(1019)), var$8), $rt_s(1020)), var$9), $rt_s(1021));
+                jl_IllegalArgumentException__init_1(var$7, jl_StringBuilder_toString(var$10));
+                $rt_throw(var$7);
+            }
+            $constant = var$4[var$6];
+            if (jl_String_equals(jl_Enum_name($constant), $name))
+                break;
+            var$6 = var$6 + 1 | 0;
+        }
+        return $constant;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1022)));
+},
+ips_Optimizer5$Wire = $rt_classWithoutFields(jl_Enum),
+ips_Optimizer5$Wire_GSM85 = null,
+ips_Optimizer5$Wire_BASE32 = null,
+ips_Optimizer5$Wire_BASE42 = null,
+ips_Optimizer5$Wire_ULTRA = null,
+ips_Optimizer5$Wire_HYBRID = null,
+ips_Optimizer5$Wire_$VALUES = null,
+ips_Optimizer5$Wire_$callClinit = () => {
+    ips_Optimizer5$Wire_$callClinit = $rt_eraseClinit(ips_Optimizer5$Wire);
+    ips_Optimizer5$Wire__clinit_();
+},
+ips_Optimizer5$Wire_values = () => {
+    ips_Optimizer5$Wire_$callClinit();
+    return ips_Optimizer5$Wire_$VALUES.$clone0();
+},
+ips_Optimizer5$Wire_valueOf = $name => {
+    ips_Optimizer5$Wire_$callClinit();
+    return jl_Enum_valueOf($rt_cls(ips_Optimizer5$Wire), $name);
+},
+ips_Optimizer5$Wire__init_0 = ($this, var$1, var$2) => {
+    ips_Optimizer5$Wire_$callClinit();
+    jl_Enum__init_($this, var$1, var$2);
+},
+ips_Optimizer5$Wire__init_ = (var_0, var_1) => {
+    let var_2 = new ips_Optimizer5$Wire();
+    ips_Optimizer5$Wire__init_0(var_2, var_0, var_1);
+    return var_2;
+},
+ips_Optimizer5$Wire_$values = () => {
+    let var$1, var$2;
+    ips_Optimizer5$Wire_$callClinit();
+    var$1 = $rt_createArray(ips_Optimizer5$Wire, 5);
+    var$2 = var$1.data;
+    var$2[0] = ips_Optimizer5$Wire_GSM85;
+    var$2[1] = ips_Optimizer5$Wire_BASE32;
+    var$2[2] = ips_Optimizer5$Wire_BASE42;
+    var$2[3] = ips_Optimizer5$Wire_ULTRA;
+    var$2[4] = ips_Optimizer5$Wire_HYBRID;
+    return var$1;
+},
+ips_Optimizer5$Wire__clinit_ = () => {
+    ips_Optimizer5$Wire_GSM85 = ips_Optimizer5$Wire__init_($rt_s(1023), 0);
+    ips_Optimizer5$Wire_BASE32 = ips_Optimizer5$Wire__init_($rt_s(1024), 1);
+    ips_Optimizer5$Wire_BASE42 = ips_Optimizer5$Wire__init_($rt_s(1025), 2);
+    ips_Optimizer5$Wire_ULTRA = ips_Optimizer5$Wire__init_($rt_s(1026), 3);
+    ips_Optimizer5$Wire_HYBRID = ips_Optimizer5$Wire__init_($rt_s(1027), 4);
+    ips_Optimizer5$Wire_$VALUES = ips_Optimizer5$Wire_$values();
 },
 ips_WordText = $rt_classWithoutFields(),
 ips_WordText_dict = $fa => {
@@ -11088,7 +11487,7 @@ ips_WordText_encode = ($raw, $fa) => {
     while (true) {
         if ($i < 0) {
             var$3 = $cost.data;
-            $out = ji_ByteArrayOutputStream__init_1(var$3[0]);
+            $out = ji_ByteArrayOutputStream__init_2(var$3[0]);
             $i = 0;
             while ($i < $n) {
                 var$11 = $len.data;
@@ -11109,7 +11508,7 @@ ips_WordText_encode = ($raw, $fa) => {
             }
             return $out.$toByteArray();
         }
-        if (!($i & 1023) && (jl_Thread_currentThread0()).$isInterrupted())
+        if (!($i & 1023) && (jl_Thread_currentThread()).$isInterrupted())
             break;
         $best = 2147483647;
         $bl = 1;
@@ -11131,14 +11530,14 @@ ips_WordText_encode = ($raw, $fa) => {
             while (true) {
                 if ($j >= $n)
                     break a;
-                $p = $p.$edges.$get0(jl_Integer_valueOf(var$3[$j] & 255));
+                $p = $p.$edges0.$get0(jl_Integer_valueOf(var$3[$j] & 255));
                 if ($p === null)
                     break;
-                if ($p.$id0 >= 0) {
-                    $c = ($p.$id0 >= 240 ? 2 : 1) + $cost.data[$j + 1 | 0] | 0;
+                if ($p.$id >= 0) {
+                    $c = ($p.$id >= 240 ? 2 : 1) + $cost.data[$j + 1 | 0] | 0;
                     if ($c <= $best) {
                         $bl = ($j - $i | 0) + 1 | 0;
-                        $bo = $p.$id0;
+                        $bo = $p.$id;
                         $best = $c;
                     }
                 }
@@ -11199,7 +11598,7 @@ ips_WordText_decode = ($input, $fa) => {
     return $out.$toByteArray();
 },
 ips_WordText_bad = () => {
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(974)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1028)));
 },
 jnci_UTF8Charset = $rt_classWithoutFields(jnc_Charset),
 jnci_UTF8Charset_INSTANCE = null,
@@ -11209,7 +11608,7 @@ jnci_UTF8Charset_$callClinit = () => {
 },
 jnci_UTF8Charset__init_0 = $this => {
     jnci_UTF8Charset_$callClinit();
-    jnc_Charset__init_($this, $rt_s(975), $rt_createArray(jl_String, 0));
+    jnc_Charset__init_($this, $rt_s(1029), $rt_createArray(jl_String, 0));
 },
 jnci_UTF8Charset__init_ = () => {
     let var_0 = new jnci_UTF8Charset();
@@ -11278,10 +11677,10 @@ jur_MultiLineEOLSet_hasConsumed = ($this, $matchResult) => {
 };
 function jur_AbstractCharClass$LazyJavaDigit$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$012 = null;
+    this.$this$023 = null;
 }
 let jur_AbstractCharClass$LazyJavaDigit$1__init_ = ($this, $this$0) => {
-    $this.$this$012 = $this$0;
+    $this.$this$023 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaDigit$1__init_0 = var_0 => {
@@ -11335,7 +11734,7 @@ ips_LegacyCodec_unphrases = $data => {
                 $t = var$4[$i] & 255;
                 if (!$t) {
                     if (var$6 == var$5)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(976)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1030)));
                     var$8 = var$6 + 1 | 0;
                     $n = var$4[var$6] & 255;
                     if (!$n)
@@ -11348,13 +11747,13 @@ ips_LegacyCodec_unphrases = $data => {
                     $i = var$8 + $n | 0;
                 } else if ($t != 255) {
                     if ($t > ips_LegacyCodec_TOKENS.data.length)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(977)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1031)));
                     $p = ips_LegacyCodec_TOKENS.data[$t - 1 | 0];
                     var$4 = $p.data;
                     var$8 = $out.$size();
                     var$5 = var$4.length;
                     if ((var$8 + var$5 | 0) > 100000)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(978)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1032)));
                     $out.$write($p, 0, var$5);
                     $i = var$6;
                 } else {
@@ -11382,9 +11781,9 @@ ips_LegacyCodec_unphrases = $data => {
             }
             return $out.$toByteArray();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(979)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1033)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(980)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1034)));
 },
 ips_LegacyCodec_unpackLegacy = ($m, $raw) => {
     let var$3;
@@ -11433,9 +11832,9 @@ ips_LegacyCodec_unpackLegacy = ($m, $raw) => {
             jnc_CodingErrorAction_$callClinit();
             return (jnc_CharsetDecoder_decode(jnc_CharsetDecoder_onUnmappableCharacter(jnc_CharsetDecoder_onMalformedInput(var$3, jnc_CodingErrorAction_REPORT), jnc_CodingErrorAction_REPORT), jn_ByteBuffer_wrap($raw))).$toString();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(978)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1032)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(981)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1035)));
 },
 ips_LegacyCodec_lambda$static$1 = $x$0 => {
     ips_LegacyCodec_$callClinit();
@@ -11452,15 +11851,15 @@ ips_LegacyCodec__clinit_ = () => {
     $rt_s(68), $rt_s(69), $rt_s(70), $rt_s(71), $rt_s(72), $rt_s(73), $rt_s(74), $rt_s(75), $rt_s(76), $rt_s(77), $rt_s(78), $rt_s(79), $rt_s(80), $rt_s(81), $rt_s(82), $rt_s(83), $rt_s(84), $rt_s(85), $rt_s(86), $rt_s(87), $rt_s(88), $rt_s(89), $rt_s(90), $rt_s(91), $rt_s(92), $rt_s(93), $rt_s(94), $rt_s(95), $rt_s(96), $rt_s(97), $rt_s(98), $rt_s(99), $rt_s(100), $rt_s(101), $rt_s(102), $rt_s(103), $rt_s(104), $rt_s(105), $rt_s(106), $rt_s(107), $rt_s(108), $rt_s(109), $rt_s(110), $rt_s(111), $rt_s(112), $rt_s(113),
     $rt_s(114), $rt_s(115), $rt_s(116), $rt_s(117), $rt_s(118), $rt_s(119), $rt_s(120), $rt_s(121), $rt_s(122), $rt_s(123), $rt_s(124), $rt_s(125), $rt_s(126), $rt_s(127), $rt_s(128), $rt_s(129), $rt_s(130), $rt_s(131), $rt_s(132), $rt_s(133), $rt_s(134), $rt_s(135), $rt_s(136), $rt_s(137), $rt_s(138), $rt_s(139), $rt_s(140), $rt_s(141), $rt_s(142), $rt_s(143), $rt_s(144), $rt_s(145), $rt_s(146), $rt_s(147), $rt_s(148), $rt_s(149), $rt_s(150), $rt_s(151), $rt_s(152), $rt_s(153), $rt_s(154), $rt_s(155), $rt_s(156),
     $rt_s(157), $rt_s(158), $rt_s(89), $rt_s(159), $rt_s(160), $rt_s(161), $rt_s(162), $rt_s(163), $rt_s(164), $rt_s(165), $rt_s(166), $rt_s(167), $rt_s(168), $rt_s(169), $rt_s(170), $rt_s(171), $rt_s(172), $rt_s(173), $rt_s(174), $rt_s(175), $rt_s(176), $rt_s(177), $rt_s(178), $rt_s(179), $rt_s(180), $rt_s(181), $rt_s(182), $rt_s(183), $rt_s(184), $rt_s(185), $rt_s(186), $rt_s(187), $rt_s(188), $rt_s(189), $rt_s(190), $rt_s(191), $rt_s(192), $rt_s(193), $rt_s(194), $rt_s(195), $rt_s(196), $rt_s(197), $rt_s(198),
-    $rt_s(199), $rt_s(200), $rt_s(201), $rt_s(982), $rt_s(202), $rt_s(203), $rt_s(204), $rt_s(205), $rt_s(206), $rt_s(207), $rt_s(208), $rt_s(209), $rt_s(210), $rt_s(211), $rt_s(212), $rt_s(213), $rt_s(214), $rt_s(215), $rt_s(216), $rt_s(217), $rt_s(218), $rt_s(219), $rt_s(220), $rt_s(221), $rt_s(222), $rt_s(223), $rt_s(224), $rt_s(225), $rt_s(226), $rt_s(227), $rt_s(228), $rt_s(229), $rt_s(230), $rt_s(231), $rt_s(232), $rt_s(983), $rt_s(624), $rt_s(623), $rt_s(625), $rt_s(665), $rt_s(668), $rt_s(666), $rt_s(699),
-    $rt_s(687), $rt_s(688), $rt_s(689), $rt_s(690), $rt_s(691), $rt_s(10), $rt_s(242), $rt_s(244), $rt_s(243), $rt_s(958), $rt_s(233), $rt_s(234), $rt_s(235), $rt_s(236), $rt_s(237), $rt_s(238), $rt_s(239), $rt_s(240), $rt_s(241), $rt_s(984), $rt_s(985), $rt_s(986), $rt_s(987), $rt_s(626), $rt_s(627), $rt_s(628), $rt_s(629), $rt_s(714), $rt_s(713), $rt_s(712), $rt_s(710), $rt_s(711), $rt_s(718), $rt_s(719), $rt_s(988), $rt_s(989)]);
+    $rt_s(199), $rt_s(200), $rt_s(201), $rt_s(1036), $rt_s(202), $rt_s(203), $rt_s(204), $rt_s(205), $rt_s(206), $rt_s(207), $rt_s(208), $rt_s(209), $rt_s(210), $rt_s(211), $rt_s(212), $rt_s(213), $rt_s(214), $rt_s(215), $rt_s(216), $rt_s(217), $rt_s(218), $rt_s(219), $rt_s(220), $rt_s(221), $rt_s(222), $rt_s(223), $rt_s(224), $rt_s(225), $rt_s(226), $rt_s(227), $rt_s(228), $rt_s(229), $rt_s(230), $rt_s(231), $rt_s(232), $rt_s(1037), $rt_s(624), $rt_s(623), $rt_s(625), $rt_s(665), $rt_s(668), $rt_s(666), $rt_s(699),
+    $rt_s(687), $rt_s(688), $rt_s(689), $rt_s(690), $rt_s(691), $rt_s(10), $rt_s(242), $rt_s(244), $rt_s(243), $rt_s(958), $rt_s(233), $rt_s(234), $rt_s(235), $rt_s(236), $rt_s(237), $rt_s(238), $rt_s(239), $rt_s(240), $rt_s(241), $rt_s(1038), $rt_s(1039), $rt_s(1040), $rt_s(1041), $rt_s(626), $rt_s(627), $rt_s(628), $rt_s(629), $rt_s(714), $rt_s(713), $rt_s(712), $rt_s(710), $rt_s(711), $rt_s(718), $rt_s(719), $rt_s(1042), $rt_s(1043)]);
     ips_LegacyCodec_TOKENS = ((ju_Arrays_stream(ips_LegacyCodec_WORDS)).$map0(ips_LegacyCodec$_clinit_$lambda$_25_0__init_0())).$toArray(ips_LegacyCodec$_clinit_$lambda$_25_1__init_0());
     var$1 = jl_String_join($rt_s(12), ips_LegacyCodec_WORDS);
     jnc_StandardCharsets_$callClinit();
     ips_LegacyCodec_DICT = jl_String_getBytes(var$1, jnc_StandardCharsets_UTF_8);
-    if (jl_String_length($rt_s(990)) == 32 && ips_LegacyCodec_WORDS.data.length <= 253)
+    if (jl_String_length($rt_s(1044)) == 32 && ips_LegacyCodec_WORDS.data.length <= 253)
         return;
-    $rt_throw(jl_IllegalStateException__init_0($rt_s(991)));
+    $rt_throw(jl_IllegalStateException__init_($rt_s(1045)));
 },
 jl_NullPointerException = $rt_classWithoutFields(jl_RuntimeException),
 jl_NullPointerException__init_2 = ($this, $message) => {
@@ -11481,10 +11880,10 @@ jl_NullPointerException__init_ = () => {
 };
 function jur_AbstractCharClass$LazyJavaSpaceChar$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$028 = null;
+    this.$this$018 = null;
 }
 let jur_AbstractCharClass$LazyJavaSpaceChar$1__init_ = ($this, $this$0) => {
-    $this.$this$028 = $this$0;
+    $this.$this$018 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaSpaceChar$1__init_0 = var_0 => {
@@ -11739,14 +12138,14 @@ function jur_PatternSyntaxException() {
     let a = this; jl_IllegalArgumentException.call(a);
     a.$desc = null;
     a.$pattern1 = null;
-    a.$index1 = 0;
+    a.$index0 = 0;
 }
 let jur_PatternSyntaxException__init_0 = ($this, $description, $pattern, $index) => {
     jl_IllegalArgumentException__init_2($this);
-    $this.$index1 = (-1);
+    $this.$index0 = (-1);
     $this.$desc = $description;
     $this.$pattern1 = $pattern;
-    $this.$index1 = $index;
+    $this.$index0 = $index;
 },
 jur_PatternSyntaxException__init_ = (var_0, var_1, var_2) => {
     let var_3 = new jur_PatternSyntaxException();
@@ -11756,19 +12155,19 @@ jur_PatternSyntaxException__init_ = (var_0, var_1, var_2) => {
 jur_PatternSyntaxException_getMessage = $this => {
     let $filler, $temp, var$3, var$4, var$5, var$6;
     $filler = $rt_s(12);
-    if ($this.$index1 >= 1) {
-        $temp = $rt_createCharArray($this.$index1);
-        ju_Arrays_fill4($temp, 32);
+    if ($this.$index0 >= 1) {
+        $temp = $rt_createCharArray($this.$index0);
+        ju_Arrays_fill5($temp, 32);
         $filler = jl_String__init_($temp);
     }
     var$3 = $this.$desc;
     if (!($this.$pattern1 !== null && jl_String_length($this.$pattern1)))
         var$4 = $rt_s(12);
     else {
-        var$5 = $this.$index1;
+        var$5 = $this.$index0;
         var$4 = $this.$pattern1;
         var$6 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append0(var$6, var$5), $rt_s(992)), var$4), $rt_s(992)), $filler);
+        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append0(var$6, var$5), $rt_s(1046)), var$4), $rt_s(1046)), $filler);
         var$4 = jl_StringBuilder_toString(var$6);
     }
     var$6 = jl_StringBuilder__init_();
@@ -11776,6 +12175,56 @@ jur_PatternSyntaxException_getMessage = $this => {
     return jl_StringBuilder_toString(var$6);
 },
 juf_Predicate = $rt_classWithoutFields(0);
+function ips_Optimizer5$Config() {
+    let a = this; jl_Object.call(a);
+    a.$mode1 = null;
+    a.$goal = null;
+    a.$methods = Long_ZERO;
+    a.$wires = 0;
+    a.$target0 = 0;
+    a.$family = null;
+}
+let ips_Optimizer5$Config__init_ = ($this, $mode, $goal, $methods, $wires, $target, $family) => {
+    jl_Object__init_($this);
+    $this.$mode1 = ju_Objects_requireNonNull($mode);
+    $this.$goal = ju_Objects_requireNonNull($goal);
+    $this.$family = ju_Objects_requireNonNull($family);
+    if ($target != 24 && $target != 32 && $target != 40 && $target != 42 && $target != 43 && $target != 50)
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1047)));
+    $this.$target0 = $target;
+    ips_Optimizer5$Mode_$callClinit();
+    if ($mode === ips_Optimizer5$Mode_FULL_AUTO)
+        $methods = Long_create(4294967295, 1023);
+    $this.$methods = $methods;
+    if ($mode === ips_Optimizer5$Mode_FULL_AUTO)
+        $wires = 31;
+    $this.$wires = $wires;
+    if (Long_ne($this.$methods, Long_ZERO) && Long_eq(Long_and($this.$methods, Long_create(0, 4294966272)), Long_ZERO) && $this.$wires && !($this.$wires & (-32))) {
+        if ($mode === ips_Optimizer5$Mode_FULL_MANUAL && !(jl_Long_bitCount($this.$methods) == 1 && jl_Integer_bitCount($this.$wires) == 1))
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1048)));
+        if ($this.$wires & ips_Optimizer5_availableWires($target) & $family.$mask0) {
+            if ($mode !== ips_Optimizer5$Mode_FULL_AUTO && !(Long_ne(Long_and($this.$methods, Long_sub(Long_shl(Long_fromInt(1), jl_Math_min(42, $target)), Long_fromInt(1))), Long_ZERO) && $this.$wires & ips_Optimizer5_availableWires($target)))
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1049)));
+            a: {
+                if ($mode === ips_Optimizer5$Mode_FULL_MANUAL) {
+                    if (Long_ne(Long_and($this.$methods, Long_xor(Long_sub(Long_shl(Long_fromInt(1), jl_Math_min(42, $target)), Long_fromInt(1)), Long_fromInt(-1))), Long_ZERO))
+                        break a;
+                    if ($this.$wires & (ips_Optimizer5_availableWires($target) ^ (-1)))
+                        break a;
+                }
+                return;
+            }
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1050)));
+        }
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1051)));
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1052)));
+},
+ips_Optimizer5$Config__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5) => {
+    let var_6 = new ips_Optimizer5$Config();
+    ips_Optimizer5$Config__init_(var_6, var_0, var_1, var_2, var_3, var_4, var_5);
+    return var_6;
+};
 function ips_WebRawInflate$Bits() {
     let a = this; jl_Object.call(a);
     a.$a = null;
@@ -11822,6 +12271,78 @@ jur_AbstractCharClass$LazyJavaDefined_computeValue = $this => {
     $chCl.$lowHighSurrogates.$set(0, 2048);
     $chCl.$mayContainSupplCodepoints0 = 1;
     return $chCl;
+},
+ips_Codec$CandidateSink = $rt_classWithoutFields(0);
+function ips_Optimizer5$plan$lambda$_3_0() {
+    let a = this; jl_Object.call(a);
+    a.$_01 = 0;
+    a.$_10 = null;
+    a.$_2 = 0;
+    a.$_3 = 0;
+    a.$_4 = null;
+    a.$_5 = null;
+}
+let ips_Optimizer5$plan$lambda$_3_0__init_ = (var$0, var$1, var$2, var$3, var$4, var$5, var$6) => {
+    jl_Object__init_(var$0);
+    var$0.$_01 = var$1;
+    var$0.$_10 = var$2;
+    var$0.$_2 = var$3;
+    var$0.$_3 = var$4;
+    var$0.$_4 = var$5;
+    var$0.$_5 = var$6;
+},
+ips_Optimizer5$plan$lambda$_3_0__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5) => {
+    let var_6 = new ips_Optimizer5$plan$lambda$_3_0();
+    ips_Optimizer5$plan$lambda$_3_0__init_(var_6, var_0, var_1, var_2, var_3, var_4, var_5);
+    return var_6;
+},
+ips_Optimizer5$plan$lambda$_3_0_accept = (var$0, var$1, var$2) => {
+    ips_Optimizer5_lambda$plan$0(var$0.$_01, var$0.$_10, var$0.$_2, var$0.$_3, var$0.$_4, var$0.$_5, var$1, var$2);
+};
+function ips_Optimizer5$Family() {
+    jl_Enum.call(this);
+    this.$mask0 = 0;
+}
+let ips_Optimizer5$Family_AUTO = null,
+ips_Optimizer5$Family_PERSIAN = null,
+ips_Optimizer5$Family_ENGLISH = null,
+ips_Optimizer5$Family_UNICODE = null,
+ips_Optimizer5$Family_$VALUES = null,
+ips_Optimizer5$Family_$callClinit = () => {
+    ips_Optimizer5$Family_$callClinit = $rt_eraseClinit(ips_Optimizer5$Family);
+    ips_Optimizer5$Family__clinit_();
+},
+ips_Optimizer5$Family_valueOf = $name => {
+    ips_Optimizer5$Family_$callClinit();
+    return jl_Enum_valueOf($rt_cls(ips_Optimizer5$Family), $name);
+},
+ips_Optimizer5$Family__init_0 = ($this, var$1, var$2, $mask) => {
+    ips_Optimizer5$Family_$callClinit();
+    jl_Enum__init_($this, var$1, var$2);
+    $this.$mask0 = $mask;
+},
+ips_Optimizer5$Family__init_ = (var_0, var_1, var_2) => {
+    let var_3 = new ips_Optimizer5$Family();
+    ips_Optimizer5$Family__init_0(var_3, var_0, var_1, var_2);
+    return var_3;
+},
+ips_Optimizer5$Family_$values = () => {
+    let var$1, var$2;
+    ips_Optimizer5$Family_$callClinit();
+    var$1 = $rt_createArray(ips_Optimizer5$Family, 4);
+    var$2 = var$1.data;
+    var$2[0] = ips_Optimizer5$Family_AUTO;
+    var$2[1] = ips_Optimizer5$Family_PERSIAN;
+    var$2[2] = ips_Optimizer5$Family_ENGLISH;
+    var$2[3] = ips_Optimizer5$Family_UNICODE;
+    return var$1;
+},
+ips_Optimizer5$Family__clinit_ = () => {
+    ips_Optimizer5$Family_AUTO = ips_Optimizer5$Family__init_($rt_s(1053), 0, 31);
+    ips_Optimizer5$Family_PERSIAN = ips_Optimizer5$Family__init_($rt_s(1054), 1, 6);
+    ips_Optimizer5$Family_ENGLISH = ips_Optimizer5$Family__init_($rt_s(1055), 2, 1);
+    ips_Optimizer5$Family_UNICODE = ips_Optimizer5$Family__init_($rt_s(1056), 3, 24);
+    ips_Optimizer5$Family_$VALUES = ips_Optimizer5$Family_$values();
 };
 function jur_Pattern() {
     let a = this; jl_Object.call(a);
@@ -11832,7 +12353,7 @@ function jur_Pattern() {
     a.$globalGroupIndex = 0;
     a.$compCount0 = 0;
     a.$consCount0 = 0;
-    a.$start1 = null;
+    a.$start2 = null;
     a.$namedGroups0 = null;
 }
 let jur_Pattern_matcher = ($this, $input) => {
@@ -11840,7 +12361,7 @@ let jur_Pattern_matcher = ($this, $input) => {
 },
 jur_Pattern_split = ($this, $inputSeq, $limit) => {
     let $res, $mat, $index, $curPos, var$7, var$8;
-    $res = ju_ArrayList__init_0();
+    $res = ju_ArrayList__init_();
     $mat = jur_Pattern_matcher($this, $inputSeq);
     $index = 0;
     $curPos = 0;
@@ -11891,12 +12412,12 @@ jur_Pattern_compile0 = ($pattern, $flags) => {
         jur_AbstractSet_counter = 1;
         return jur_Pattern_compileImpl(jur_Pattern__init_0(), $pattern, $flags);
     }
-    $rt_throw(jl_NullPointerException__init_0($rt_s(993)));
+    $rt_throw(jl_NullPointerException__init_0($rt_s(1057)));
 },
 jur_Pattern_compileImpl = ($this, $pattern, $flags) => {
     $this.$lexemes = jur_Lexer__init_0($pattern, $flags);
     $this.$flags = $flags;
-    $this.$start1 = jur_Pattern_processExpression($this, (-1), $this.$flags, null);
+    $this.$start2 = jur_Pattern_processExpression($this, (-1), $this.$flags, null);
     if (!$this.$lexemes.$isEmpty())
         $rt_throw(jur_PatternSyntaxException__init_($rt_s(12), $this.$lexemes.$toString(), $this.$lexemes.$getIndex()));
     jur_Pattern_finalizeCompile($this);
@@ -11926,7 +12447,7 @@ jur_Pattern_processAlternations = ($this, $last) => {
 },
 jur_Pattern_processExpression = ($this, $ch, $newFlags, $last) => {
     let $children, $saveFlags, $saveChangedFlags, $fSet, var$8, $child;
-    $children = ju_ArrayList__init_0();
+    $children = ju_ArrayList__init_();
     $saveFlags = $this.$flags;
     $saveChangedFlags = 0;
     if ($newFlags != $this.$flags)
@@ -11979,7 +12500,7 @@ jur_Pattern_processExpression = ($this, $ch, $newFlags, $last) => {
             $fSet = jur_FSet__init_0($this.$globalGroupIndex);
             if ($ch == (-2130706392)) {
                 if ($this.$namedGroups0 === null)
-                    $this.$namedGroups0 = ju_LinkedHashMap__init_0();
+                    $this.$namedGroups0 = ju_LinkedHashMap__init_();
                 $this.$namedGroups0.$put($this.$lexemes.$groupName, jl_Integer_valueOf($this.$globalGroupIndex));
             }
         }
@@ -12389,11 +12910,11 @@ jur_Pattern_processTerminal = ($this, $last) => {
                                                         break a;
                                                     }
                                                     $this.$lexemes.$next1();
-                                                    $term = jur_WordBoundary__init_(0);
+                                                    $term = jur_WordBoundary__init_0(0);
                                                     break a;
                                                 }
                                                 $this.$lexemes.$next1();
-                                                $term = jur_WordBoundary__init_(1);
+                                                $term = jur_WordBoundary__init_0(1);
                                                 break a;
                                             }
                                             $this.$lexemes.$next1();
@@ -12694,10 +13215,10 @@ jur_Pattern_processCharSet = ($this, $ch) => {
             if (!$isSupplCodePoint) {
                 if (!jur_Lexer_isLowSurrogate($ch)) {
                     if (jur_Lexer_isHighSurrogate($ch))
-                        return jur_HighSurrogateCharSet__init_0($ch & 65535);
+                        return jur_HighSurrogateCharSet__init_($ch & 65535);
                     return jur_UCICharSet__init_0($ch & 65535);
                 }
-                return jur_LowSurrogateCharSet__init_($ch & 65535);
+                return jur_LowSurrogateCharSet__init_0($ch & 65535);
             }
             return jur_UCISupplCharSet__init_0($ch);
         }
@@ -12705,10 +13226,10 @@ jur_Pattern_processCharSet = ($this, $ch) => {
     if (!$isSupplCodePoint) {
         if (!jur_Lexer_isLowSurrogate($ch)) {
             if (jur_Lexer_isHighSurrogate($ch))
-                return jur_HighSurrogateCharSet__init_0($ch & 65535);
+                return jur_HighSurrogateCharSet__init_($ch & 65535);
             return jur_CharSet__init_($ch & 65535);
         }
-        return jur_LowSurrogateCharSet__init_($ch & 65535);
+        return jur_LowSurrogateCharSet__init_0($ch & 65535);
     }
     return jur_SupplCharSet__init_0($ch);
 },
@@ -12720,27 +13241,27 @@ jur_Pattern_processRangeSet = ($this, $charClass) => {
         if ($charClass.$mayContainSupplCodepoints()) {
             if (!$charClass.$hasUCI())
                 return jur_CompositeRangeSet__init_(jur_SupplRangeSet__init_0($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
-            return jur_CompositeRangeSet__init_(jur_UCISupplRangeSet__init_($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
+            return jur_CompositeRangeSet__init_(jur_UCISupplRangeSet__init_0($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
         }
         if (!$charClass.$hasUCI())
             return jur_CompositeRangeSet__init_(jur_RangeSet__init_0($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
-        return jur_CompositeRangeSet__init_(jur_UCIRangeSet__init_0($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
+        return jur_CompositeRangeSet__init_(jur_UCIRangeSet__init_($charClass.$getWithoutSurrogates()), $lowHighSurrRangeSet);
     }
     if ($charClass.$mayContainSupplCodepoints()) {
         if (!$charClass.$hasUCI())
             return jur_SupplRangeSet__init_0($charClass);
-        return jur_UCISupplRangeSet__init_($charClass);
+        return jur_UCISupplRangeSet__init_0($charClass);
     }
     if (!$charClass.$hasUCI())
         return jur_RangeSet__init_0($charClass);
-    return jur_UCIRangeSet__init_0($charClass);
+    return jur_UCIRangeSet__init_($charClass);
 },
 jur_Pattern_compile = $pattern => {
     return jur_Pattern_compile0($pattern, 0);
 },
 jur_Pattern_finalizeCompile = $this => {
     if ($this.$needsBackRefReplacement)
-        $this.$start1.$processSecondPass();
+        $this.$start2.$processSecondPass();
     if ($this.$namedGroups0 === null)
         $this.$namedGroups0 = ju_Collections_emptyMap();
     else
@@ -12748,17 +13269,17 @@ jur_Pattern_finalizeCompile = $this => {
 },
 jur_Pattern_quote = $s => {
     let $sb, $apos, var$4, $apos_0;
-    $sb = (jl_StringBuilder__init_()).$append3($rt_s(994));
+    $sb = (jl_StringBuilder__init_()).$append3($rt_s(1058));
     $apos = 0;
     while (true) {
-        var$4 = jl_String_indexOf1($s, $rt_s(995), $apos);
+        var$4 = jl_String_indexOf1($s, $rt_s(1059), $apos);
         if (var$4 < 0)
             break;
         $apos_0 = var$4 + 2 | 0;
-        ($sb.$append3(jl_String_substring($s, $apos, $apos_0))).$append3($rt_s(996));
+        ($sb.$append3(jl_String_substring($s, $apos, $apos_0))).$append3($rt_s(1060));
         $apos = $apos_0;
     }
-    return (($sb.$append3(jl_String_substring0($s, $apos))).$append3($rt_s(995))).$toString();
+    return (($sb.$append3(jl_String_substring0($s, $apos))).$append3($rt_s(1059))).$toString();
 },
 jur_Pattern_namedGroups = $this => {
     return $this.$namedGroups0;
@@ -12851,13 +13372,13 @@ ips_PpmText$WordPriors__clinit_ = () => {
 };
 function ips_LegacyBitText$Reader() {
     let a = this; jl_Object.call(a);
-    a.$b3 = null;
+    a.$b4 = null;
     a.$pos1 = 0;
     a.$max3 = 0;
 }
 let ips_LegacyBitText$Reader__init_ = ($this, $b, $m) => {
     jl_Object__init_($this);
-    $this.$b3 = $b;
+    $this.$b4 = $b;
     $this.$max3 = $m;
 },
 ips_LegacyBitText$Reader__init_0 = (var_0, var_1) => {
@@ -12872,7 +13393,7 @@ ips_LegacyBitText$Reader_get = ($this, $n) => {
     $v = 0;
     $i = 0;
     while ($i < $n) {
-        $v = $v << 1 | ($this.$b3.data[1 + ($this.$pos1 / 8 | 0) | 0] >>> (7 - ($this.$pos1 % 8 | 0) | 0) | 0) & 1;
+        $v = $v << 1 | ($this.$b4.data[1 + ($this.$pos1 / 8 | 0) | 0] >>> (7 - ($this.$pos1 % 8 | 0) | 0) | 0) & 1;
         $i = $i + 1 | 0;
         $this.$pos1 = $this.$pos1 + 1 | 0;
     }
@@ -12903,7 +13424,7 @@ ips_PpmText$Priors_$callClinit = () => {
 },
 ips_PpmText$Priors__clinit_ = () => {
     let var$1, var$2, var$3;
-    var$1 = (jl_StringBuilder__init_()).$append3($rt_s(997));
+    var$1 = (jl_StringBuilder__init_()).$append3($rt_s(1061));
     var$2 = new jl_String;
     var$3 = ips_Compact_dictionary();
     jnc_StandardCharsets_$callClinit();
@@ -12914,14 +13435,14 @@ ips_PpmText$Priors__clinit_ = () => {
 };
 function otciu_UnicodeHelper$Range() {
     let a = this; jl_Object.call(a);
-    a.$start2 = 0;
-    a.$end2 = 0;
+    a.$start1 = 0;
+    a.$end3 = 0;
     a.$data3 = null;
 }
 let otciu_UnicodeHelper$Range__init_ = ($this, $start, $end, $data) => {
     jl_Object__init_($this);
-    $this.$start2 = $start;
-    $this.$end2 = $end;
+    $this.$start1 = $start;
+    $this.$end3 = $end;
     $this.$data3 = $data;
 },
 otciu_UnicodeHelper$Range__init_0 = (var_0, var_1, var_2) => {
@@ -12966,6 +13487,60 @@ ips_BitText_table = $s => {
         }
     }
     return $a;
+},
+ips_BitText_encode = ($raw, $mode) => {
+    let $table, $w, $i, var$6, var$7, $best, $j, var$10, $p, var$12, var$13, $i_0;
+    ips_BitText_$callClinit();
+    $table = ips_BitText_TABLES.data[$mode];
+    $w = ips_BitText$Writer__init_0();
+    $i = 0;
+    while (true) {
+        var$6 = $raw.data;
+        var$7 = var$6.length;
+        if ($i >= var$7)
+            break;
+        $best = (-1);
+        $j = 0;
+        a: {
+            b: {
+                while (true) {
+                    var$10 = $table.data;
+                    if ($j >= var$10.length)
+                        break b;
+                    $p = var$10[$j];
+                    var$12 = $p.data;
+                    var$13 = var$12.length;
+                    if (var$13 <= (var$7 - $i | 0) && var$12[0] == var$6[$i]) {
+                        if (var$13 == 1)
+                            break;
+                        if (var$13 == 2 && var$12[1] == var$6[$i + 1 | 0])
+                            break;
+                        if (var$13 == 3 && var$12[1] == var$6[$i + 1 | 0] && var$12[2] == var$6[$i + 2 | 0])
+                            break;
+                    }
+                    $j = $j + 1 | 0;
+                }
+                break a;
+            }
+            $j = $best;
+        }
+        if ($j < 0) {
+            $w.$put5(31, 5);
+            $w.$put5(63, 6);
+            $i_0 = $i + 1 | 0;
+            $w.$put5(var$6[$i] & 255, 8);
+        } else {
+            if ($j < 31)
+                $w.$put5($j, 5);
+            else {
+                $w.$put5(31, 5);
+                $w.$put5($j - 31 | 0, 6);
+            }
+            $i_0 = $i + var$10[$j].data.length | 0;
+        }
+        $i = $i_0;
+    }
+    return $w.$finish();
 },
 ips_BitText_decode = ($stream, $mode) => {
     let var$3, var$4, $pad, $bits, $r, $out, $table, $v, var$11, $a;
@@ -13114,13 +13689,13 @@ otci_CharFlow__init_0 = var_0 => {
 };
 function jur_RangeSet() {
     let a = this; jur_LeafSet.call(a);
-    a.$chars0 = null;
-    a.$alt1 = 0;
+    a.$chars1 = null;
+    a.$alt3 = 0;
 }
 let jur_RangeSet__init_ = ($this, $cc) => {
     jur_LeafSet__init_($this);
-    $this.$chars0 = $cc.$getInstance();
-    $this.$alt1 = $cc.$alt;
+    $this.$chars1 = $cc.$getInstance();
+    $this.$alt3 = $cc.$alt;
 },
 jur_RangeSet__init_0 = var_0 => {
     let var_1 = new jur_RangeSet();
@@ -13128,7 +13703,7 @@ jur_RangeSet__init_0 = var_0 => {
     return var_1;
 },
 jur_RangeSet_accepts = ($this, $strIndex, $testString) => {
-    return !$this.$chars0.$contains($testString.$charAt($strIndex)) ? (-1) : 1;
+    return !$this.$chars1.$contains($testString.$charAt($strIndex)) ? (-1) : 1;
 },
 jur_RangeSet_first = ($this, $set) => {
     if (!($set instanceof jur_CharSet)) {
@@ -13138,14 +13713,14 @@ jur_RangeSet_first = ($this, $set) => {
                     return 0;
                 return 1;
             }
-            return jur_AbstractCharClass_intersects($this.$chars0, $set.$getChars());
+            return jur_AbstractCharClass_intersects($this.$chars1, $set.$getChars());
         }
-        return jur_AbstractCharClass_intersects($this.$chars0, $set.$chars0);
+        return jur_AbstractCharClass_intersects($this.$chars1, $set.$chars1);
     }
-    return jur_AbstractCharClass_intersects0($this.$chars0, $set.$getChar0());
+    return jur_AbstractCharClass_intersects0($this.$chars1, $set.$getChar0());
 },
 jur_RangeSet_getChars = $this => {
-    return $this.$chars0;
+    return $this.$chars1;
 };
 function jur_UnicodeCategory() {
     jur_AbstractCharClass.call(this);
@@ -13177,13 +13752,13 @@ jur_UnicodeCategoryScope_contains = ($this, $ch) => {
 };
 function ips_BitText$Reader() {
     let a = this; jl_Object.call(a);
-    a.$b4 = null;
+    a.$b3 = null;
     a.$pos2 = 0;
     a.$max2 = 0;
 }
 let ips_BitText$Reader__init_ = ($this, $b, $m) => {
     jl_Object__init_($this);
-    $this.$b4 = $b;
+    $this.$b3 = $b;
     $this.$max2 = $m;
 },
 ips_BitText$Reader__init_0 = (var_0, var_1) => {
@@ -13198,7 +13773,7 @@ ips_BitText$Reader_get = ($this, $n) => {
     $v = 0;
     $i = 0;
     while ($i < $n) {
-        $v = $v << 1 | ($this.$b4.data[1 + ($this.$pos2 / 8 | 0) | 0] >>> (7 - ($this.$pos2 % 8 | 0) | 0) | 0) & 1;
+        $v = $v << 1 | ($this.$b3.data[1 + ($this.$pos2 / 8 | 0) | 0] >>> (7 - ($this.$pos2 % 8 | 0) | 0) | 0) & 1;
         $i = $i + 1 | 0;
         $this.$pos2 = $this.$pos2 + 1 | 0;
     }
@@ -13232,11 +13807,11 @@ jnc_CharacterCodingException__init_0 = () => {
 };
 function jnc_UnmappableCharacterException() {
     jnc_CharacterCodingException.call(this);
-    this.$length4 = 0;
+    this.$length5 = 0;
 }
 let jnc_UnmappableCharacterException__init_ = ($this, $length) => {
     jnc_CharacterCodingException__init_($this);
-    $this.$length4 = $length;
+    $this.$length5 = $length;
 },
 jnc_UnmappableCharacterException__init_0 = var_0 => {
     let var_1 = new jnc_UnmappableCharacterException();
@@ -13582,11 +14157,11 @@ otrr_ClassInfo_newArrayInstance = (var$0, var$1) => {
 };
 function jnc_MalformedInputException() {
     jnc_CharacterCodingException.call(this);
-    this.$length5 = 0;
+    this.$length6 = 0;
 }
 let jnc_MalformedInputException__init_ = (var$0, var$1) => {
     jnc_CharacterCodingException__init_(var$0);
-    var$0.$length5 = var$1;
+    var$0.$length6 = var$1;
 },
 jnc_MalformedInputException__init_0 = var_0 => {
     let var_1 = new jnc_MalformedInputException();
@@ -13595,10 +14170,10 @@ jnc_MalformedInputException__init_0 = var_0 => {
 };
 function jur_AbstractCharClass$LazyJavaWhitespace$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$026 = null;
+    this.$this$017 = null;
 }
 let jur_AbstractCharClass$LazyJavaWhitespace$1__init_ = ($this, $this$0) => {
-    $this.$this$026 = $this$0;
+    $this.$this$017 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaWhitespace$1__init_0 = var_0 => {
@@ -13636,7 +14211,7 @@ jl_CloneNotSupportedException__init_0 = () => {
 function ips_ArithmeticText$Bits() {
     let a = this; jl_Object.call(a);
     a.$o = null;
-    a.$b1 = 0;
+    a.$b0 = 0;
     a.$n0 = 0;
 }
 let ips_ArithmeticText$Bits__init_0 = $this => {
@@ -13650,24 +14225,219 @@ ips_ArithmeticText$Bits__init_ = () => {
 },
 ips_ArithmeticText$Bits_put = ($this, $v) => {
     let var$2;
-    $this.$b1 = $this.$b1 << 1 | $v;
+    $this.$b0 = $this.$b0 << 1 | $v;
     var$2 = $this.$n0 + 1 | 0;
     $this.$n0 = var$2;
     if (var$2 == 8) {
-        $this.$o.$write0($this.$b1);
+        $this.$o.$write0($this.$b0);
         $this.$n0 = 0;
     }
 },
 ips_ArithmeticText$Bits_finish = $this => {
     if ($this.$n0 > 0)
-        $this.$o.$write0($this.$b1 << (8 - $this.$n0 | 0));
+        $this.$o.$write0($this.$b0 << (8 - $this.$n0 | 0));
     return $this.$o.$toByteArray();
+},
+ips_Optimizer5$Mode = $rt_classWithoutFields(jl_Enum),
+ips_Optimizer5$Mode_FULL_AUTO = null,
+ips_Optimizer5$Mode_CUSTOM_AUTO = null,
+ips_Optimizer5$Mode_FULL_MANUAL = null,
+ips_Optimizer5$Mode_$VALUES = null,
+ips_Optimizer5$Mode_$callClinit = () => {
+    ips_Optimizer5$Mode_$callClinit = $rt_eraseClinit(ips_Optimizer5$Mode);
+    ips_Optimizer5$Mode__clinit_();
+},
+ips_Optimizer5$Mode_valueOf = $name => {
+    ips_Optimizer5$Mode_$callClinit();
+    return jl_Enum_valueOf($rt_cls(ips_Optimizer5$Mode), $name);
+},
+ips_Optimizer5$Mode__init_0 = ($this, var$1, var$2) => {
+    ips_Optimizer5$Mode_$callClinit();
+    jl_Enum__init_($this, var$1, var$2);
+},
+ips_Optimizer5$Mode__init_ = (var_0, var_1) => {
+    let var_2 = new ips_Optimizer5$Mode();
+    ips_Optimizer5$Mode__init_0(var_2, var_0, var_1);
+    return var_2;
+},
+ips_Optimizer5$Mode_$values = () => {
+    let var$1, var$2;
+    ips_Optimizer5$Mode_$callClinit();
+    var$1 = $rt_createArray(ips_Optimizer5$Mode, 3);
+    var$2 = var$1.data;
+    var$2[0] = ips_Optimizer5$Mode_FULL_AUTO;
+    var$2[1] = ips_Optimizer5$Mode_CUSTOM_AUTO;
+    var$2[2] = ips_Optimizer5$Mode_FULL_MANUAL;
+    return var$1;
+},
+ips_Optimizer5$Mode__clinit_ = () => {
+    ips_Optimizer5$Mode_FULL_AUTO = ips_Optimizer5$Mode__init_($rt_s(1062), 0);
+    ips_Optimizer5$Mode_CUSTOM_AUTO = ips_Optimizer5$Mode__init_($rt_s(1063), 1);
+    ips_Optimizer5$Mode_FULL_MANUAL = ips_Optimizer5$Mode__init_($rt_s(1064), 2);
+    ips_Optimizer5$Mode_$VALUES = ips_Optimizer5$Mode_$values();
 },
 jl_Long = $rt_classWithoutFields(jl_Number),
 jl_Long_TYPE = null,
 jl_Long_$callClinit = () => {
     jl_Long_$callClinit = $rt_eraseClinit(jl_Long);
     jl_Long__clinit_();
+},
+jl_Long_parseLong0 = ($s, $radix) => {
+    jl_Long_$callClinit();
+    if ($s === null)
+        $rt_throw(jl_NumberFormatException__init_0($rt_s(0)));
+    return jl_Long_parseLongImpl($s, 0, jl_String_length($s), $radix);
+},
+jl_Long_parseLongImpl = ($s, $beginIndex, $endIndex, $radix) => {
+    let $negative, var$6, $value, var$8, $maxValue, var$10, $digit, var$12, var$13, var$14, var$15;
+    jl_Long_$callClinit();
+    if ($radix >= 2 && $radix <= 36) {
+        if ($beginIndex != $endIndex) {
+            a: {
+                b: {
+                    c: {
+                        $negative = 0;
+                        switch ($s.$charAt($beginIndex)) {
+                            case 43:
+                                break c;
+                            case 45:
+                                break b;
+                            default:
+                        }
+                        var$6 = $beginIndex;
+                        break a;
+                    }
+                    var$6 = $beginIndex + 1 | 0;
+                    break a;
+                }
+                $negative = 1;
+                var$6 = $beginIndex + 1 | 0;
+            }
+            $value = Long_ZERO;
+            var$8 = Long_fromInt($radix);
+            $maxValue = Long_add(Long_fromInt(1), Long_div(Long_create(4294967295, 2147483647), var$8));
+            if (var$6 != $endIndex) {
+                while (true) {
+                    if (var$6 >= $endIndex) {
+                        if ($negative)
+                            $value = Long_neg($value);
+                        return $value;
+                    }
+                    var$10 = var$6 + 1 | 0;
+                    $digit = jl_Long_decodeDigit($s.$charAt(var$6));
+                    if ($digit < 0) {
+                        var$12 = new jl_NumberFormatException;
+                        var$13 = jl_String_valueOf($s.$subSequence($beginIndex, $endIndex));
+                        var$14 = jl_StringBuilder__init_();
+                        jl_StringBuilder_append(jl_StringBuilder_append(var$14, $rt_s(1)), var$13);
+                        jl_NumberFormatException__init_(var$12, jl_StringBuilder_toString(var$14));
+                        $rt_throw(var$12);
+                    }
+                    if ($digit >= $radix) {
+                        var$14 = new jl_NumberFormatException;
+                        var$15 = jl_String_valueOf($s.$subSequence($beginIndex, $endIndex));
+                        var$12 = jl_StringBuilder__init_();
+                        jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append0(jl_StringBuilder_append(var$12, $rt_s(2)), $radix), $rt_s(3)), var$15);
+                        jl_NumberFormatException__init_(var$14, jl_StringBuilder_toString(var$12));
+                        $rt_throw(var$14);
+                    }
+                    if (Long_gt($value, $maxValue))
+                        break;
+                    $value = Long_add(Long_mul(var$8, $value), Long_fromInt($digit));
+                    if (Long_lt($value, Long_ZERO)) {
+                        if (var$10 == $endIndex && Long_eq($value, Long_create(0, 2147483648)) && $negative)
+                            return Long_create(0, 2147483648);
+                        var$12 = new jl_NumberFormatException;
+                        var$13 = jl_String_valueOf($s.$subSequence($beginIndex, $endIndex));
+                        var$14 = jl_StringBuilder__init_();
+                        jl_StringBuilder_append(jl_StringBuilder_append(var$14, $rt_s(1065)), var$13);
+                        jl_NumberFormatException__init_(var$12, jl_StringBuilder_toString(var$14));
+                        $rt_throw(var$12);
+                    }
+                    var$6 = var$10;
+                }
+                $rt_throw(jl_NumberFormatException__init_0($rt_s(1066)));
+            }
+            $rt_throw(jl_NumberFormatException__init_2());
+        }
+        $rt_throw(jl_NumberFormatException__init_0($rt_s(7)));
+    }
+    var$13 = new jl_NumberFormatException;
+    var$14 = jl_StringBuilder__init_();
+    jl_StringBuilder_append0(jl_StringBuilder_append(var$14, $rt_s(6)), $radix);
+    jl_NumberFormatException__init_(var$13, jl_StringBuilder_toString(var$14));
+    $rt_throw(var$13);
+},
+jl_Long_parseLong = $s => {
+    jl_Long_$callClinit();
+    return jl_Long_parseLong0($s, 10);
+},
+jl_Long_decodeDigit = $c => {
+    jl_Long_$callClinit();
+    if ($c >= 48 && $c <= 57)
+        return $c - 48 | 0;
+    if ($c >= 97 && $c <= 122)
+        return ($c - 97 | 0) + 10 | 0;
+    if ($c >= 65 && $c <= 90)
+        return ($c - 65 | 0) + 10 | 0;
+    return (-1);
+},
+jl_Long_compare = (var$1, var$2) => {
+    jl_Long_$callClinit();
+    return Long_compare(var$1, var$2);
+},
+jl_Long_numberOfTrailingZeros = $i => {
+    let $n, var$3, var$4;
+    jl_Long_$callClinit();
+    if (Long_ne($i, Long_ZERO)) {
+        $n = 0;
+        var$3 = Long_shl($i, 32);
+        if (Long_ne(var$3, Long_ZERO))
+            $n = 32;
+        else
+            var$3 = $i;
+        var$4 = Long_shl(var$3, 16);
+        if (Long_eq(var$4, Long_ZERO))
+            var$4 = var$3;
+        else
+            $n = $n | 16;
+        var$3 = Long_shl(var$4, 8);
+        if (Long_eq(var$3, Long_ZERO))
+            var$3 = var$4;
+        else
+            $n = $n | 8;
+        var$4 = Long_shl(var$3, 4);
+        if (Long_eq(var$4, Long_ZERO))
+            var$4 = var$3;
+        else
+            $n = $n | 4;
+        var$3 = Long_shl(var$4, 2);
+        if (Long_eq(var$3, Long_ZERO))
+            var$3 = var$4;
+        else
+            $n = $n | 2;
+        if (Long_ne(Long_shl(var$3, 1), Long_ZERO))
+            $n = $n | 1;
+        return (64 - $n | 0) - 1 | 0;
+    }
+    return 64;
+},
+jl_Long_bitCount = $i => {
+    let var$2;
+    jl_Long_$callClinit();
+    var$2 = Long_add(Long_shru(Long_and($i, Long_create(2863311530, 2863311530)), 1), Long_and($i, Long_create(1431655765, 1431655765)));
+    var$2 = Long_add(Long_shru(Long_and(var$2, Long_create(3435973836, 3435973836)), 2), Long_and(var$2, Long_create(858993459, 858993459)));
+    var$2 = Long_add(Long_shru(Long_and(var$2, Long_create(1886417008, 1886417008)), 4), Long_and(var$2, Long_create(117901063, 117901063)));
+    var$2 = Long_add(Long_shru(Long_and(var$2, Long_create(251662080, 251662080)), 8), Long_and(var$2, Long_create(983055, 983055)));
+    var$2 = Long_add(Long_shru(Long_and(var$2, Long_create(2031616, 2031616)), 16), Long_and(var$2, Long_create(31, 31)));
+    var$2 = Long_add(Long_shru(Long_and(var$2, Long_create(0, 63)), 32), Long_and(var$2, Long_fromInt(63)));
+    return Long_lo(var$2);
+},
+jl_Long_divideUnsigned = (var$1, var$2) => {
+    return Long_udiv(var$1, var$2);
+},
+jl_Long_remainderUnsigned = (var$1, var$2) => {
+    return Long_urem(var$1, var$2);
 },
 jl_Long_compareUnsigned = (var$1, var$2) => {
     return Long_ucompare(var$1, var$2);
@@ -13678,23 +14448,23 @@ jl_Long__clinit_ = () => {
 function jur_SequenceSet$IntHash() {
     let a = this; jl_Object.call(a);
     a.$table0 = null;
-    a.$values = null;
+    a.$values0 = null;
     a.$mask = 0;
-    a.$size2 = 0;
+    a.$size3 = 0;
 }
-let jur_SequenceSet$IntHash__init_0 = ($this, $size) => {
+let jur_SequenceSet$IntHash__init_ = ($this, $size) => {
     jl_Object__init_($this);
     while ($size >= $this.$mask) {
         $this.$mask = $this.$mask << 1 | 1;
     }
     $this.$mask = $this.$mask << 1 | 1;
     $this.$table0 = $rt_createIntArray($this.$mask + 1 | 0);
-    $this.$values = $rt_createIntArray($this.$mask + 1 | 0);
-    $this.$size2 = $size;
+    $this.$values0 = $rt_createIntArray($this.$mask + 1 | 0);
+    $this.$size3 = $size;
 },
-jur_SequenceSet$IntHash__init_ = var_0 => {
+jur_SequenceSet$IntHash__init_0 = var_0 => {
     let var_1 = new jur_SequenceSet$IntHash();
-    jur_SequenceSet$IntHash__init_0(var_1, var_0);
+    jur_SequenceSet$IntHash__init_(var_1, var_0);
     return var_1;
 },
 jur_SequenceSet$IntHash_put = ($this, $key, $value) => {
@@ -13708,7 +14478,7 @@ jur_SequenceSet$IntHash_put = ($this, $key, $value) => {
         $hashCode = var$5 & $this.$mask;
     }
     $this.$table0.data[$hashCode] = $key;
-    $this.$values.data[$hashCode] = $value;
+    $this.$values0.data[$hashCode] = $value;
 },
 jur_SequenceSet$IntHash_get = ($this, $key) => {
     let $hashCode, $i, $storedKey, var$5;
@@ -13719,13 +14489,13 @@ jur_SequenceSet$IntHash_get = ($this, $key) => {
         if (!$storedKey)
             break;
         if ($storedKey == $key)
-            return $this.$values.data[$hashCode];
+            return $this.$values0.data[$hashCode];
         var$5 = $i + 1 | 0;
         $i = var$5 & $this.$mask;
         var$5 = $hashCode + $i | 0;
         $hashCode = var$5 & $this.$mask;
     }
-    return $this.$size2;
+    return $this.$size3;
 };
 function jm_BigInteger() {
     let a = this; jl_Number.call(a);
@@ -13745,7 +14515,7 @@ jm_BigInteger_$callClinit = () => {
     jm_BigInteger_$callClinit = $rt_eraseClinit(jm_BigInteger);
     jm_BigInteger__clinit_();
 },
-jm_BigInteger__init_2 = ($this, $signum, $magnitude) => {
+jm_BigInteger__init_5 = ($this, $signum, $magnitude) => {
     let var$3, var$4, var$5, $element;
     jm_BigInteger_$callClinit();
     jl_Number__init_($this);
@@ -13765,7 +14535,7 @@ jm_BigInteger__init_2 = ($this, $signum, $magnitude) => {
                             break;
                         var$5 = var$5 + 1 | 0;
                     }
-                    $rt_throw(jl_NumberFormatException__init_0($rt_s(998)));
+                    $rt_throw(jl_NumberFormatException__init_0($rt_s(1067)));
                 }
             }
             if ($magnitude.data.length) {
@@ -13781,16 +14551,16 @@ jm_BigInteger__init_2 = ($this, $signum, $magnitude) => {
             }
             return;
         }
-        $rt_throw(jl_NumberFormatException__init_0($rt_s(999)));
+        $rt_throw(jl_NumberFormatException__init_0($rt_s(1068)));
     }
     $rt_throw(jl_NullPointerException__init_());
 },
-jm_BigInteger__init_6 = (var_0, var_1) => {
+jm_BigInteger__init_1 = (var_0, var_1) => {
     let var_2 = new jm_BigInteger();
-    jm_BigInteger__init_2(var_2, var_0, var_1);
+    jm_BigInteger__init_5(var_2, var_0, var_1);
     return var_2;
 },
-jm_BigInteger__init_3 = ($this, $sign, $value) => {
+jm_BigInteger__init_6 = ($this, $sign, $value) => {
     let var$3;
     jm_BigInteger_$callClinit();
     jl_Number__init_($this);
@@ -13803,10 +14573,10 @@ jm_BigInteger__init_3 = ($this, $sign, $value) => {
 },
 jm_BigInteger__init_ = (var_0, var_1) => {
     let var_2 = new jm_BigInteger();
-    jm_BigInteger__init_3(var_2, var_0, var_1);
+    jm_BigInteger__init_6(var_2, var_0, var_1);
     return var_2;
 },
-jm_BigInteger__init_4 = ($this, $sign, $numberLength, $digits) => {
+jm_BigInteger__init_2 = ($this, $sign, $numberLength, $digits) => {
     jm_BigInteger_$callClinit();
     jl_Number__init_($this);
     $this.$firstNonzeroDigit = (-2);
@@ -13816,10 +14586,10 @@ jm_BigInteger__init_4 = ($this, $sign, $numberLength, $digits) => {
 },
 jm_BigInteger__init_0 = (var_0, var_1, var_2) => {
     let var_3 = new jm_BigInteger();
-    jm_BigInteger__init_4(var_3, var_0, var_1, var_2);
+    jm_BigInteger__init_2(var_3, var_0, var_1, var_2);
     return var_3;
 },
-jm_BigInteger__init_1 = ($this, $sign, $val) => {
+jm_BigInteger__init_4 = ($this, $sign, $val) => {
     let var$3;
     jm_BigInteger_$callClinit();
     jl_Number__init_($this);
@@ -13835,9 +14605,9 @@ jm_BigInteger__init_1 = ($this, $sign, $val) => {
         $this.$digits = $rt_createIntArrayFromData([Long_lo($val), Long_hi($val)]);
     }
 },
-jm_BigInteger__init_5 = (var_0, var_1) => {
+jm_BigInteger__init_3 = (var_0, var_1) => {
     let var_2 = new jm_BigInteger();
-    jm_BigInteger__init_1(var_2, var_0, var_1);
+    jm_BigInteger__init_4(var_2, var_0, var_1);
     return var_2;
 },
 jm_BigInteger_valueOf = $val => {
@@ -13845,10 +14615,10 @@ jm_BigInteger_valueOf = $val => {
     if (Long_ge($val, Long_ZERO)) {
         if (Long_le($val, Long_fromInt(10)))
             return jm_BigInteger_SMALL_VALUES.data[Long_lo($val)];
-        return jm_BigInteger__init_5(1, $val);
+        return jm_BigInteger__init_3(1, $val);
     }
     if (Long_ne($val, Long_fromInt(-1)))
-        return jm_BigInteger__init_5((-1), Long_neg($val));
+        return jm_BigInteger__init_3((-1), Long_neg($val));
     return jm_BigInteger_MINUS_ONE;
 },
 jm_BigInteger_toByteArray = $this => {
@@ -13927,7 +14697,7 @@ jm_BigInteger_negate = $this => {
     return !$this.$sign ? $this : jm_BigInteger__init_0( -$this.$sign | 0, $this.$numberLength, $this.$digits);
 },
 jm_BigInteger_add = ($this, $val) => {
-    return jm_Elementary_add1($this, $val);
+    return jm_Elementary_add0($this, $val);
 },
 jm_BigInteger_subtract = ($this, $val) => {
     return jm_Elementary_subtract0($this, $val);
@@ -14008,7 +14778,7 @@ jm_BigInteger_divideAndRemainder = ($this, $divisor) => {
         }
         return jm_Division_divideAndRemainderByInteger($this, $divisorDigits.data[0], $divisorSign);
     }
-    $rt_throw(jl_ArithmeticException__init_0($rt_s(1000)));
+    $rt_throw(jl_ArithmeticException__init_0($rt_s(1069)));
 },
 jm_BigInteger_cutOffLeadingZeroes = $this => {
     let var$1, var$2, var$3;
@@ -14103,6 +14873,41 @@ jl_ArithmeticException__init_0 = var_0 => {
     let var_1 = new jl_ArithmeticException();
     jl_ArithmeticException__init_(var_1, var_0);
     return var_1;
+};
+function ips_BitText$Writer() {
+    let a = this; jl_Object.call(a);
+    a.$o0 = null;
+    a.$buf0 = 0;
+    a.$n = 0;
+}
+let ips_BitText$Writer__init_ = $this => {
+    jl_Object__init_($this);
+    $this.$o0 = ji_ByteArrayOutputStream__init_();
+},
+ips_BitText$Writer__init_0 = () => {
+    let var_0 = new ips_BitText$Writer();
+    ips_BitText$Writer__init_(var_0);
+    return var_0;
+},
+ips_BitText$Writer_put = ($this, $v, $b) => {
+    $this.$buf0 = $this.$buf0 << $b | $v;
+    $this.$n = $this.$n + $b | 0;
+    while ($this.$n >= 8) {
+        $this.$n = $this.$n - 8 | 0;
+        $this.$o0.$write0(($this.$buf0 >>> $this.$n | 0) & 255);
+    }
+},
+ips_BitText$Writer_finish = $this => {
+    let $pad, $b, var$3, $a;
+    $pad = (8 - $this.$n | 0) % 8 | 0;
+    if ($this.$n > 0)
+        $this.$o0.$write0($this.$buf0 << $pad & 255);
+    $b = $this.$o0.$toByteArray();
+    var$3 = $b.data.length;
+    $a = $rt_createByteArray(var$3 + 1 | 0);
+    $a.data[0] = $pad << 24 >> 24;
+    jl_System_fastArraycopy($b, 0, $a, 1, var$3);
+    return $a;
 },
 jur_AbstractCharClass$LazyNonDigit = $rt_classWithoutFields(jur_AbstractCharClass$LazyDigit),
 jur_AbstractCharClass$LazyNonDigit__init_ = $this => {
@@ -14149,7 +14954,7 @@ ips_PpmText_train = $data => {
 ips_PpmText_symbol = ($m, $r, $wanted, $excluded) => {
     let $o, $count, $rank, $i, $rankDecoded, var$10, var$11, $node, $total, $distinct, $below, $freq, $f, $all, $t, $cum, $end;
     ips_PpmText_$callClinit();
-    ju_Arrays_fill3($excluded, 0);
+    ju_Arrays_fill2($excluded, 0);
     $o = jl_Math_min($m.$maxOrder0, $m.$seen);
     a: while (true) {
         if ($o < 0) {
@@ -14180,14 +14985,14 @@ ips_PpmText_symbol = ($m, $r, $wanted, $excluded) => {
                         }
                         $i = $i + 1 | 0;
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1001)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1070)));
                 }
                 if ($excluded.data[$wanted])
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1002)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1071)));
                 $r.$interval($rank, $rank + 1 | 0, $count);
                 return $wanted;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1003)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1072)));
         }
         b: {
             $node = ips_PpmText$Model_get($m, $o);
@@ -14223,7 +15028,7 @@ ips_PpmText_symbol = ($m, $r, $wanted, $excluded) => {
                             $i = 0;
                             while (true) {
                                 if ($i >= 256)
-                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1004)));
+                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1073)));
                                 if (!$excluded.data[$i] && $node.$f.data[$i] > 0) {
                                     $end = $cum + $node.$f.data[$i] | 0;
                                     if ($t < $end)
@@ -14253,7 +15058,11 @@ ips_PpmText_symbol = ($m, $r, $wanted, $excluded) => {
     $r.$interval($below, $below + $freq | 0, $all);
     return $wanted;
 },
-ips_PpmText_encode = ($data, $compact, $order, $profile) => {
+ips_PpmText_encode = ($data, $compact, $order) => {
+    ips_PpmText_$callClinit();
+    return ips_PpmText_encode0($data, $compact, $order, 0);
+},
+ips_PpmText_encode0 = ($data, $compact, $order, $profile) => {
     let var$5, $len, $m, var$8, $r, $excluded, var$11, $b, $s, $out, $body;
     ips_PpmText_$callClinit();
     var$5 = $data.data;
@@ -14290,7 +15099,7 @@ ips_PpmText_encode = ($data, $compact, $order, $profile) => {
         $out.$write($body, 0, $body.data.length);
         return $out.$toByteArray();
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1005)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1074)));
 },
 ips_PpmText_decode = ($input, $compact, $order) => {
     ips_PpmText_$callClinit();
@@ -14336,18 +15145,18 @@ ips_PpmText_decode0 = ($input, $compact, $order, $profile) => {
                     ips_PpmText$Model_update($m, $s);
                     $j = $j + 1 | 0;
                 }
-                if (!ju_Arrays_equals($input, ips_PpmText_encode($out, $compact, $order, $profile)))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1006)));
+                if (!ju_Arrays_equals($input, ips_PpmText_encode0($out, $compact, $order, $profile)))
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1075)));
                 return $out;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1007)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1076)));
         }
         $shift = $shift + 7 | 0;
         $i = var$10;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1007)));
-};
-let ips_PpmText_mixedDistribution = ($m, $f) => {
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1076)));
+},
+ips_PpmText_mixedDistribution = ($m, $f) => {
     let $order, $n, $distinct, var$6, var$7, var$8, $x, $weight, $i;
     ips_PpmText_$callClinit();
     ju_Arrays_fill($f, 64);
@@ -14380,7 +15189,11 @@ let ips_PpmText_mixedDistribution = ($m, $f) => {
         $order = $order + 1 | 0;
     }
 },
-ips_PpmText_mixEncode = ($data, $prior) => {
+ips_PpmText_mixEncode = ($data, $profile) => {
+    ips_PpmText_$callClinit();
+    return ips_PpmText_mixEncode0($data, ips_PpmText$NewPriors_get($profile));
+},
+ips_PpmText_mixEncode0 = ($data, $prior) => {
     let var$3, $len, $m, $r, $f, var$8, $b, $s, $total, $low, $i, var$14, $out, $body;
     ips_PpmText_$callClinit();
     var$3 = $data.data;
@@ -14418,7 +15231,7 @@ ips_PpmText_mixEncode = ($data, $prior) => {
         $out.$write($body, 0, $body.data.length);
         return $out.$toByteArray();
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1008)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1077)));
 },
 ips_PpmText_mixDecode = ($input, $profile) => {
     ips_PpmText_$callClinit();
@@ -14472,16 +15285,16 @@ ips_PpmText_mixDecode0 = ($input, $prior) => {
                     ips_PpmText$Model_update($m, $s);
                     $j = $j + 1 | 0;
                 }
-                if (!ju_Arrays_equals($input, ips_PpmText_mixEncode($out, $prior)))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1009)));
+                if (!ju_Arrays_equals($input, ips_PpmText_mixEncode0($out, $prior)))
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1078)));
                 return $out;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1010)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1079)));
         }
         $shift = $shift + 7 | 0;
         $i = var$8;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1010)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1079)));
 },
 ips_PpmText_mixedDistribution31 = ($m, $f) => {
     let $order, $n, $distinct, var$6, var$7, var$8, $x, $weight, $i, var$12;
@@ -14515,6 +15328,10 @@ ips_PpmText_mixedDistribution31 = ($m, $f) => {
         }
         $order = $order + 1 | 0;
     }
+},
+ips_PpmText_mix31Encode0 = ($data, $profile) => {
+    ips_PpmText_$callClinit();
+    return ips_PpmText_mix31Encode($data, ips_PpmText$NewPriors_get($profile));
 },
 ips_PpmText_mix31Encode = ($data, $prior) => {
     let var$3, $len, $m, $r, $f, var$8, $b, $s, $total, $low, $i, var$14, $out, $body;
@@ -14554,13 +15371,13 @@ ips_PpmText_mix31Encode = ($data, $prior) => {
         $out.$write($body, 0, $body.data.length);
         return $out.$toByteArray();
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1011)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1080)));
 },
-ips_PpmText_mix31Decode = ($input, $profile) => {
+ips_PpmText_mix31Decode0 = ($input, $profile) => {
     ips_PpmText_$callClinit();
-    return ips_PpmText_mix31Decode0($input, ips_PpmText$NewPriors_get($profile));
+    return ips_PpmText_mix31Decode($input, ips_PpmText$NewPriors_get($profile));
 },
-ips_PpmText_mix31Decode0 = ($input, $prior) => {
+ips_PpmText_mix31Decode = ($input, $prior) => {
     let $i, $len, $shift, var$6, var$7, var$8, $b, $m, $r, $f, $out, $j, var$15, $total, var$17, $x, $target, $low, $s, $s_0;
     ips_PpmText_$callClinit();
     $i = 0;
@@ -14609,15 +15426,27 @@ ips_PpmText_mix31Decode0 = ($input, $prior) => {
                     $j = $j + 1 | 0;
                 }
                 if (!ju_Arrays_equals($input, ips_PpmText_mix31Encode($out, $prior)))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1012)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1081)));
                 return $out;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1013)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1082)));
         }
         $shift = $shift + 7 | 0;
         $i = var$8;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1013)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1082)));
+},
+ips_PpmText_wordEncode = ($data, $fa) => {
+    let var$3;
+    ips_PpmText_$callClinit();
+    if (!$fa) {
+        ips_PpmText$WordPriors_$callClinit();
+        var$3 = ips_PpmText$WordPriors_EN;
+    } else {
+        ips_PpmText$WordPriors_$callClinit();
+        var$3 = ips_PpmText$WordPriors_FA;
+    }
+    return ips_PpmText_mix31Encode($data, var$3);
 },
 ips_PpmText_wordDecode = ($data, $fa) => {
     let var$3;
@@ -14629,20 +15458,20 @@ ips_PpmText_wordDecode = ($data, $fa) => {
         ips_PpmText$WordPriors_$callClinit();
         var$3 = ips_PpmText$WordPriors_FA;
     }
-    return ips_PpmText_mix31Decode0($data, var$3);
+    return ips_PpmText_mix31Decode($data, var$3);
 },
 ips_PpmText__clinit_ = () => {
-    ips_PpmText_FA2 = jl_String_join($rt_s(10), $rt_wrapArray(jl_CharSequence, [$rt_s(1014), $rt_s(1015), $rt_s(1016), $rt_s(1017), $rt_s(1018), $rt_s(1019), $rt_s(1020), $rt_s(1021), $rt_s(1022), $rt_s(1023), $rt_s(1024), $rt_s(1025), $rt_s(1026), $rt_s(1027), $rt_s(1028), $rt_s(1029), $rt_s(1030), $rt_s(1031), $rt_s(1032), $rt_s(1033), $rt_s(1034), $rt_s(1035), $rt_s(1036), $rt_s(1037), $rt_s(1038), $rt_s(1039), $rt_s(1040), $rt_s(1041), $rt_s(1042), $rt_s(1043), $rt_s(1044), $rt_s(1045), $rt_s(1046), $rt_s(1047),
-    $rt_s(1048), $rt_s(1049), $rt_s(1050)]));
-    ips_PpmText_EN2 = jl_String_join($rt_s(10), $rt_wrapArray(jl_CharSequence, [$rt_s(1051), $rt_s(1052), $rt_s(1053), $rt_s(1054), $rt_s(1055), $rt_s(1056), $rt_s(1057), $rt_s(1058), $rt_s(1059), $rt_s(1060), $rt_s(1061), $rt_s(1062), $rt_s(1063), $rt_s(1064), $rt_s(1065), $rt_s(1066), $rt_s(1067), $rt_s(1068), $rt_s(1069), $rt_s(1070), $rt_s(1071), $rt_s(1072), $rt_s(1073), $rt_s(1074), $rt_s(1075), $rt_s(1076), $rt_s(1077), $rt_s(1078), $rt_s(1079), $rt_s(1080)]));
+    ips_PpmText_FA2 = jl_String_join($rt_s(10), $rt_wrapArray(jl_CharSequence, [$rt_s(1083), $rt_s(1084), $rt_s(1085), $rt_s(1086), $rt_s(1087), $rt_s(1088), $rt_s(1089), $rt_s(1090), $rt_s(1091), $rt_s(1092), $rt_s(1093), $rt_s(1094), $rt_s(1095), $rt_s(1096), $rt_s(1097), $rt_s(1098), $rt_s(1099), $rt_s(1100), $rt_s(1101), $rt_s(1102), $rt_s(1103), $rt_s(1104), $rt_s(1105), $rt_s(1106), $rt_s(1107), $rt_s(1108), $rt_s(1109), $rt_s(1110), $rt_s(1111), $rt_s(1112), $rt_s(1113), $rt_s(1114), $rt_s(1115), $rt_s(1116),
+    $rt_s(1117), $rt_s(1118), $rt_s(1119)]));
+    ips_PpmText_EN2 = jl_String_join($rt_s(10), $rt_wrapArray(jl_CharSequence, [$rt_s(1120), $rt_s(1121), $rt_s(1122), $rt_s(1123), $rt_s(1124), $rt_s(1125), $rt_s(1126), $rt_s(1127), $rt_s(1128), $rt_s(1129), $rt_s(1130), $rt_s(1131), $rt_s(1132), $rt_s(1133), $rt_s(1134), $rt_s(1135), $rt_s(1136), $rt_s(1137), $rt_s(1138), $rt_s(1139), $rt_s(1140), $rt_s(1141), $rt_s(1142), $rt_s(1143), $rt_s(1144), $rt_s(1145), $rt_s(1146), $rt_s(1147), $rt_s(1148), $rt_s(1149)]));
 };
 function jur_AbstractCharClass$1() {
     let a = this; jur_AbstractCharClass.call(a);
     a.$val$lHS = null;
-    a.$this$025 = null;
+    a.$this$029 = null;
 }
 let jur_AbstractCharClass$1__init_ = ($this, $this$0, var$2) => {
-    $this.$this$025 = $this$0;
+    $this.$this$029 = $this$0;
     $this.$val$lHS = var$2;
     jur_AbstractCharClass__init_($this);
 },
@@ -14660,10 +15489,10 @@ function jur_AbstractCharClass$2() {
     let a = this; jur_AbstractCharClass.call(a);
     a.$val$lHS0 = null;
     a.$val$thisClass = null;
-    a.$this$016 = null;
+    a.$this$026 = null;
 }
 let jur_AbstractCharClass$2__init_ = ($this, $this$0, var$2, var$3) => {
-    $this.$this$016 = $this$0;
+    $this.$this$026 = $this$0;
     $this.$val$lHS0 = var$2;
     $this.$val$thisClass = var$3;
     jur_AbstractCharClass__init_($this);
@@ -14705,8 +15534,8 @@ jur_PossessiveCompositeQuantifierSet__init_0 = (var_0, var_1, var_2, var_3) => {
 },
 jur_PossessiveCompositeQuantifierSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     let $min, $max, $i, $shift;
-    $min = $this.$quantifier.$min0();
-    $max = $this.$quantifier.$max0();
+    $min = $this.$quantifier0.$min0();
+    $max = $this.$quantifier0.$max0();
     $i = 0;
     while (true) {
         if ($i >= $min) {
@@ -14757,10 +15586,10 @@ ips_WordText$Dict$_init_$lambda$_0_0_apply = (var$0, var$1) => {
 };
 function jur_AbstractCharClass$LazyJavaLetterOrDigit$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$027 = null;
+    this.$this$030 = null;
 }
 let jur_AbstractCharClass$LazyJavaLetterOrDigit$1__init_ = ($this, $this$0) => {
-    $this.$this$027 = $this$0;
+    $this.$this$030 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaLetterOrDigit$1__init_0 = var_0 => {
@@ -14774,10 +15603,10 @@ jur_AbstractCharClass$LazyJavaLetterOrDigit$1_contains = ($this, $ch) => {
 function jur_CharClass$18() {
     let a = this; jur_AbstractCharClass.call(a);
     a.$val$bs = null;
-    a.$this$010 = null;
+    a.$this$08 = null;
 }
 let jur_CharClass$18__init_ = ($this, $this$0, var$2) => {
-    $this.$this$010 = $this$0;
+    $this.$this$08 = $this$0;
     $this.$val$bs = var$2;
     jur_AbstractCharClass__init_($this);
 },
@@ -14825,12 +15654,12 @@ jur_PossessiveGroupQuantifierSet_matches = ($this, $stringIndex, $testString, $m
 };
 function jur_CharClass$13() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz4 = null;
-    a.$this$020 = null;
+    a.$val$clazz0 = null;
+    a.$this$014 = null;
 }
 let jur_CharClass$13__init_ = ($this, $this$0, var$2) => {
-    $this.$this$020 = $this$0;
-    $this.$val$clazz4 = var$2;
+    $this.$this$014 = $this$0;
+    $this.$val$clazz0 = var$2;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$13__init_0 = (var_0, var_1) => {
@@ -14839,16 +15668,16 @@ jur_CharClass$13__init_0 = (var_0, var_1) => {
     return var_2;
 },
 jur_CharClass$13_contains = ($this, $ch) => {
-    return $this.$val$clazz4.$contains($ch);
+    return $this.$val$clazz0.$contains($ch);
 };
 function jur_CharClass$12() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz5 = null;
-    a.$this$030 = null;
+    a.$val$clazz1 = null;
+    a.$this$032 = null;
 }
 let jur_CharClass$12__init_ = ($this, $this$0, var$2) => {
-    $this.$this$030 = $this$0;
-    $this.$val$clazz5 = var$2;
+    $this.$this$032 = $this$0;
+    $this.$val$clazz1 = var$2;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$12__init_0 = (var_0, var_1) => {
@@ -14857,20 +15686,20 @@ jur_CharClass$12__init_0 = (var_0, var_1) => {
     return var_2;
 },
 jur_CharClass$12_contains = ($this, $ch) => {
-    return $this.$val$clazz5.$contains($ch) ? 0 : 1;
+    return $this.$val$clazz1.$contains($ch) ? 0 : 1;
 };
 function jur_CharClass$11() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt4 = 0;
-    a.$val$nb2 = null;
-    a.$val$clazz8 = null;
-    a.$this$011 = null;
+    a.$val$curAlt7 = 0;
+    a.$val$nb3 = null;
+    a.$val$clazz9 = null;
+    a.$this$09 = null;
 }
 let jur_CharClass$11__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$011 = $this$0;
-    $this.$val$curAlt4 = var$2;
-    $this.$val$nb2 = var$3;
-    $this.$val$clazz8 = var$4;
+    $this.$this$09 = $this$0;
+    $this.$val$curAlt7 = var$2;
+    $this.$val$nb3 = var$3;
+    $this.$val$clazz9 = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$11__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -14879,7 +15708,7 @@ jur_CharClass$11__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$11_contains = ($this, $ch) => {
-    return !(!($this.$val$curAlt4 ^ $this.$val$nb2.$contains($ch)) && !$this.$val$clazz8.$contains($ch)) ? 1 : 0;
+    return !(!($this.$val$curAlt7 ^ $this.$val$nb3.$contains($ch)) && !$this.$val$clazz9.$contains($ch)) ? 1 : 0;
 },
 otci_Base46 = $rt_classWithoutFields(),
 otci_Base46_decodeUnsigned = $seq => {
@@ -14917,16 +15746,16 @@ otci_Base46_decodeDigit = $c => {
 };
 function jur_CharClass$10() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt6 = 0;
+    a.$val$curAlt9 = 0;
     a.$val$nb0 = null;
-    a.$val$clazz0 = null;
-    a.$this$018 = null;
+    a.$val$clazz = null;
+    a.$this$012 = null;
 }
 let jur_CharClass$10__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$018 = $this$0;
-    $this.$val$curAlt6 = var$2;
+    $this.$this$012 = $this$0;
+    $this.$val$curAlt9 = var$2;
     $this.$val$nb0 = var$3;
-    $this.$val$clazz0 = var$4;
+    $this.$val$clazz = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$10__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -14935,20 +15764,20 @@ jur_CharClass$10__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$10_contains = ($this, $ch) => {
-    return !(!($this.$val$curAlt6 ^ $this.$val$nb0.$contains($ch)) && !$this.$val$clazz0.$contains($ch)) ? 0 : 1;
+    return !(!($this.$val$curAlt9 ^ $this.$val$nb0.$contains($ch)) && !$this.$val$clazz.$contains($ch)) ? 0 : 1;
 };
 function jur_CharClass$17() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt5 = 0;
+    a.$val$curAlt8 = 0;
     a.$val$nb1 = null;
-    a.$val$clazz10 = null;
-    a.$this$015 = null;
+    a.$val$clazz3 = null;
+    a.$this$010 = null;
 }
 let jur_CharClass$17__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$015 = $this$0;
-    $this.$val$curAlt5 = var$2;
+    $this.$this$010 = $this$0;
+    $this.$val$curAlt8 = var$2;
     $this.$val$nb1 = var$3;
-    $this.$val$clazz10 = var$4;
+    $this.$val$clazz3 = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$17__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -14957,7 +15786,7 @@ jur_CharClass$17__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$17_contains = ($this, $ch) => {
-    return !($this.$val$curAlt5 ^ $this.$val$nb1.$contains($ch) && $this.$val$clazz10.$contains($ch)) ? 0 : 1;
+    return !($this.$val$curAlt8 ^ $this.$val$nb1.$contains($ch) && $this.$val$clazz3.$contains($ch)) ? 0 : 1;
 };
 function jur_UCISequenceSet() {
     jur_LeafSet.call(this);
@@ -14994,16 +15823,16 @@ jur_UCISequenceSet_accepts = ($this, $strIndex, $testString) => {
 };
 function jur_CharClass$16() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$curAlt3 = 0;
+    a.$val$curAlt6 = 0;
     a.$val$nb = null;
-    a.$val$clazz3 = null;
-    a.$this$022 = null;
+    a.$val$clazz7 = null;
+    a.$this$016 = null;
 }
 let jur_CharClass$16__init_ = ($this, $this$0, var$2, var$3, var$4) => {
-    $this.$this$022 = $this$0;
-    $this.$val$curAlt3 = var$2;
+    $this.$this$016 = $this$0;
+    $this.$val$curAlt6 = var$2;
     $this.$val$nb = var$3;
-    $this.$val$clazz3 = var$4;
+    $this.$val$clazz7 = var$4;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$16__init_0 = (var_0, var_1, var_2, var_3) => {
@@ -15012,18 +15841,18 @@ jur_CharClass$16__init_0 = (var_0, var_1, var_2, var_3) => {
     return var_4;
 },
 jur_CharClass$16_contains = ($this, $ch) => {
-    return !($this.$val$curAlt3 ^ $this.$val$nb.$contains($ch) && $this.$val$clazz3.$contains($ch)) ? 1 : 0;
+    return !($this.$val$curAlt6 ^ $this.$val$nb.$contains($ch) && $this.$val$clazz7.$contains($ch)) ? 1 : 0;
 };
 function jur_CharClass$15() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz9 = null;
-    a.$val$curAlt1 = 0;
+    a.$val$clazz10 = null;
+    a.$val$curAlt4 = 0;
     a.$this$05 = null;
 }
 let jur_CharClass$15__init_ = ($this, $this$0, var$2, var$3) => {
     $this.$this$05 = $this$0;
-    $this.$val$clazz9 = var$2;
-    $this.$val$curAlt1 = var$3;
+    $this.$val$clazz10 = var$2;
+    $this.$val$curAlt4 = var$3;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$15__init_0 = (var_0, var_1, var_2) => {
@@ -15032,14 +15861,14 @@ jur_CharClass$15__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$15_contains = ($this, $ch) => {
-    return !($this.$val$clazz9.$contains($ch) && $this.$val$curAlt1 ^ $this.$this$05.$bits.$get5($ch)) ? 0 : 1;
+    return !($this.$val$clazz10.$contains($ch) && $this.$val$curAlt4 ^ $this.$this$05.$bits.$get5($ch)) ? 0 : 1;
 };
 function jur_AbstractCharClass$LazyJavaDefined$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$024 = null;
+    this.$this$028 = null;
 }
 let jur_AbstractCharClass$LazyJavaDefined$1__init_ = ($this, $this$0) => {
-    $this.$this$024 = $this$0;
+    $this.$this$028 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaDefined$1__init_0 = var_0 => {
@@ -15053,14 +15882,14 @@ jur_AbstractCharClass$LazyJavaDefined$1_contains = ($this, $ch) => {
 otjt_Int8Array = $rt_classWithoutFields(otjt_TypedArray);
 function jur_CharClass$14() {
     let a = this; jur_AbstractCharClass.call(a);
-    a.$val$clazz2 = null;
-    a.$val$curAlt10 = 0;
+    a.$val$clazz6 = null;
+    a.$val$curAlt3 = 0;
     a.$this$03 = null;
 }
 let jur_CharClass$14__init_ = ($this, $this$0, var$2, var$3) => {
     $this.$this$03 = $this$0;
-    $this.$val$clazz2 = var$2;
-    $this.$val$curAlt10 = var$3;
+    $this.$val$clazz6 = var$2;
+    $this.$val$curAlt3 = var$3;
     jur_AbstractCharClass__init_($this);
 },
 jur_CharClass$14__init_0 = (var_0, var_1, var_2) => {
@@ -15069,66 +15898,74 @@ jur_CharClass$14__init_0 = (var_0, var_1, var_2) => {
     return var_3;
 },
 jur_CharClass$14_contains = ($this, $ch) => {
-    return !($this.$val$clazz2.$contains($ch) && $this.$val$curAlt10 ^ $this.$this$03.$bits.$get5($ch)) ? 1 : 0;
+    return !($this.$val$clazz6.$contains($ch) && $this.$val$curAlt3 ^ $this.$this$03.$bits.$get5($ch)) ? 1 : 0;
 },
 jl_StringBuilder = $rt_classWithoutFields(jl_AbstractStringBuilder),
-jl_StringBuilder__init_2 = ($this, $capacity) => {
+jl_StringBuilder__init_1 = ($this, $capacity) => {
     jl_AbstractStringBuilder__init_($this, $capacity);
 },
 jl_StringBuilder__init_0 = var_0 => {
     let var_1 = new jl_StringBuilder();
-    jl_StringBuilder__init_2(var_1, var_0);
+    jl_StringBuilder__init_1(var_1, var_0);
     return var_1;
 },
-jl_StringBuilder__init_1 = $this => {
+jl_StringBuilder__init_2 = $this => {
     jl_AbstractStringBuilder__init_0($this);
 },
 jl_StringBuilder__init_ = () => {
     let var_0 = new jl_StringBuilder();
-    jl_StringBuilder__init_1(var_0);
+    jl_StringBuilder__init_2(var_0);
     return var_0;
 },
 jl_StringBuilder_append = ($this, $obj) => {
-    jl_AbstractStringBuilder_append5($this, $obj);
+    jl_AbstractStringBuilder_append3($this, $obj);
     return $this;
 },
 jl_StringBuilder_append3 = ($this, $string) => {
-    jl_AbstractStringBuilder_append2($this, $string);
+    jl_AbstractStringBuilder_append4($this, $string);
     return $this;
 },
 jl_StringBuilder_append0 = ($this, $value) => {
-    jl_AbstractStringBuilder_append3($this, $value);
+    jl_AbstractStringBuilder_append2($this, $value);
+    return $this;
+},
+jl_StringBuilder_append6 = ($this, $value) => {
+    jl_AbstractStringBuilder_append6($this, $value);
     return $this;
 },
 jl_StringBuilder_append2 = ($this, $value) => {
-    jl_AbstractStringBuilder_append4($this, $value);
+    jl_AbstractStringBuilder_append5($this, $value);
     return $this;
 },
 jl_StringBuilder_append1 = ($this, $c) => {
-    jl_AbstractStringBuilder_append1($this, $c);
+    jl_AbstractStringBuilder_append($this, $c);
     return $this;
 },
 jl_StringBuilder_append4 = ($this, $chars, $offset, $len) => {
-    jl_AbstractStringBuilder_append0($this, $chars, $offset, $len);
+    jl_AbstractStringBuilder_append1($this, $chars, $offset, $len);
     return $this;
 },
-jl_StringBuilder_append6 = ($this, $chars) => {
-    jl_AbstractStringBuilder_append($this, $chars);
+jl_StringBuilder_append7 = ($this, $chars) => {
+    jl_AbstractStringBuilder_append0($this, $chars);
     return $this;
 },
-jl_StringBuilder_insert3 = ($this, $target, $value) => {
-    jl_AbstractStringBuilder_insert1($this, $target, $value);
+jl_StringBuilder_insert0 = ($this, $target, $value) => {
+    jl_AbstractStringBuilder_insert2($this, $target, $value);
     return $this;
 },
-jl_StringBuilder_insert2 = ($this, $index, $chars, $offset, $len) => {
+jl_StringBuilder_insert8 = ($this, $target, $value) => {
+    jl_AbstractStringBuilder_insert3($this, $target, $value);
+    return $this;
+},
+jl_StringBuilder_insert7 = ($this, $index, $chars, $offset, $len) => {
     jl_AbstractStringBuilder_insert($this, $index, $chars, $offset, $len);
     return $this;
 },
-jl_StringBuilder_insert5 = ($this, $index, $obj) => {
-    jl_AbstractStringBuilder_insert3($this, $index, $obj);
+jl_StringBuilder_insert9 = ($this, $index, $obj) => {
+    jl_AbstractStringBuilder_insert1($this, $index, $obj);
     return $this;
 },
-jl_StringBuilder_insert1 = ($this, $index, $c) => {
+jl_StringBuilder_insert6 = ($this, $index, $c) => {
     jl_AbstractStringBuilder_insert0($this, $index, $c);
     return $this;
 },
@@ -15140,18 +15977,18 @@ jl_StringBuilder_deleteCharAt = ($this, $index) => {
     jl_AbstractStringBuilder_deleteCharAt($this, $index);
     return $this;
 },
-jl_StringBuilder_insert7 = ($this, $index, $string) => {
-    jl_AbstractStringBuilder_insert2($this, $index, $string);
+jl_StringBuilder_insert3 = ($this, $index, $string) => {
+    jl_AbstractStringBuilder_insert4($this, $index, $string);
     return $this;
 },
 jl_StringBuilder_setCharAt = ($this, var$1, var$2) => {
     jl_AbstractStringBuilder_setCharAt($this, var$1, var$2);
 },
-jl_StringBuilder_insert6 = ($this, var$1, var$2, var$3, var$4) => {
-    return $this.$insert7(var$1, var$2, var$3, var$4);
+jl_StringBuilder_insert2 = ($this, var$1, var$2, var$3, var$4) => {
+    return $this.$insert9(var$1, var$2, var$3, var$4);
 },
 jl_StringBuilder_append5 = ($this, var$1, var$2, var$3) => {
-    return $this.$append16(var$1, var$2, var$3);
+    return $this.$append17(var$1, var$2, var$3);
 },
 jl_StringBuilder_length = $this => {
     return jl_AbstractStringBuilder_length($this);
@@ -15162,17 +15999,20 @@ jl_StringBuilder_toString = $this => {
 jl_StringBuilder_ensureCapacity = ($this, var$1) => {
     jl_AbstractStringBuilder_ensureCapacity($this, var$1);
 },
-jl_StringBuilder_insert0 = ($this, var$1, var$2) => {
-    return $this.$insert8(var$1, var$2);
-},
-jl_StringBuilder_insert = ($this, var$1, var$2) => {
-    return $this.$insert9(var$1, var$2);
-},
-jl_StringBuilder_insert4 = ($this, var$1, var$2) => {
+jl_StringBuilder_insert5 = ($this, var$1, var$2) => {
     return $this.$insert10(var$1, var$2);
 },
-jl_StringBuilder_insert8 = ($this, var$1, var$2) => {
+jl_StringBuilder_insert4 = ($this, var$1, var$2) => {
     return $this.$insert11(var$1, var$2);
+},
+jl_StringBuilder_insert1 = ($this, var$1, var$2) => {
+    return $this.$insert12(var$1, var$2);
+},
+jl_StringBuilder_insert = ($this, var$1, var$2) => {
+    return $this.$insert13(var$1, var$2);
+},
+jl_StringBuilder_insert10 = ($this, var$1, var$2) => {
+    return $this.$insert14(var$1, var$2);
 };
 function jur_CompositeRangeSet() {
     let a = this; jur_JointSet.call(a);
@@ -15310,6 +16150,456 @@ ips_Codec_$callClinit = () => {
     ips_Codec_$callClinit = $rt_eraseClinit(ips_Codec);
     ips_Codec__clinit_();
 },
+ips_Codec_candidates = ($text, $limit, $sink) => {
+    let $raw, var$5, var$6, $compact, $options, var$9, var$10, var$11, $i, $i_0, $mapped, var$15, $more, var$17, var$18, $order, $c, $profile, $c_0, $input, $candidate, $fa, $tokens, $id;
+    ips_Codec_$callClinit();
+    $raw = ips_Codec_strictUtf8($text);
+    var$5 = $raw.data;
+    var$6 = var$5.length;
+    if (var$6 <= 100000) {
+        $sink.$accept(0, $raw);
+        $compact = ips_Compact_encode($raw);
+        var$5 = $compact.data;
+        $options = $rt_createArray($rt_arraycls($rt_bytecls), 11);
+        var$9 = $options.data;
+        var$9[0] = ips_Codec_deflate($raw, null);
+        var$9[1] = ips_Codec_deflate($raw, ips_Codec_DICT);
+        var$9[2] = ips_Codec_phrases($raw);
+        var$9[3] = $compact;
+        var$10 = var$5.length;
+        var$11 = $rt_compare(var$10, 100000);
+        var$9[4] = var$11 > 0 ? $raw : ips_Codec_deflate($compact, null);
+        var$9[5] = ips_Codec_deflate($raw, ips_Compact_dictionary());
+        var$9[6] = ips_BitText_encode($raw, 0);
+        var$9[7] = ips_BitText_encode($raw, 1);
+        var$9[8] = ips_BitText_encode($raw, 2);
+        var$9[9] = ips_ArithmeticText_encode0($raw);
+        var$9[10] = var$11 > 0 ? $raw : ips_ArithmeticText_encode0($compact);
+        $i = 0;
+        while ($i < var$9.length) {
+            $i_0 = $i + 1 | 0;
+            if (!(!($i_0 != 5 && $i_0 != 11) && var$11 > 0))
+                $sink.$accept($i_0, var$9[$i]);
+            $i = $i_0;
+        }
+        a: {
+            $mapped = ips_Codec_map($raw);
+            var$5 = $mapped.data;
+            var$15 = var$5.length;
+            if (var$15 <= 100000) {
+                $more = $rt_createArray($rt_arraycls($rt_bytecls), 4);
+                var$5 = $more.data;
+                var$5[0] = $mapped;
+                var$5[1] = ips_Codec_deflate($mapped, null);
+                var$5[2] = ips_Codec_deflate($mapped, ips_Codec_MAPPED_DICT);
+                var$5[3] = ips_ArithmeticText_encode($mapped, 1);
+                $i = 0;
+                while (true) {
+                    if ($i >= var$5.length)
+                        break a;
+                    $sink.$accept(12 + $i | 0, var$5[$i]);
+                    $i = $i + 1 | 0;
+                }
+            }
+        }
+        b: {
+            var$17 = $rt_compare(var$6, 4);
+            if (var$17 >= 0 && var$6 <= 8192) {
+                c: {
+                    var$18 = $rt_compare(var$15, 8192);
+                    if (var$18 <= 0) {
+                        $order = 1;
+                        while (true) {
+                            if ($order > 2)
+                                break c;
+                            $c = ips_PpmText_encode($mapped, 0, $order);
+                            $sink.$accept(15 + $order | 0, $c);
+                            $order = $order + 1 | 0;
+                        }
+                    }
+                }
+                d: {
+                    var$10 = $rt_compare(var$10, 8192);
+                    if (var$10 <= 0) {
+                        $order = 1;
+                        while (true) {
+                            if ($order > 2)
+                                break d;
+                            $c = ips_PpmText_encode($compact, 1, $order);
+                            $sink.$accept(17 + $order | 0, $c);
+                            $order = $order + 1 | 0;
+                        }
+                    }
+                }
+                e: {
+                    if (var$18 <= 0) {
+                        var$5 = $rt_createIntArray(2).data;
+                        var$5[0] = 0;
+                        var$5[1] = 3;
+                        var$18 = var$5.length;
+                        var$11 = 0;
+                        while (true) {
+                            if (var$11 >= var$18)
+                                break e;
+                            $order = var$5[var$11];
+                            $c = ips_PpmText_encode($mapped, 0, $order);
+                            $sink.$accept($order ? 21 : 20, $c);
+                            var$11 = var$11 + 1 | 0;
+                        }
+                    }
+                }
+                if (var$10 <= 0) {
+                    var$5 = $rt_createIntArray(2).data;
+                    var$5[0] = 0;
+                    var$5[1] = 3;
+                    var$18 = var$5.length;
+                    var$10 = 0;
+                    while (true) {
+                        if (var$10 >= var$18)
+                            break b;
+                        $order = var$5[var$10];
+                        $c = ips_PpmText_encode($compact, 1, $order);
+                        $sink.$accept($order ? 23 : 22, $c);
+                        var$10 = var$10 + 1 | 0;
+                    }
+                }
+            }
+        }
+        f: {
+            if ($limit > 24 && var$17 >= 0 && var$6 <= 4096) {
+                $profile = 1;
+                while (true) {
+                    if ($profile > 4)
+                        break f;
+                    $c_0 = $profile < 3 ? 0 : 1;
+                    $input = !$c_0 ? $mapped : $compact;
+                    if ($input.data.length <= 4096) {
+                        $candidate = ips_PpmText_encode0($input, $c_0, !$c_0 ? 3 : 2, $profile);
+                        $sink.$accept(23 + $profile | 0, $candidate);
+                    }
+                    $profile = $profile + 1 | 0;
+                }
+            }
+        }
+        g: {
+            if ($limit > 28 && var$17 >= 0 && var$6 <= 4096) {
+                $profile = 1;
+                while (true) {
+                    if ($profile > 4)
+                        break g;
+                    $input = $profile < 3 ? $mapped : $compact;
+                    if ($input.data.length <= 4096) {
+                        $candidate = ips_PpmText_mixEncode($input, $profile);
+                        $sink.$accept(27 + $profile | 0, $candidate);
+                    }
+                    $profile = $profile + 1 | 0;
+                }
+            }
+        }
+        h: {
+            if ($limit > 32 && var$17 >= 0 && var$6 <= 4096) {
+                $profile = 1;
+                while (true) {
+                    if ($profile > 4)
+                        break h;
+                    $input = $profile < 3 ? $mapped : $compact;
+                    if ($input.data.length <= 4096) {
+                        $candidate = ips_PpmText_mix31Encode0($input, $profile);
+                        $sink.$accept(31 + $profile | 0, $candidate);
+                    }
+                    $profile = $profile + 1 | 0;
+                }
+            }
+        }
+        i: {
+            if ($limit > 36 && var$17 >= 0 && var$6 <= 4096) {
+                $profile = 0;
+                while (true) {
+                    if ($profile >= 2)
+                        break i;
+                    $fa = $profile ? 0 : 1;
+                    $tokens = ips_WordText_encode($raw, $fa);
+                    var$5 = $tokens.data;
+                    $sink.$accept(36 + $profile | 0, $tokens);
+                    if (var$5.length <= 4096) {
+                        $candidate = ips_PpmText_wordEncode($tokens, $fa);
+                        $sink.$accept(38 + $profile | 0, $candidate);
+                    }
+                    $profile = $profile + 1 | 0;
+                }
+            }
+        }
+        j: {
+            if ($limit >= 42 && var$15 <= 4096 && var$17 >= 0) {
+                $id = 40;
+                while (true) {
+                    if ($id > 41)
+                        break j;
+                    $sink.$accept($id, ips_SparseKnModel_encode(ips_V4Models_get($id), $mapped));
+                    $id = $id + 1 | 0;
+                }
+            }
+        }
+        return;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1150)));
+},
+ips_Codec_manualPack = ($text, $m) => {
+    let $raw, var$4, $c, $a, var$7, var$8, var$9, $t;
+    ips_Codec_$callClinit();
+    $raw = ips_Codec_strictUtf8($text);
+    var$4 = $raw.data.length;
+    if (var$4 <= 100000 && $m >= 0 && $m <= 41) {
+        if ($m) {
+            a: {
+                b: {
+                    c: {
+                        $c = null;
+                        $a = null;
+                        if ($m == 4)
+                            break c;
+                        if ($m == 5)
+                            break c;
+                        if ($m == 11)
+                            break c;
+                        if ($m == 18)
+                            break c;
+                        if ($m == 19)
+                            break c;
+                        if ($m == 22)
+                            break c;
+                        if ($m == 23)
+                            break c;
+                        if ($m == 26)
+                            break c;
+                        if ($m == 27)
+                            break c;
+                        if ($m == 30)
+                            break c;
+                        if ($m == 31)
+                            break c;
+                        if ($m == 34)
+                            break c;
+                        if ($m != 35)
+                            break b;
+                    }
+                    var$7 = ips_Compact_encode($raw);
+                    break a;
+                }
+                var$7 = $c;
+            }
+            var$8 = !(!($m >= 12 && $m <= 35 && var$7 === null) && $m < 40) ? ips_Codec_map($raw) : $a;
+            d: {
+                if (!(var$7 !== null && var$7.data.length > 100000)) {
+                    if (var$8 === null)
+                        break d;
+                    if (var$8.data.length <= 100000)
+                        break d;
+                }
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1151)));
+            }
+            var$9 = $rt_compare($m, 16);
+            if (var$9 >= 0 && $m < 40 && !(var$4 >= 4 && var$4 <= ($m >= 24 ? 4096 : 8192)))
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1151)));
+            if (var$9 >= 0 && $m < 36 && (var$7 === null ? var$8.data.length : var$7.data.length) > ($m >= 24 ? 4096 : 8192))
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1151)));
+            e: {
+                f: {
+                    g: {
+                        h: {
+                            i: {
+                                j: {
+                                    k: {
+                                        l: {
+                                            m: {
+                                                n: {
+                                                    o: {
+                                                        p: {
+                                                            q: {
+                                                                r: {
+                                                                    s: {
+                                                                        t: {
+                                                                            u: {
+                                                                                v: {
+                                                                                    w: {
+                                                                                        x: {
+                                                                                            y: {
+                                                                                                z: {
+                                                                                                    ba: {
+                                                                                                        switch ($m) {
+                                                                                                            case 1:
+                                                                                                                break w;
+                                                                                                            case 2:
+                                                                                                                break v;
+                                                                                                            case 3:
+                                                                                                                break ba;
+                                                                                                            case 4:
+                                                                                                                break e;
+                                                                                                            case 5:
+                                                                                                                break u;
+                                                                                                            case 6:
+                                                                                                                break t;
+                                                                                                            case 7:
+                                                                                                            case 8:
+                                                                                                            case 9:
+                                                                                                                break p;
+                                                                                                            case 10:
+                                                                                                                break z;
+                                                                                                            case 11:
+                                                                                                                break y;
+                                                                                                            case 12:
+                                                                                                                break x;
+                                                                                                            case 13:
+                                                                                                                break s;
+                                                                                                            case 14:
+                                                                                                                break r;
+                                                                                                            case 15:
+                                                                                                                break q;
+                                                                                                            case 16:
+                                                                                                            case 17:
+                                                                                                                break o;
+                                                                                                            case 18:
+                                                                                                            case 19:
+                                                                                                                break n;
+                                                                                                            case 20:
+                                                                                                            case 21:
+                                                                                                                break k;
+                                                                                                            case 22:
+                                                                                                            case 23:
+                                                                                                                break j;
+                                                                                                            case 24:
+                                                                                                            case 25:
+                                                                                                            case 26:
+                                                                                                            case 27:
+                                                                                                                break f;
+                                                                                                            case 28:
+                                                                                                            case 29:
+                                                                                                            case 30:
+                                                                                                            case 31:
+                                                                                                                break i;
+                                                                                                            case 32:
+                                                                                                            case 33:
+                                                                                                            case 34:
+                                                                                                            case 35:
+                                                                                                                break h;
+                                                                                                            case 36:
+                                                                                                            case 37:
+                                                                                                                break l;
+                                                                                                            case 38:
+                                                                                                            case 39:
+                                                                                                                break g;
+                                                                                                            case 40:
+                                                                                                            case 41:
+                                                                                                                break m;
+                                                                                                            default:
+                                                                                                        }
+                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1152)));
+                                                                                                    }
+                                                                                                    var$7 = ips_Codec_phrases($raw);
+                                                                                                    break e;
+                                                                                                }
+                                                                                                var$7 = ips_ArithmeticText_encode0($raw);
+                                                                                                break e;
+                                                                                            }
+                                                                                            var$7 = ips_ArithmeticText_encode0(var$7);
+                                                                                            break e;
+                                                                                        }
+                                                                                        var$7 = var$8;
+                                                                                        break e;
+                                                                                    }
+                                                                                    var$7 = ips_Codec_deflate($raw, null);
+                                                                                    break e;
+                                                                                }
+                                                                                var$7 = ips_Codec_deflate($raw, ips_Codec_DICT);
+                                                                                break e;
+                                                                            }
+                                                                            var$7 = ips_Codec_deflate(var$7, null);
+                                                                            break e;
+                                                                        }
+                                                                        var$7 = ips_Codec_deflate($raw, ips_Compact_dictionary());
+                                                                        break e;
+                                                                    }
+                                                                    var$7 = ips_Codec_deflate(var$8, null);
+                                                                    break e;
+                                                                }
+                                                                var$7 = ips_Codec_deflate(var$8, ips_Codec_MAPPED_DICT);
+                                                                break e;
+                                                            }
+                                                            var$7 = ips_ArithmeticText_encode(var$8, 1);
+                                                            break e;
+                                                        }
+                                                        var$7 = ips_BitText_encode($raw, $m - 7 | 0);
+                                                        break e;
+                                                    }
+                                                    var$7 = ips_PpmText_encode(var$8, 0, $m - 15 | 0);
+                                                    break e;
+                                                }
+                                                var$7 = ips_PpmText_encode(var$7, 1, $m - 17 | 0);
+                                                break e;
+                                            }
+                                            if (var$4 >= 4 && var$8.data.length <= 4096) {
+                                                var$7 = ips_SparseKnModel_encode(ips_V4Models_get($m), var$8);
+                                                break e;
+                                            }
+                                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1151)));
+                                        }
+                                        var$7 = ips_WordText_encode($raw, $m != 36 ? 0 : 1);
+                                        break e;
+                                    }
+                                    var$7 = ips_PpmText_encode(var$8, 0, $m != 20 ? 3 : 0);
+                                    break e;
+                                }
+                                var$7 = ips_PpmText_encode(var$7, 1, $m != 22 ? 3 : 0);
+                                break e;
+                            }
+                            if (var$7 !== null)
+                                var$8 = var$7;
+                            var$7 = ips_PpmText_mixEncode(var$8, $m - 27 | 0);
+                            break e;
+                        }
+                        if (var$7 !== null)
+                            var$8 = var$7;
+                        var$7 = ips_PpmText_mix31Encode0(var$8, $m - 31 | 0);
+                        break e;
+                    }
+                    var$9 = $rt_compare($m, 38);
+                    $t = ips_WordText_encode($raw, var$9 ? 0 : 1);
+                    if ($t.data.length <= 4096) {
+                        var$7 = ips_PpmText_wordEncode($t, var$9 ? 0 : 1);
+                        break e;
+                    }
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1151)));
+                }
+                if (var$7 !== null)
+                    var$8 = var$7;
+                var$7 = ips_PpmText_encode0(var$8, var$7 === null ? 0 : 1, var$7 === null ? 3 : 2, $m - 23 | 0);
+            }
+            if (var$7.data.length > 100000)
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1153)));
+            return ips_Codec$Packed__init_($m, var$7);
+        }
+        return ips_Codec$Packed__init_($m, $raw);
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1152)));
+},
+ips_Codec_methodName = $id => {
+    ips_Codec_$callClinit();
+    return ips_Codec$Packed_methodName(ips_Codec$Packed__init_($id, $rt_createByteArray(0)));
+},
+ips_Codec_wireChars = ($method, $length, $persian, $secure, $legacy) => {
+    let $n, $a;
+    ips_Codec_$callClinit();
+    $n = $length + (!$secure ? 1 : 29) | 0;
+    if (!$persian) {
+        if (!($method >= 32 && $method < 40))
+            $n = $n - 1 | 0;
+        return (1 + (($n / 8 | 0) * 10 | 0) | 0) + ips_Codec_TAIL85.data[$n % 8 | 0] | 0;
+    }
+    $a = (($n * 8 | 0) + 4 | 0) / 5 | 0;
+    if (!$legacy)
+        $a = jl_Math_min($a, (1 + (($n / 16 | 0) * 24 | 0) | 0) + ips_Codec_TAIL42.data[$n % 16 | 0] | 0);
+    return $a;
+},
 ips_Codec_map = $raw => {
     let $text, $o, $i, $cp, $ix, $b, var$8, var$9, var$10, $v;
     ips_Codec_$callClinit();
@@ -15322,7 +16612,7 @@ ips_Codec_map = $raw => {
         a: {
             $cp = jl_String_codePointAt($text, $i);
             $i = $i + jl_Character_charCount($cp) | 0;
-            $ix = jl_String_indexOf($rt_s(1081), $cp);
+            $ix = jl_String_indexOf($rt_s(1154), $cp);
             if ($cp < 128)
                 $o.$write0($cp);
             else if ($ix >= 0)
@@ -15361,26 +16651,159 @@ ips_Codec_unmap = $data => {
         else if ($v == 255) {
             $i = $i + 1 | 0;
             if ($i >= var$5)
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1082)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1155)));
             $o.$write0(var$4[$i] & 255);
         } else {
             var$7 = $v - 128 | 0;
-            if (var$7 >= jl_String_length($rt_s(1081)))
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1083)));
-            var$8 = jl_String_valueOf0(jl_String_charAt($rt_s(1081), var$7));
+            if (var$7 >= jl_String_length($rt_s(1154)))
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1156)));
+            var$8 = jl_String_valueOf0(jl_String_charAt($rt_s(1154), var$7));
             jnc_StandardCharsets_$callClinit();
             $b = jl_String_getBytes(var$8, jnc_StandardCharsets_UTF_8);
             $o.$write($b, 0, $b.data.length);
         }
         if ($o.$size() > 100000)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(978)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1032)));
         $i = $i + 1 | 0;
     }
     return $o.$toByteArray();
 },
+ips_Codec_deflate = ($raw, $dict) => {
+    ips_Codec_$callClinit();
+    return ips_BrowserDeflate_deflate($raw, $dict);
+},
 ips_Codec_inflate = ($data, $dict) => {
     ips_Codec_$callClinit();
     return ips_WebRawInflate_inflate($data, $dict, 100000);
+},
+ips_Codec_phrases = $raw => {
+    let var$2, $n, $cost, $choice, $i, $out, $c, $len, $high, $j, var$12, $h, $best, $ch, var$16, var$17, $t, $p, var$20, var$21, var$22;
+    ips_Codec_$callClinit();
+    var$2 = $raw.data;
+    $n = var$2.length;
+    $cost = $rt_createIntArray($n + 1 | 0);
+    $choice = $rt_createIntArray($n);
+    $i = $n - 1 | 0;
+    while (true) {
+        if ($i < 0) {
+            $out = ji_ByteArrayOutputStream__init_();
+            $i = 0;
+            while ($i < $n) {
+                $c = $choice.data[$i];
+                if ($c != 255) {
+                    if ($c <= 0) {
+                        $len =  -$c | 0;
+                        $out.$write0(0);
+                        $out.$write0($len);
+                        $out.$write($raw, $i, $len);
+                        $i = $i + $len | 0;
+                    } else {
+                        $out.$write0($c);
+                        $i = $i + ips_Codec_TOKENS.data[$c - 1 | 0].data.length | 0;
+                    }
+                } else {
+                    $out.$write0(255);
+                    $high = (-1);
+                    $j = 0;
+                    while ($j < 36) {
+                        var$12 = $i + $j | 0;
+                        if (var$2[var$12] != 45) {
+                            $h = ips_Codec_hex(var$2[var$12]);
+                            if ($high < 0)
+                                $high = $h;
+                            else {
+                                $out.$write0($high << 4 | $h);
+                                $high = (-1);
+                            }
+                        }
+                        $j = $j + 1 | 0;
+                    }
+                    $i = $i + 36 | 0;
+                }
+            }
+            return $out.$toByteArray();
+        }
+        if (!($i & 1023) && (jl_Thread_currentThread()).$isInterrupted())
+            break;
+        $best = 2147483647;
+        $ch = 0;
+        $len = 1;
+        while (true) {
+            var$16 = $n - $i | 0;
+            if ($len > jl_Math_min(255, var$16))
+                break;
+            var$17 = $cost.data;
+            $c = (2 + $len | 0) + var$17[$i + $len | 0] | 0;
+            if ($c < $best) {
+                $ch =  -$len | 0;
+                $best = $c;
+            }
+            $len = $len + 1 | 0;
+        }
+        $t = 0;
+        while ($t < ips_Codec_TOKENS.data.length) {
+            $p = ips_Codec_TOKENS.data[$t];
+            var$17 = $p.data;
+            var$20 = var$17.length;
+            if (var$20 <= var$16 && var$17[0] == var$2[$i]) {
+                $j = 1;
+                while (true) {
+                    var$12 = $rt_compare($j, var$20);
+                    if (var$12 >= 0)
+                        break;
+                    if (var$17[$j] != var$2[$i + $j | 0])
+                        break;
+                    $j = $j + 1 | 0;
+                }
+                if (!var$12) {
+                    var$17 = $cost.data;
+                    var$21 = $i + $j | 0;
+                    if ((1 + var$17[var$21] | 0) < $best) {
+                        $best = 1 + var$17[var$21] | 0;
+                        $ch = $t + 1 | 0;
+                    }
+                }
+            }
+            $t = $t + 1 | 0;
+        }
+        var$12 = $i + 36 | 0;
+        if (var$12 <= $n && ips_Codec_isUuid($raw, $i)) {
+            var$17 = $cost.data;
+            if ((17 + var$17[var$12] | 0) < $best) {
+                $best = 17 + var$17[var$12] | 0;
+                $ch = 255;
+            }
+        }
+        var$22 = $choice.data;
+        $cost.data[$i] = $best;
+        var$22[$i] = $ch;
+        $i = $i + (-1) | 0;
+    }
+    $rt_throw(juc_CancellationException__init_());
+},
+ips_Codec_hex = $b => {
+    ips_Codec_$callClinit();
+    return $b >= 48 && $b <= 57 ? $b - 48 | 0 : !($b >= 97 && $b <= 102) ? (-1) : ($b - 97 | 0) + 10 | 0;
+},
+ips_Codec_isUuid = ($data, $at) => {
+    let $j, $b;
+    ips_Codec_$callClinit();
+    $j = 0;
+    while ($j < 36) {
+        a: {
+            $b = $data.data[$at + $j | 0];
+            if ($j != 8 && $j != 13 && $j != 18 && $j != 23) {
+                if (ips_Codec_hex($b) >= 0)
+                    break a;
+                else
+                    return 0;
+            }
+            if ($b != 45)
+                return 0;
+        }
+        $j = $j + 1 | 0;
+    }
+    return 1;
 },
 ips_Codec_unphrases = $data => {
     let $out, $i, var$4, var$5, var$6, $t, var$8, $n, $p, $u, $j, $b, var$14;
@@ -15398,7 +16821,7 @@ ips_Codec_unphrases = $data => {
                 $t = var$4[$i] & 255;
                 if (!$t) {
                     if (var$6 == var$5)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(976)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1030)));
                     var$8 = var$6 + 1 | 0;
                     $n = var$4[var$6] & 255;
                     if (!$n)
@@ -15411,13 +16834,13 @@ ips_Codec_unphrases = $data => {
                     $i = var$8 + $n | 0;
                 } else if ($t != 255) {
                     if ($t > ips_Codec_TOKENS.data.length)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(977)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1031)));
                     $p = ips_Codec_TOKENS.data[$t - 1 | 0];
                     var$4 = $p.data;
                     var$8 = $out.$size();
                     var$5 = var$4.length;
                     if ((var$8 + var$5 | 0) > 100000)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(978)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1032)));
                     $out.$write($p, 0, var$5);
                     $i = var$6;
                 } else {
@@ -15445,9 +16868,33 @@ ips_Codec_unphrases = $data => {
             }
             return $out.$toByteArray();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(979)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1033)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(980)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1034)));
+},
+ips_Codec_strictUtf8 = $text => {
+    let var$2, $b, $a, $ex, $$je;
+    ips_Codec_$callClinit();
+    if (jl_String_length($text) <= 100000) {
+        try {
+            jnc_StandardCharsets_$callClinit();
+            var$2 = jnc_StandardCharsets_UTF_8.$newEncoder();
+            jnc_CodingErrorAction_$callClinit();
+            $b = jnc_CharsetEncoder_encode0(jnc_CharsetEncoder_onUnmappableCharacter(jnc_CharsetEncoder_onMalformedInput(var$2, jnc_CodingErrorAction_REPORT), jnc_CodingErrorAction_REPORT), jn_CharBuffer_wrap1($text));
+            $a = $rt_createByteArray(jn_Buffer_remaining($b));
+            $b.$get7($a);
+        } catch ($$e) {
+            $$je = $rt_wrapException($$e);
+            if ($$je instanceof jnc_CharacterCodingException) {
+                $ex = $$je;
+                $rt_throw(jl_IllegalArgumentException__init_4($rt_s(1157), $ex));
+            } else {
+                throw $$e;
+            }
+        }
+        return $a;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1158)));
 },
 ips_Codec_plainHeader = $m => {
     ips_Codec_$callClinit();
@@ -15456,6 +16903,44 @@ ips_Codec_plainHeader = $m => {
 ips_Codec_secureHeader = $m => {
     ips_Codec_$callClinit();
     return (128 | $m) << 24 >> 24;
+},
+ips_Codec_densePacked = $p => {
+    ips_Codec_$callClinit();
+    if ($p.$method < 40) {
+        if ($p.$method < 32)
+            return (((jl_StringBuilder__init_()).$append0($p.$method >= 28 ? jl_String_charAt($rt_s(1159), $p.$method - 28 | 0) : $p.$method < 16 ? jl_String_charAt($rt_s(1160), $p.$method) : jl_String_charAt($rt_s(1161), $p.$method - 16 | 0))).$append3(ips_Codec_base85($p.$data0))).$toString();
+        return (((jl_StringBuilder__init_()).$append3($rt_s(1043))).$append3(ips_Codec_base85(ips_Codec_frame($p)))).$toString();
+    }
+    return (((jl_StringBuilder__init_()).$append0(jl_String_charAt($rt_s(1162), $p.$method - 40 | 0))).$append3(ips_Codec_base85($p.$data0))).$toString();
+},
+ips_Codec_base85 = $bytes => {
+    let $out, $i, var$4, $n, $digits, $v, $buf, $j, var$10, $qr, var$12;
+    ips_Codec_$callClinit();
+    $out = jl_StringBuilder__init_();
+    $i = 0;
+    while (true) {
+        var$4 = $bytes.data.length;
+        if ($i >= var$4)
+            break;
+        $n = jl_Math_min(8, var$4 - $i | 0);
+        $digits = ips_Codec_TAIL85.data[$n];
+        $v = jm_BigInteger__init_1(1, ju_Arrays_copyOfRange($bytes, $i, $i + $n | 0));
+        $buf = $rt_createCharArray($digits);
+        $j = $digits - 1 | 0;
+        while ($j >= 0) {
+            var$10 = $buf.data;
+            $qr = $v.$divideAndRemainder(ips_Codec_RADIX85);
+            var$12 = $qr.data;
+            var$10[$j] = jl_String_charAt($rt_s(1163), var$12[1].$intValue());
+            $v = var$12[0];
+            $j = $j + (-1) | 0;
+        }
+        if ($v.$signum())
+            $rt_throw(jl_IllegalStateException__init_($rt_s(1164)));
+        $out.$append9($buf);
+        $i = $i + 8 | 0;
+    }
+    return $out.$toString();
 },
 ips_Codec_unbase85 = $s => {
     let $tail, $n, var$4, $out, $i, $digits, $j, $v, $j_0, $d, $b, var$13;
@@ -15481,14 +16966,14 @@ ips_Codec_unbase85 = $s => {
                 $v = jm_BigInteger_ZERO;
                 $j_0 = 0;
                 while ($j_0 < $digits) {
-                    $d = jl_String_indexOf($rt_s(1084), jl_String_charAt($s, $i + $j_0 | 0));
+                    $d = jl_String_indexOf($rt_s(1163), jl_String_charAt($s, $i + $j_0 | 0));
                     if ($d < 0)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1085)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1165)));
                     $v = ($v.$multiply0(ips_Codec_RADIX85)).$add6(jm_BigInteger_valueOf(Long_fromInt($d)));
                     $j_0 = $j_0 + 1 | 0;
                 }
                 if ($v.$bitLength() > ($j * 8 | 0))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1086)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1166)));
                 $b = $v.$toByteArray();
                 while ($j > 0) {
                     var$13 = $b.data;
@@ -15500,11 +16985,36 @@ ips_Codec_unbase85 = $s => {
             }
             return $out.$toByteArray();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1087)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1167)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1088)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1168)));
 },
-ips_Codec_readWire = $encoded => {
+ips_Codec_frame = $p => {
+    let $wire, var$3;
+    ips_Codec_$callClinit();
+    $wire = $rt_createByteArray($p.$data0.data.length + 1 | 0);
+    var$3 = $wire.data;
+    var$3[0] = ips_Codec_plainHeader($p.$method);
+    jl_System_fastArraycopy($p.$data0, 0, $wire, 1, $p.$data0.data.length);
+    return $wire;
+},
+ips_Codec_protectedEnglish = ($p, $w) => {
+    let var$3, var$4, var$5;
+    ips_Codec_$callClinit();
+    if ($p.$method >= 40) {
+        var$3 = $w.data;
+        var$4 = (((jl_StringBuilder__init_()).$append0(jl_String_charAt($rt_s(1169), $p.$method - 40 | 0))).$append3(ips_Codec_base85(ju_Arrays_copyOfRange($w, 1, var$3.length)))).$toString();
+    } else if ($p.$method >= 32)
+        var$4 = (((jl_StringBuilder__init_()).$append3($rt_s(1043))).$append3(ips_Codec_base85($w))).$toString();
+    else {
+        var$4 = jl_StringBuilder__init_();
+        var$5 = $p.$method < 28 ? jl_String_charAt($rt_s(1170), $p.$method) : jl_String_charAt($rt_s(1171), $p.$method - 28 | 0);
+        var$3 = $w.data;
+        var$4 = ((var$4.$append0(var$5)).$append3(ips_Codec_base85(ju_Arrays_copyOfRange($w, 1, var$3.length)))).$toString();
+    }
+    return var$4;
+};
+let ips_Codec_readWire = $encoded => {
     let $s, $w, var$4, $ix, $m, $data, var$8, $secure, var$10;
     ips_Codec_$callClinit();
     if (jl_String_length($encoded) <= 161000) {
@@ -15518,7 +17028,7 @@ ips_Codec_readWire = $encoded => {
                         $w = ips_Codec_unbase85(jl_String_substring0($s, 1));
                         if (ips_NextFrame_isNext($w))
                             break a;
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1089)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1172)));
                     }
                     if (jl_String_charAt($s, 0) == 1776)
                         $w = ips_Codec_unbase42(jl_String_substring0($s, 1));
@@ -15534,43 +17044,43 @@ ips_Codec_readWire = $encoded => {
                                 if ((var$4[0] & 255) >= 160 && (var$4[0] & 255) <= 167)
                                     break a;
                             }
-                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1090)));
+                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1173)));
                         }
-                        if (jl_String_indexOf($rt_s(1091), jl_String_charAt($s, 0)) >= 0) {
-                            $ix = jl_String_indexOf($rt_s(1091), jl_String_charAt($s, 0));
+                        if (jl_String_indexOf($rt_s(1174), jl_String_charAt($s, 0)) >= 0) {
+                            $ix = jl_String_indexOf($rt_s(1174), jl_String_charAt($s, 0));
                             $m = 40 + ($ix % 2 | 0) | 0;
                             $data = ips_Codec_unbase85(jl_String_substring0($s, 1));
                             var$8 = $data.data.length;
                             $w = $rt_createByteArray(var$8 + 1 | 0);
                             $w.data[0] = $ix < 2 ? ips_Codec_plainHeader($m) : ips_Codec_secureHeader($m);
                             jl_System_fastArraycopy($data, 0, $w, 1, var$8);
-                        } else if (jl_String_indexOf($rt_s(1092), jl_String_charAt($s, 0)) < 0 && jl_String_indexOf($rt_s(1093), jl_String_charAt($s, 0)) < 0) {
-                            if (jl_String_indexOf($rt_s(1094), jl_String_charAt($s, 0)) >= 0) {
-                                $m = 16 + jl_String_indexOf($rt_s(1094), jl_String_charAt($s, 0)) | 0;
+                        } else if (jl_String_indexOf($rt_s(1159), jl_String_charAt($s, 0)) < 0 && jl_String_indexOf($rt_s(1171), jl_String_charAt($s, 0)) < 0) {
+                            if (jl_String_indexOf($rt_s(1161), jl_String_charAt($s, 0)) >= 0) {
+                                $m = 16 + jl_String_indexOf($rt_s(1161), jl_String_charAt($s, 0)) | 0;
                                 $data = ips_Codec_unbase85(jl_String_substring0($s, 1));
                                 var$8 = $data.data.length;
                                 $w = $rt_createByteArray(var$8 + 1 | 0);
                                 $w.data[0] = ips_Codec_plainHeader($m);
                                 jl_System_fastArraycopy($data, 0, $w, 1, var$8);
-                            } else if (jl_String_indexOf($rt_s(1095), jl_String_charAt($s, 0)) >= 0) {
-                                $m = jl_String_indexOf($rt_s(1095), jl_String_charAt($s, 0));
+                            } else if (jl_String_indexOf($rt_s(1170), jl_String_charAt($s, 0)) >= 0) {
+                                $m = jl_String_indexOf($rt_s(1170), jl_String_charAt($s, 0));
                                 $data = ips_Codec_unbase85(jl_String_substring0($s, 1));
                                 var$8 = $data.data.length;
                                 $w = $rt_createByteArray(var$8 + 1 | 0);
                                 $w.data[0] = ips_Codec_secureHeader($m);
                                 jl_System_fastArraycopy($data, 0, $w, 1, var$8);
                             } else {
-                                if (jl_String_indexOf($rt_s(1096), jl_String_charAt($s, 0)) < 0) {
-                                    if (jl_String_indexOf($rt_s(990), jl_String_charAt($s, 0)) >= 0) {
+                                if (jl_String_indexOf($rt_s(1160), jl_String_charAt($s, 0)) < 0) {
+                                    if (jl_String_indexOf($rt_s(1044), jl_String_charAt($s, 0)) >= 0) {
                                         $w = ips_Codec_unbase32($s);
                                         break a;
                                     }
                                     $w = (ju_Base64_getDecoder()).$decode0($s);
                                     if (jl_String_equals(((ju_Base64_getEncoder()).$withoutPadding()).$encodeToString($w), $s))
                                         break a;
-                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1097)));
+                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1175)));
                                 }
-                                $m = jl_String_indexOf($rt_s(1096), jl_String_charAt($s, 0));
+                                $m = jl_String_indexOf($rt_s(1160), jl_String_charAt($s, 0));
                                 $data = ips_Codec_unbase85(jl_String_substring0($s, 1));
                                 var$8 = $data.data.length;
                                 $w = $rt_createByteArray(var$8 + 1 | 0);
@@ -15578,8 +17088,8 @@ ips_Codec_readWire = $encoded => {
                                 jl_System_fastArraycopy($data, 0, $w, 1, var$8);
                             }
                         } else {
-                            $secure = jl_String_indexOf($rt_s(1093), jl_String_charAt($s, 0)) < 0 ? 0 : 1;
-                            var$10 = !$secure ? $rt_s(1092) : $rt_s(1093);
+                            $secure = jl_String_indexOf($rt_s(1171), jl_String_charAt($s, 0)) < 0 ? 0 : 1;
+                            var$10 = !$secure ? $rt_s(1159) : $rt_s(1171);
                             $m = 28 + jl_String_indexOf(var$10, jl_String_charAt($s, 0)) | 0;
                             $data = ips_Codec_unbase85(jl_String_substring0($s, 1));
                             var$8 = $data.data.length;
@@ -15593,17 +17103,17 @@ ips_Codec_readWire = $encoded => {
             var$8 = $w.data.length;
             if (var$8 >= 1 && var$8 <= 100040)
                 return $w;
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1098)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1176)));
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1099)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1177)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1100)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1158)));
 },
 ips_Codec_possibleLegacy = $encoded => {
     let $s, $w, var$4, $h, var$6;
     ips_Codec_$callClinit();
     $s = jl_String_trim($encoded);
-    if (!jl_String_isEmpty($s) && jl_String_indexOf($rt_s(990), jl_String_charAt($s, 0)) >= 0) {
+    if (!jl_String_isEmpty($s) && jl_String_indexOf($rt_s(1044), jl_String_charAt($s, 0)) >= 0) {
         a: {
             b: {
                 $w = ips_Codec_readWire($s);
@@ -15641,7 +17151,7 @@ ips_Codec_decodeModern = ($w, $password) => {
                 if ($h >= 170)
                     break a;
             }
-            $rt_throw(jl_SecurityException__init_($rt_s(1101)));
+            $rt_throw(jl_SecurityException__init_($rt_s(1178)));
         }
         if (!($h != 64 && $h != 65))
             $m = 40 + ($h - 64 | 0) | 0;
@@ -15650,16 +17160,16 @@ ips_Codec_decodeModern = ($w, $password) => {
         else if ($v == 32)
             $m = $m + 24 | 0;
         else if (!($v == 48 && $m <= 11) && !($v == 64 && $m >= 12))
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1089)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1172)));
         var$7 = var$3.length;
         if (var$7 <= 100001) {
             $p = ju_Arrays_copyOfRange($w, 1, var$7);
             return ips_Codec_unpack($m, $p);
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1087)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1167)));
     }
     $packed = ips_NextFrame_open($w, $password);
-    return ips_Codec_unpack($packed.$method, $packed.$data2);
+    return ips_Codec_unpack($packed.$method, $packed.$data0);
 },
 ips_Codec_unpack = ($m, $raw) => {
     let var$3, var$4;
@@ -15753,11 +17263,11 @@ ips_Codec_unpack = ($m, $raw) => {
                 break a;
             }
             if ($m <= 33) {
-                $raw = ips_Codec_unmap(ips_PpmText_mix31Decode($raw, $m - 31 | 0));
+                $raw = ips_Codec_unmap(ips_PpmText_mix31Decode0($raw, $m - 31 | 0));
                 break a;
             }
             if ($m <= 35) {
-                $raw = ips_Compact_decode(ips_PpmText_mix31Decode($raw, $m - 31 | 0));
+                $raw = ips_Compact_decode(ips_PpmText_mix31Decode0($raw, $m - 31 | 0));
                 break a;
             }
             if ($m <= 37) {
@@ -15777,9 +17287,9 @@ ips_Codec_unpack = ($m, $raw) => {
             jnc_CodingErrorAction_$callClinit();
             return (jnc_CharsetDecoder_decode(jnc_CharsetDecoder_onUnmappableCharacter(jnc_CharsetDecoder_onMalformedInput(var$4, jnc_CodingErrorAction_REPORT), jnc_CodingErrorAction_REPORT), jn_ByteBuffer_wrap($raw))).$toString();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(978)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1032)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1102)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1179)));
 },
 ips_Codec_base32 = $raw => {
     let var$2, $s, $buf, $bits, var$6, var$7, $b;
@@ -15796,12 +17306,12 @@ ips_Codec_base32 = $raw => {
         $bits = $bits + 8 | 0;
         while ($bits >= 5) {
             $bits = $bits + (-5) | 0;
-            $s.$append0(jl_String_charAt($rt_s(990), $buf >> $bits & 31));
+            $s.$append0(jl_String_charAt($rt_s(1044), $buf >> $bits & 31));
         }
         var$7 = var$7 + 1 | 0;
     }
     if ($bits > 0)
-        $s.$append0(jl_String_charAt($rt_s(990), $buf << (5 - $bits | 0) & 31));
+        $s.$append0(jl_String_charAt($rt_s(1044), $buf << (5 - $bits | 0) & 31));
     return $s.$toString();
 },
 ips_Codec_unbase32 = $s => {
@@ -15815,10 +17325,10 @@ ips_Codec_unbase32 = $s => {
         if ($i >= jl_String_length($s)) {
             $result = $out.$toByteArray();
             if (!jl_String_equals(ips_Codec_base32($result), $s))
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1103)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1180)));
             return $result;
         }
-        $v = jl_String_indexOf($rt_s(990), jl_String_charAt($s, $i));
+        $v = jl_String_indexOf($rt_s(1044), jl_String_charAt($s, $i));
         if ($v < 0)
             break;
         $buf = $buf << 5 | $v;
@@ -15829,7 +17339,35 @@ ips_Codec_unbase32 = $s => {
         }
         $i = $i + 1 | 0;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1104)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1181)));
+},
+ips_Codec_base42 = $bytes => {
+    let $out, $i, var$4, $n, $v, $buf, var$8, $j, $qr, var$11;
+    ips_Codec_$callClinit();
+    $out = jl_StringBuilder__init_();
+    $i = 0;
+    while (true) {
+        var$4 = $bytes.data.length;
+        if ($i >= var$4)
+            break;
+        $n = jl_Math_min(16, var$4 - $i | 0);
+        $v = jm_BigInteger__init_1(1, ju_Arrays_copyOfRange($bytes, $i, $i + $n | 0));
+        $buf = $rt_createCharArray(ips_Codec_TAIL42.data[$n]);
+        var$8 = $buf.data;
+        $j = var$8.length - 1 | 0;
+        while ($j >= 0) {
+            $qr = $v.$divideAndRemainder(ips_Codec_RADIX42);
+            var$11 = $qr.data;
+            var$8[$j] = jl_String_charAt($rt_s(1182), var$11[1].$intValue());
+            $v = var$11[0];
+            $j = $j + (-1) | 0;
+        }
+        if ($v.$signum())
+            $rt_throw(jl_IllegalStateException__init_($rt_s(1183)));
+        $out.$append9($buf);
+        $i = $i + 16 | 0;
+    }
+    return $out.$toString();
 },
 ips_Codec_unbase42 = $s => {
     let $tail, $n, var$4, $out, $i, $digits, $j, $v, $j_0, $d, $b, var$13;
@@ -15855,14 +17393,14 @@ ips_Codec_unbase42 = $s => {
                 $v = jm_BigInteger_ZERO;
                 $j_0 = 0;
                 while ($j_0 < $digits) {
-                    $d = jl_String_indexOf($rt_s(1105), jl_String_charAt($s, $i + $j_0 | 0));
+                    $d = jl_String_indexOf($rt_s(1182), jl_String_charAt($s, $i + $j_0 | 0));
                     if ($d < 0)
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1106)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1184)));
                     $v = ($v.$multiply0(ips_Codec_RADIX42)).$add6(jm_BigInteger_valueOf(Long_fromInt($d)));
                     $j_0 = $j_0 + 1 | 0;
                 }
                 if ($v.$bitLength() > ($j * 8 | 0))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1107)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1185)));
                 $b = $v.$toByteArray();
                 while ($j > 0) {
                     var$13 = $b.data;
@@ -15874,9 +17412,9 @@ ips_Codec_unbase42 = $s => {
             }
             return $out.$toByteArray();
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1087)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1167)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1108)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1186)));
 },
 ips_Codec_lambda$static$1 = $x$0 => {
     ips_Codec_$callClinit();
@@ -15893,13 +17431,13 @@ ips_Codec__clinit_ = () => {
     $rt_s(69), $rt_s(70), $rt_s(71), $rt_s(72), $rt_s(73), $rt_s(74), $rt_s(75), $rt_s(76), $rt_s(77), $rt_s(78), $rt_s(79), $rt_s(80), $rt_s(81), $rt_s(82), $rt_s(83), $rt_s(84), $rt_s(85), $rt_s(86), $rt_s(87), $rt_s(88), $rt_s(89), $rt_s(90), $rt_s(91), $rt_s(92), $rt_s(93), $rt_s(94), $rt_s(95), $rt_s(96), $rt_s(97), $rt_s(98), $rt_s(99), $rt_s(100), $rt_s(101), $rt_s(102), $rt_s(103), $rt_s(104), $rt_s(105), $rt_s(106), $rt_s(107), $rt_s(108), $rt_s(109), $rt_s(110), $rt_s(111), $rt_s(112), $rt_s(113),
     $rt_s(114), $rt_s(115), $rt_s(116), $rt_s(117), $rt_s(118), $rt_s(119), $rt_s(120), $rt_s(121), $rt_s(122), $rt_s(123), $rt_s(124), $rt_s(125), $rt_s(126), $rt_s(127), $rt_s(128), $rt_s(129), $rt_s(130), $rt_s(131), $rt_s(132), $rt_s(133), $rt_s(134), $rt_s(135), $rt_s(136), $rt_s(137), $rt_s(138), $rt_s(139), $rt_s(140), $rt_s(141), $rt_s(142), $rt_s(143), $rt_s(144), $rt_s(145), $rt_s(146), $rt_s(147), $rt_s(148), $rt_s(149), $rt_s(150), $rt_s(151), $rt_s(152), $rt_s(153), $rt_s(154), $rt_s(155), $rt_s(156),
     $rt_s(157), $rt_s(158), $rt_s(89), $rt_s(159), $rt_s(160), $rt_s(161), $rt_s(162), $rt_s(163), $rt_s(164), $rt_s(165), $rt_s(166), $rt_s(167), $rt_s(168), $rt_s(169), $rt_s(170), $rt_s(171), $rt_s(172), $rt_s(173), $rt_s(174), $rt_s(175), $rt_s(176), $rt_s(177), $rt_s(178), $rt_s(179), $rt_s(180), $rt_s(181), $rt_s(182), $rt_s(183), $rt_s(184), $rt_s(185), $rt_s(186), $rt_s(187), $rt_s(188), $rt_s(189), $rt_s(190), $rt_s(191), $rt_s(192), $rt_s(193), $rt_s(194), $rt_s(195), $rt_s(196), $rt_s(197), $rt_s(198),
-    $rt_s(199), $rt_s(200), $rt_s(201), $rt_s(982), $rt_s(202), $rt_s(203), $rt_s(204), $rt_s(205), $rt_s(206), $rt_s(207), $rt_s(208), $rt_s(209), $rt_s(210), $rt_s(211), $rt_s(212), $rt_s(213), $rt_s(214), $rt_s(215), $rt_s(216), $rt_s(217), $rt_s(218), $rt_s(219), $rt_s(220), $rt_s(221), $rt_s(222), $rt_s(223), $rt_s(224), $rt_s(225), $rt_s(226), $rt_s(227), $rt_s(228), $rt_s(229), $rt_s(230), $rt_s(231), $rt_s(232), $rt_s(983), $rt_s(624), $rt_s(623), $rt_s(625), $rt_s(665), $rt_s(668), $rt_s(666), $rt_s(699),
-    $rt_s(687), $rt_s(688), $rt_s(689), $rt_s(690), $rt_s(691), $rt_s(10), $rt_s(242), $rt_s(244), $rt_s(243), $rt_s(958), $rt_s(233), $rt_s(234), $rt_s(235), $rt_s(236), $rt_s(237), $rt_s(238), $rt_s(239), $rt_s(240), $rt_s(241), $rt_s(984), $rt_s(985), $rt_s(986), $rt_s(987), $rt_s(626), $rt_s(627), $rt_s(628), $rt_s(629), $rt_s(714), $rt_s(713), $rt_s(712), $rt_s(710), $rt_s(711), $rt_s(718), $rt_s(719), $rt_s(988), $rt_s(989)]);
+    $rt_s(199), $rt_s(200), $rt_s(201), $rt_s(1036), $rt_s(202), $rt_s(203), $rt_s(204), $rt_s(205), $rt_s(206), $rt_s(207), $rt_s(208), $rt_s(209), $rt_s(210), $rt_s(211), $rt_s(212), $rt_s(213), $rt_s(214), $rt_s(215), $rt_s(216), $rt_s(217), $rt_s(218), $rt_s(219), $rt_s(220), $rt_s(221), $rt_s(222), $rt_s(223), $rt_s(224), $rt_s(225), $rt_s(226), $rt_s(227), $rt_s(228), $rt_s(229), $rt_s(230), $rt_s(231), $rt_s(232), $rt_s(1037), $rt_s(624), $rt_s(623), $rt_s(625), $rt_s(665), $rt_s(668), $rt_s(666), $rt_s(699),
+    $rt_s(687), $rt_s(688), $rt_s(689), $rt_s(690), $rt_s(691), $rt_s(10), $rt_s(242), $rt_s(244), $rt_s(243), $rt_s(958), $rt_s(233), $rt_s(234), $rt_s(235), $rt_s(236), $rt_s(237), $rt_s(238), $rt_s(239), $rt_s(240), $rt_s(241), $rt_s(1038), $rt_s(1039), $rt_s(1040), $rt_s(1041), $rt_s(626), $rt_s(627), $rt_s(628), $rt_s(629), $rt_s(714), $rt_s(713), $rt_s(712), $rt_s(710), $rt_s(711), $rt_s(718), $rt_s(719), $rt_s(1042), $rt_s(1043)]);
     ips_Codec_TOKENS = ((ju_Arrays_stream(ips_Codec_WORDS)).$map0(ips_Codec$_clinit_$lambda$_63_0__init_0())).$toArray(ips_Codec$_clinit_$lambda$_63_1__init_0());
     var$1 = jl_String_join($rt_s(12), ips_Codec_WORDS);
     jnc_StandardCharsets_$callClinit();
     ips_Codec_DICT = jl_String_getBytes(var$1, jnc_StandardCharsets_UTF_8);
-    if (jl_String_length($rt_s(990)) == 32 && ips_Codec_WORDS.data.length <= 253) {
+    if (jl_String_length($rt_s(1044)) == 32 && ips_Codec_WORDS.data.length <= 253) {
         ips_Codec_MAPPED_DICT = ips_Codec_map(ips_Compact_dictionary());
         ips_Codec_RADIX85 = jm_BigInteger_valueOf(Long_fromInt(85));
         ips_Codec_TAIL85 = $rt_createIntArrayFromData([0, 2, 3, 4, 5, 7, 8, 9, 10]);
@@ -15907,7 +17445,7 @@ ips_Codec__clinit_ = () => {
         ips_Codec_TAIL42 = $rt_createIntArrayFromData([0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21, 23, 24]);
         return;
     }
-    $rt_throw(jl_IllegalStateException__init_0($rt_s(991)));
+    $rt_throw(jl_IllegalStateException__init_($rt_s(1045)));
 },
 ju_Map$Entry = $rt_classWithoutFields(0);
 function ju_MapEntry() {
@@ -16079,10 +17617,10 @@ jur_Quantifier_toString = $this => {
 };
 function jur_AbstractCharClass$LazyJavaUpperCase$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$09 = null;
+    this.$this$022 = null;
 }
 let jur_AbstractCharClass$LazyJavaUpperCase$1__init_ = ($this, $this$0) => {
-    $this.$this$09 = $this$0;
+    $this.$this$022 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaUpperCase$1__init_0 = var_0 => {
@@ -16097,19 +17635,19 @@ otpp_ResourceAccessor = $rt_classWithoutFields();
 function jnci_BufferedDecoder() {
     let a = this; jnc_CharsetDecoder.call(a);
     a.$inArray = null;
-    a.$outArray = null;
+    a.$outArray0 = null;
 }
 let jnci_BufferedDecoder__init_ = ($this, $cs, $averageCharsPerByte, $maxCharsPerByte) => {
     jnc_CharsetDecoder__init_($this, $cs, $averageCharsPerByte, $maxCharsPerByte);
     $this.$inArray = $rt_createByteArray(512);
-    $this.$outArray = $rt_createCharArray(512);
+    $this.$outArray0 = $rt_createCharArray(512);
 },
 jnci_BufferedDecoder_decodeLoop = ($this, $in, $out) => {
     let $inArray, $inPos, $inSize, $outArray, $i, var$8, var$9, $outPos, $outSize, $controller, $result;
     $inArray = $this.$inArray;
     $inPos = 0;
     $inSize = 0;
-    $outArray = $this.$outArray;
+    $outArray = $this.$outArray0;
     a: {
         b: {
             while (true) {
@@ -16330,14 +17868,14 @@ jur_PossessiveQuantifierSet_matches = ($this, $stringIndex, $testString, $matchR
 function jnci_BufferedDecoder$Controller() {
     let a = this; jl_Object.call(a);
     a.$in2 = null;
-    a.$out1 = null;
+    a.$out2 = null;
     a.$inPosition0 = 0;
     a.$outPosition = 0;
 }
 let jnci_BufferedDecoder$Controller__init_ = ($this, $in, $out) => {
     jl_Object__init_($this);
     $this.$in2 = $in;
-    $this.$out1 = $out;
+    $this.$out2 = $out;
 },
 jnci_BufferedDecoder$Controller__init_0 = (var_0, var_1) => {
     let var_2 = new jnci_BufferedDecoder$Controller();
@@ -16348,20 +17886,132 @@ jnci_BufferedDecoder$Controller_hasMoreInput = ($this, $sz) => {
     return jn_Buffer_remaining($this.$in2) < $sz ? 0 : 1;
 },
 jnci_BufferedDecoder$Controller_hasMoreOutput = ($this, $sz) => {
-    return jn_Buffer_remaining($this.$out1) < $sz ? 0 : 1;
+    return jn_Buffer_remaining($this.$out2) < $sz ? 0 : 1;
 },
 jnci_BufferedDecoder$Controller_setInPosition = ($this, $inPosition) => {
     $this.$inPosition0 = $inPosition;
 },
 jnci_BufferedDecoder$Controller_setOutPosition = ($this, $outPosition) => {
     $this.$outPosition = $outPosition;
+},
+ips_Optimizer5 = $rt_classWithoutFields(),
+ips_Optimizer5_availableWires = $target => {
+    return $target == 24 ? 3 : $target >= 43 ? 31 : 7;
+},
+ips_Optimizer5_compare = ($a, $b, $goal) => {
+    let var$4;
+    if ($b !== null) {
+        ips_Codec$Objective_$callClinit();
+        if ($goal === ips_Codec$Objective_PAYLOAD_BYTES) {
+            var$4 = jl_Integer_compare($a.$p.$data0.data.length, $b.$p.$data0.data.length);
+            if (var$4)
+                return var$4;
+        }
+        if ($goal === ips_Codec$Objective_COST) {
+            var$4 = jl_Long_compare($a.$cost, $b.$cost);
+            if (var$4)
+                return var$4;
+        }
+        if ($goal === ips_Codec$Objective_CHARACTERS) {
+            var$4 = jl_Integer_compare($a.$chars, $b.$chars);
+            if (var$4)
+                return var$4;
+        }
+        var$4 = jl_Integer_compare($a.$segments, $b.$segments);
+        if (!var$4) {
+            var$4 = jl_Long_compare($a.$cost, $b.$cost);
+            if (!var$4) {
+                var$4 = jl_Integer_compare($a.$chars, $b.$chars);
+                if (!var$4) {
+                    var$4 = jl_Integer_compare($a.$p.$data0.data.length, $b.$p.$data0.data.length);
+                    if (!var$4) {
+                        var$4 = jl_Integer_compare($a.$p.$method, $b.$p.$method);
+                        if (!var$4)
+                            return jl_Enum_compareTo($a.$wire, $b.$wire);
+                        return var$4;
+                    }
+                    return var$4;
+                }
+                return var$4;
+            }
+            return var$4;
+        }
+        return var$4;
+    }
+    return (-1);
+},
+ips_Optimizer5_plan = ($text, $secure, $config, $price) => {
+    let $best, var$6, $limit, $allowed, $sink, var$10, $p, $id, $$je;
+    $best = $rt_createArray(ips_Optimizer5$Choice, 1);
+    var$6 = $best.data;
+    var$6[0] = null;
+    $limit = jl_Math_min($config.$target0, 42);
+    $allowed = $config.$wires & ips_Optimizer5_availableWires($config.$target0) & $config.$family.$mask0;
+    $sink = ips_Optimizer5$plan$lambda$_3_0__init_0($limit, $config, $allowed, $secure, $price, $best);
+    var$10 = $config.$mode1;
+    ips_Optimizer5$Mode_$callClinit();
+    if (var$10 === ips_Optimizer5$Mode_FULL_MANUAL) {
+        $p = ips_Codec_manualPack($text, jl_Long_numberOfTrailingZeros($config.$methods));
+        $sink.$accept($p.$method, $p.$data0);
+    } else if ($config.$mode1 !== ips_Optimizer5$Mode_CUSTOM_AUTO)
+        ips_Codec_candidates($text, $limit, $sink);
+    else {
+        $id = 0;
+        while ($id < $limit) {
+            a: {
+                if (Long_ne(Long_and($config.$methods, Long_shl(Long_fromInt(1), $id)), Long_ZERO)) {
+                    b: {
+                        try {
+                            $p = ips_Codec_manualPack($text, $id);
+                            break b;
+                        } catch ($$e) {
+                            $$je = $rt_wrapException($$e);
+                            if ($$je instanceof jl_IllegalArgumentException) {
+                            } else {
+                                throw $$e;
+                            }
+                        }
+                        break a;
+                    }
+                    $sink.$accept($id, $p.$data0);
+                }
+            }
+            $id = $id + 1 | 0;
+        }
+    }
+    if (var$6[0] === null)
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1187)));
+    return var$6[0];
+},
+ips_Optimizer5_lambda$plan$0 = ($limit, $config, $allowed, $secure, $price, $best, $id, $data) => {
+    let $p, var$10, var$11, var$12, $w, var$14, $c;
+    if ($id < $limit && Long_ne(Long_and($config.$methods, Long_shl(Long_fromInt(1), $id)), Long_ZERO) && $data.data.length <= 100000) {
+        if (!(jl_Thread_currentThread()).$isInterrupted()) {
+            $p = ips_Codec$Packed__init_($id, $data);
+            var$10 = (ips_Optimizer5$Wire_values()).data;
+            var$11 = var$10.length;
+            var$12 = 0;
+            while (var$12 < var$11) {
+                $w = var$10[var$12];
+                if ($allowed & 1 << jl_Enum_ordinal($w)) {
+                    var$14 = $best.data;
+                    $c = ips_Optimizer5$Choice__init_0($p, $w, $secure, $config.$target0, $price);
+                    if (ips_Optimizer5_compare($c, var$14[0], $config.$goal) < 0)
+                        var$14[0] = $c;
+                }
+                var$12 = var$12 + 1 | 0;
+            }
+            return;
+        }
+        $rt_throw(juc_CancellationException__init_());
+    }
 };
 function jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$029 = null;
+    this.$this$031 = null;
 }
 let jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_ = ($this, $this$0) => {
-    $this.$this$029 = $this$0;
+    $this.$this$031 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_0 = var_0 => {
@@ -16384,10 +18034,10 @@ jl_DefaultUncaughtExceptionHandler__init_0 = () => {
 };
 function jur_AbstractCharClass$LazyJavaLetter$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$023 = null;
+    this.$this$027 = null;
 }
 let jur_AbstractCharClass$LazyJavaLetter$1__init_ = ($this, $this$0) => {
-    $this.$this$023 = $this$0;
+    $this.$this$027 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaLetter$1__init_0 = var_0 => {
@@ -16397,6 +18047,47 @@ jur_AbstractCharClass$LazyJavaLetter$1__init_0 = var_0 => {
 },
 jur_AbstractCharClass$LazyJavaLetter$1_contains = ($this, $ch) => {
     return jl_Character_isLetter($ch);
+},
+ips_Codec$Objective = $rt_classWithoutFields(jl_Enum),
+ips_Codec$Objective_COST = null,
+ips_Codec$Objective_SEGMENTS = null,
+ips_Codec$Objective_CHARACTERS = null,
+ips_Codec$Objective_PAYLOAD_BYTES = null,
+ips_Codec$Objective_$VALUES = null,
+ips_Codec$Objective_$callClinit = () => {
+    ips_Codec$Objective_$callClinit = $rt_eraseClinit(ips_Codec$Objective);
+    ips_Codec$Objective__clinit_();
+},
+ips_Codec$Objective_valueOf = $name => {
+    ips_Codec$Objective_$callClinit();
+    return jl_Enum_valueOf($rt_cls(ips_Codec$Objective), $name);
+},
+ips_Codec$Objective__init_0 = ($this, var$1, var$2) => {
+    ips_Codec$Objective_$callClinit();
+    jl_Enum__init_($this, var$1, var$2);
+},
+ips_Codec$Objective__init_ = (var_0, var_1) => {
+    let var_2 = new ips_Codec$Objective();
+    ips_Codec$Objective__init_0(var_2, var_0, var_1);
+    return var_2;
+},
+ips_Codec$Objective_$values = () => {
+    let var$1, var$2;
+    ips_Codec$Objective_$callClinit();
+    var$1 = $rt_createArray(ips_Codec$Objective, 4);
+    var$2 = var$1.data;
+    var$2[0] = ips_Codec$Objective_COST;
+    var$2[1] = ips_Codec$Objective_SEGMENTS;
+    var$2[2] = ips_Codec$Objective_CHARACTERS;
+    var$2[3] = ips_Codec$Objective_PAYLOAD_BYTES;
+    return var$1;
+},
+ips_Codec$Objective__clinit_ = () => {
+    ips_Codec$Objective_COST = ips_Codec$Objective__init_($rt_s(1188), 0);
+    ips_Codec$Objective_SEGMENTS = ips_Codec$Objective__init_($rt_s(1189), 1);
+    ips_Codec$Objective_CHARACTERS = ips_Codec$Objective__init_($rt_s(1190), 2);
+    ips_Codec$Objective_PAYLOAD_BYTES = ips_Codec$Objective__init_($rt_s(1191), 3);
+    ips_Codec$Objective_$VALUES = ips_Codec$Objective_$values();
 },
 jur_ReluctantQuantifierSet = $rt_classWithoutFields(jur_LeafQuantifierSet),
 jur_ReluctantQuantifierSet__init_ = ($this, $innerSet, $next, $type) => {
@@ -16421,6 +18112,54 @@ jur_ReluctantQuantifierSet_matches = ($this, $stringIndex, $testString, $matchRe
             return (-1);
     }
     return var$4;
+};
+function ips_SmsTariffEngine$Estimate() {
+    let a = this; jl_Object.call(a);
+    a.$gsm = 0;
+    a.$uncertainUnicode = 0;
+    a.$codePoints = 0;
+    a.$utf16 = 0;
+    a.$units = 0;
+    a.$persianSegments = 0;
+    a.$englishSegments = 0;
+    a.$cost1 = Long_ZERO;
+    a.$segments0 = null;
+}
+let ips_SmsTariffEngine$Estimate__init_ = ($this, $gsm, $uncertain, $cp, $utf16, $units, $segments) => {
+    let $f, $sum, var$9, $s;
+    jl_Object__init_($this);
+    $this.$gsm = $gsm;
+    $this.$uncertainUnicode = $uncertain;
+    $this.$codePoints = $cp;
+    $this.$utf16 = $utf16;
+    $this.$units = $units;
+    $this.$segments0 = ju_Collections_unmodifiableList($segments);
+    $f = 0;
+    $sum = Long_ZERO;
+    var$9 = $segments.$iterator();
+    while (var$9.$hasNext()) {
+        $s = var$9.$next();
+        if ($s.$cheap)
+            $f = $f + 1 | 0;
+        $sum = Long_add($sum, $s.$cost0);
+    }
+    $this.$persianSegments = $f;
+    $this.$englishSegments = $segments.$size() - $f | 0;
+    $this.$cost1 = $sum;
+},
+ips_SmsTariffEngine$Estimate__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5) => {
+    let var_6 = new ips_SmsTariffEngine$Estimate();
+    ips_SmsTariffEngine$Estimate__init_(var_6, var_0, var_1, var_2, var_3, var_4, var_5);
+    return var_6;
+},
+ips_SmsTariffEngine$Estimate_count = $this => {
+    return $this.$segments0.$size();
+},
+ips_BrowserDeflate = $rt_classWithoutFields(),
+ips_BrowserDeflate_deflate = ($raw, $dict) => {
+    let $b;
+    $b = ju_Base64_getEncoder();
+    return (ju_Base64_getDecoder()).$decode0($rt_str(globalThis.msgfoldDeflateRaw($rt_ustr($b.$encodeToString($raw)), $rt_ustr($dict !== null ? $b.$encodeToString($dict) : $rt_s(12)))));
 },
 jur_EOISet = $rt_classWithoutFields(jur_AbstractSet),
 jur_EOISet__init_ = $this => {
@@ -16605,12 +18344,12 @@ jur_NonCapFSet_hasConsumed = ($this, $mr) => {
 };
 function jur_UCISupplCharSet() {
     jur_LeafSet.call(this);
-    this.$ch4 = 0;
+    this.$ch3 = 0;
 }
 let jur_UCISupplCharSet__init_ = ($this, $ch) => {
     jur_LeafSet__init_($this);
     $this.$charCount1 = 2;
-    $this.$ch4 = jl_Character_toLowerCase0(jl_Character_toUpperCase0($ch));
+    $this.$ch3 = jl_Character_toLowerCase0(jl_Character_toUpperCase0($ch));
 },
 jur_UCISupplCharSet__init_0 = var_0 => {
     let var_1 = new jur_UCISupplCharSet();
@@ -16622,7 +18361,7 @@ jur_UCISupplCharSet_accepts = ($this, $strIndex, $testString) => {
     var$3 = $strIndex + 1 | 0;
     $high = $testString.$charAt($strIndex);
     $low = $testString.$charAt(var$3);
-    return $this.$ch4 != jl_Character_toLowerCase0(jl_Character_toUpperCase0(jl_Character_toCodePoint($high, $low))) ? (-1) : 2;
+    return $this.$ch3 != jl_Character_toLowerCase0(jl_Character_toUpperCase0(jl_Character_toCodePoint($high, $low))) ? (-1) : 2;
 },
 jl_System = $rt_classWithoutFields(),
 jl_System_arraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
@@ -16675,7 +18414,7 @@ jl_System_arraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
         }
         $rt_throw(jl_IndexOutOfBoundsException__init_());
     }
-    $rt_throw(jl_NullPointerException__init_0($rt_s(1109)));
+    $rt_throw(jl_NullPointerException__init_0($rt_s(1192)));
 },
 jl_System_fastArraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
     let var$6;
@@ -16713,7 +18452,7 @@ jl_System_currentTimeMillis = () => {
 };
 function ips_WebRawInflate$Tree() {
     let a = this; jl_Object.call(a);
-    a.$count1 = null;
+    a.$count2 = null;
     a.$symbols0 = null;
     a.$max4 = 0;
 }
@@ -16721,7 +18460,7 @@ let ips_WebRawInflate$Tree__init_0 = ($this, var$1, var$2, var$3) => {
     let var$4, var$5, $total, $left, var$8, var$9, $i, $offset, var$12, var$13, var$14, var$15, $len;
     var$4 = var$1.data;
     jl_Object__init_($this);
-    $this.$count1 = $rt_createIntArray(16);
+    $this.$count2 = $rt_createIntArray(16);
     var$5 = 0;
     $total = 0;
     $left = 1;
@@ -16750,7 +18489,7 @@ let ips_WebRawInflate$Tree__init_0 = ($this, var$1, var$2, var$3) => {
                     while ($i <= 15) {
                         var$12 = $offset.data;
                         var$13 = $i - 1 | 0;
-                        var$12[$i] = var$12[var$13] + $this.$count1.data[var$13] | 0;
+                        var$12[$i] = var$12[var$13] + $this.$count2.data[var$13] | 0;
                         $i = $i + 1 | 0;
                     }
                     $i = 0;
@@ -16767,7 +18506,7 @@ let ips_WebRawInflate$Tree__init_0 = ($this, var$1, var$2, var$3) => {
                     }
                     return;
                 }
-                $left = ($left << 1) - $this.$count1.data[$i] | 0;
+                $left = ($left << 1) - $this.$count2.data[$i] | 0;
                 if ($left < 0)
                     break;
                 $i = $i + 1 | 0;
@@ -16780,7 +18519,7 @@ let ips_WebRawInflate$Tree__init_0 = ($this, var$1, var$2, var$3) => {
         if ($len > 15)
             break;
         if ($len) {
-            var$12 = $this.$count1.data;
+            var$12 = $this.$count2.data;
             var$12[$len] = var$12[$len] + 1 | 0;
             $total = $total + 1 | 0;
             var$5 = jl_Math_max(var$5, $len);
@@ -16802,7 +18541,7 @@ ips_WebRawInflate$Tree_read = ($this, $b) => {
     $len = 1;
     while ($len <= $this.$max4) {
         $code = $code << 1 | ips_WebRawInflate$Bits_read($b, 1);
-        $c = $this.$count1.data[$len];
+        $c = $this.$count2.data[$len];
         if ($code >= $first && ($code - $first | 0) < $c)
             return $this.$symbols0.data[($index + $code | 0) - $first | 0];
         $index = $index + $c | 0;
@@ -16813,13 +18552,13 @@ ips_WebRawInflate$Tree_read = ($this, $b) => {
 };
 function jur_AbstractCharClass$LazyRange() {
     let a = this; jur_AbstractCharClass$LazyCharClass.call(a);
-    a.$start4 = 0;
-    a.$end3 = 0;
+    a.$start3 = 0;
+    a.$end2 = 0;
 }
 let jur_AbstractCharClass$LazyRange__init_0 = ($this, $start, $end) => {
     jur_AbstractCharClass$LazyCharClass__init_($this);
-    $this.$start4 = $start;
-    $this.$end3 = $end;
+    $this.$start3 = $start;
+    $this.$end2 = $end;
 },
 jur_AbstractCharClass$LazyRange__init_ = (var_0, var_1) => {
     let var_2 = new jur_AbstractCharClass$LazyRange();
@@ -16828,7 +18567,7 @@ jur_AbstractCharClass$LazyRange__init_ = (var_0, var_1) => {
 },
 jur_AbstractCharClass$LazyRange_computeValue = $this => {
     let $chCl;
-    $chCl = (jur_CharClass__init_()).$add0($this.$start4, $this.$end3);
+    $chCl = (jur_CharClass__init_()).$add0($this.$start3, $this.$end2);
     return $chCl;
 },
 jur_AbstractCharClass$LazyXDigit = $rt_classWithoutFields(jur_AbstractCharClass$LazyCharClass),
@@ -16846,7 +18585,7 @@ jur_AbstractCharClass$LazyXDigit_computeValue = $this => {
 function jur_Matcher() {
     let a = this; jl_Object.call(a);
     a.$pat = null;
-    a.$start3 = null;
+    a.$start4 = null;
     a.$string0 = null;
     a.$matchResult = null;
     a.$leftBound = 0;
@@ -16864,14 +18603,14 @@ let jur_Matcher_find = ($this, $start) => {
         $this.$matchResult.$startIndex = (-1);
         return 0;
     }
-    $rt_throw(jl_IndexOutOfBoundsException__init_1(jl_String_valueOf1($start)));
+    $rt_throw(jl_IndexOutOfBoundsException__init_2(jl_String_valueOf1($start)));
 },
 jur_Matcher_findAt = ($this, $startIndex) => {
     let $foundIndex;
     $this.$matchResult.$reset2();
     $this.$matchResult.$setMode(1);
     $this.$matchResult.$setStartIndex($startIndex);
-    $foundIndex = $this.$start3.$find($startIndex, $this.$string0, $this.$matchResult);
+    $foundIndex = $this.$start4.$find($startIndex, $this.$string0, $this.$matchResult);
     if ($foundIndex == (-1))
         $this.$matchResult.$hitEnd = 1;
     return $foundIndex;
@@ -16912,7 +18651,7 @@ jur_Matcher__init_ = ($this, $pat, $cs) => {
     $this.$leftBound = (-1);
     $this.$rightBound = (-1);
     $this.$pat = $pat;
-    $this.$start3 = $pat.$start1;
+    $this.$start4 = $pat.$start2;
     $this.$string0 = $cs;
     $this.$leftBound = 0;
     $this.$rightBound = $this.$string0.$length();
@@ -17029,10 +18768,10 @@ jusi_SimpleStreamImpl$toArray$lambda$_21_0_test = (var$0, var$1) => {
 };
 function jur_AbstractCharClass$LazyJavaLowerCase$1() {
     jur_AbstractCharClass.call(this);
-    this.$this$034 = null;
+    this.$this$019 = null;
 }
 let jur_AbstractCharClass$LazyJavaLowerCase$1__init_ = ($this, $this$0) => {
-    $this.$this$034 = $this$0;
+    $this.$this$019 = $this$0;
     jur_AbstractCharClass__init_($this);
 },
 jur_AbstractCharClass$LazyJavaLowerCase$1__init_0 = var_0 => {
@@ -17050,9 +18789,9 @@ ips_V4Models$Fa_$callClinit = () => {
     ips_V4Models$Fa__clinit_();
 },
 ips_V4Models$Fa__clinit_ = () => {
-    ips_V4Models$Fa_MODEL = ips_V4Models_read($rt_wrapArray(jl_String, [$rt_s(1110), $rt_s(1111), $rt_s(1112), $rt_s(1113), $rt_s(1114), $rt_s(1115), $rt_s(1116), $rt_s(1117), $rt_s(1118), $rt_s(1119), $rt_s(1120), $rt_s(1121), $rt_s(1122), $rt_s(1123), $rt_s(1124), $rt_s(1125), $rt_s(1126), $rt_s(1127), $rt_s(1128), $rt_s(1129), $rt_s(1130), $rt_s(1131), $rt_s(1132), $rt_s(1133), $rt_s(1134), $rt_s(1135), $rt_s(1136), $rt_s(1137), $rt_s(1138), $rt_s(1139), $rt_s(1140), $rt_s(1141), $rt_s(1142), $rt_s(1143),
-    $rt_s(1144), $rt_s(1145), $rt_s(1146), $rt_s(1147), $rt_s(1148), $rt_s(1149), $rt_s(1150), $rt_s(1151), $rt_s(1152), $rt_s(1153), $rt_s(1154), $rt_s(1155), $rt_s(1156), $rt_s(1157), $rt_s(1158), $rt_s(1159), $rt_s(1160), $rt_s(1161), $rt_s(1162), $rt_s(1163), $rt_s(1164), $rt_s(1165), $rt_s(1166), $rt_s(1167), $rt_s(1168), $rt_s(1169), $rt_s(1170), $rt_s(1171), $rt_s(1172), $rt_s(1173), $rt_s(1174), $rt_s(1175), $rt_s(1176), $rt_s(1177), $rt_s(1178), $rt_s(1179), $rt_s(1180), $rt_s(1181), $rt_s(1182), $rt_s(1183),
-    $rt_s(1184), $rt_s(1185), $rt_s(1186), $rt_s(1187), $rt_s(1188), $rt_s(1189), $rt_s(1190), $rt_s(1191), $rt_s(1192), $rt_s(1193), $rt_s(1194), $rt_s(1195), $rt_s(1196), $rt_s(1197), $rt_s(1198), $rt_s(1199), $rt_s(1200), $rt_s(1201), $rt_s(1202), $rt_s(1203), $rt_s(1204), $rt_s(1205), $rt_s(1206), $rt_s(1207), $rt_s(1208), $rt_s(1209), $rt_s(1210), $rt_s(1211), $rt_s(1212), $rt_s(1213), $rt_s(1214), $rt_s(1215), $rt_s(1216), $rt_s(1217), $rt_s(1218), $rt_s(1219)]));
+    ips_V4Models$Fa_MODEL = ips_V4Models_read($rt_wrapArray(jl_String, [$rt_s(1193), $rt_s(1194), $rt_s(1195), $rt_s(1196), $rt_s(1197), $rt_s(1198), $rt_s(1199), $rt_s(1200), $rt_s(1201), $rt_s(1202), $rt_s(1203), $rt_s(1204), $rt_s(1205), $rt_s(1206), $rt_s(1207), $rt_s(1208), $rt_s(1209), $rt_s(1210), $rt_s(1211), $rt_s(1212), $rt_s(1213), $rt_s(1214), $rt_s(1215), $rt_s(1216), $rt_s(1217), $rt_s(1218), $rt_s(1219), $rt_s(1220), $rt_s(1221), $rt_s(1222), $rt_s(1223), $rt_s(1224), $rt_s(1225), $rt_s(1226),
+    $rt_s(1227), $rt_s(1228), $rt_s(1229), $rt_s(1230), $rt_s(1231), $rt_s(1232), $rt_s(1233), $rt_s(1234), $rt_s(1235), $rt_s(1236), $rt_s(1237), $rt_s(1238), $rt_s(1239), $rt_s(1240), $rt_s(1241), $rt_s(1242), $rt_s(1243), $rt_s(1244), $rt_s(1245), $rt_s(1246), $rt_s(1247), $rt_s(1248), $rt_s(1249), $rt_s(1250), $rt_s(1251), $rt_s(1252), $rt_s(1253), $rt_s(1254), $rt_s(1255), $rt_s(1256), $rt_s(1257), $rt_s(1258), $rt_s(1259), $rt_s(1260), $rt_s(1261), $rt_s(1262), $rt_s(1263), $rt_s(1264), $rt_s(1265), $rt_s(1266),
+    $rt_s(1267), $rt_s(1268), $rt_s(1269), $rt_s(1270), $rt_s(1271), $rt_s(1272), $rt_s(1273), $rt_s(1274), $rt_s(1275), $rt_s(1276), $rt_s(1277), $rt_s(1278), $rt_s(1279), $rt_s(1280), $rt_s(1281), $rt_s(1282), $rt_s(1283), $rt_s(1284), $rt_s(1285), $rt_s(1286), $rt_s(1287), $rt_s(1288), $rt_s(1289), $rt_s(1290), $rt_s(1291), $rt_s(1292), $rt_s(1293), $rt_s(1294), $rt_s(1295), $rt_s(1296), $rt_s(1297), $rt_s(1298), $rt_s(1299), $rt_s(1300), $rt_s(1301), $rt_s(1302)]));
 },
 ips_HighDensityTransport = $rt_classWithoutFields(),
 ips_HighDensityTransport_B = null,
@@ -17102,12 +18841,12 @@ ips_HighDensityTransport_length = ($frameBytes, $hybrid, $nextFormat) => {
             }
             var$8 = $n + ips_HighDensityTransport_minLength($hybrid, var$6, 0, 67) | 0;
             if (var$8 <= 70)
-                $rt_throw(jl_IllegalStateException__init_0($rt_s(1220)));
+                $rt_throw(jl_IllegalStateException__init_($rt_s(1303)));
             return var$8;
         }
         return ips_HighDensityTransport_minLength($hybrid, $remaining, 1, 70);
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1221)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1304)));
 },
 ips_HighDensityTransport_minLength = ($h, $bytes, $first, $max) => {
     let $n;
@@ -17115,7 +18854,7 @@ ips_HighDensityTransport_minLength = ($h, $bytes, $first, $max) => {
     $n = 1;
     while (true) {
         if ($n > $max)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1222)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1305)));
         if (ips_HighDensityTransport_capacity($h, $n, $first) >= $bytes)
             break;
         $n = $n + 1 | 0;
@@ -17137,7 +18876,7 @@ ips_HighDensityTransport_offset = ($h, $n, $first, $bytes) => {
 ips_HighDensityTransport_block = ($a, $h, $n, $first, $last) => {
     let $v, $out, $r, $k, $f, $found, $g, $nk, $f_0, $q, $total, $qr, var$18, $b, $i, var$21;
     ips_HighDensityTransport_$callClinit();
-    $v = jm_BigInteger__init_6(1, $a);
+    $v = jm_BigInteger__init_1(1, $a);
     if ($last)
         $v = $v.$add6(ips_HighDensityTransport_offset($h, $n, $first, $a.data.length));
     $out = jl_StringBuilder__init_0($n);
@@ -17158,7 +18897,7 @@ ips_HighDensityTransport_block = ($a, $h, $n, $first, $last) => {
                         $f_0 = $g != 2 ? $f : 0;
                         $q = ips_HighDensityTransport_C.data[$r].data[$nk].data[$f_0];
                         $total = $q.$multiply0(jm_BigInteger_valueOf(Long_fromInt(jl_String_length(ips_HighDensityTransport_GROUP.data[$g]))));
-                        if ($v.$compareTo($total) < 0)
+                        if ($v.$compareTo0($total) < 0)
                             break b;
                         $v = $v.$subtract0($total);
                         $g = $g + 1 | 0;
@@ -17174,7 +18913,7 @@ ips_HighDensityTransport_block = ($a, $h, $n, $first, $last) => {
                 $found = 1;
             }
             if (!$found)
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1223)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1306)));
             $k = $nk;
             $f = $f_0;
         }
@@ -17191,7 +18930,7 @@ ips_HighDensityTransport_block = ($a, $h, $n, $first, $last) => {
         $i = $i + (-1) | 0;
     }
     if ($v.$signum())
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1224)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1307)));
     return ($out.$append9($b)).$toString();
 },
 ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
@@ -17214,7 +18953,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
                     b: {
                         while ($i <= $size) {
                             $q = jm_BigInteger_ONE.$shiftLeft1(8 * $i | 0);
-                            if ($v.$compareTo($q) < 0)
+                            if ($v.$compareTo0($q) < 0)
                                 break b;
                             $v = $v.$subtract0($q);
                             $i = $i + 1 | 0;
@@ -17227,7 +18966,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
                 if ($ok)
                     $size = $i;
                 else
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1225)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1308)));
             }
             c: {
                 if ($size >= 1 && $v.$bitLength() <= ($size * 8 | 0)) {
@@ -17236,7 +18975,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
                     if (!$k && !$f)
                         break c;
                 }
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1226)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1309)));
             }
             $b = $v.$toByteArray();
             var$15 = $b.data;
@@ -17250,7 +18989,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
         if (!$h) {
             $d = jl_String_indexOf(ips_HighDensityTransport_B, $ch);
             if ($d < 0)
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1227)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1310)));
             $v = ($v.$multiply0(jm_BigInteger_valueOf(Long_fromInt(255)))).$add6(jm_BigInteger_valueOf(Long_fromInt($d)));
         } else {
             $found = 0;
@@ -17272,7 +19011,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
                     break d;
                 }
                 if (!$q.$signum())
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1228)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1311)));
                 $v = $v.$add6($q.$multiply0(jm_BigInteger_valueOf(Long_fromInt($d))));
                 $found = 1;
             }
@@ -17283,7 +19022,7 @@ ips_HighDensityTransport_unBlock = ($s, $h, $first, $last) => {
         }
         $i = $i + 1 | 0;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1229)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1312)));
 },
 ips_HighDensityTransport_checksum = ($a, $n) => {
     let $crc;
@@ -17300,7 +19039,7 @@ ips_HighDensityTransport_encode = ($frame, $hybrid, $nextFormat) => {
     let var$4, $chars, $a, $crc, $i, $out, $pos, $first, $n, $last, $size;
     ips_HighDensityTransport_$callClinit();
     if ($nextFormat && !ips_NextFrame_isNext($frame))
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1230)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1313)));
     var$4 = $frame.data.length;
     $chars = ips_HighDensityTransport_length(var$4, $hybrid, $nextFormat);
     $a = $nextFormat ? $frame : ju_Arrays_copyOf($frame, var$4 + 4 | 0);
@@ -17333,7 +19072,7 @@ ips_HighDensityTransport_encode = ($frame, $hybrid, $nextFormat) => {
             $out.$setCharAt(0, !$hybrid ? 10242 : 1778);
         return $out.$toString();
     }
-    $rt_throw(jl_IllegalStateException__init_0($rt_s(1231)));
+    $rt_throw(jl_IllegalStateException__init_($rt_s(1314)));
 },
 ips_HighDensityTransport_decode = $s => {
     let $nextFormat, $h, $out, $cap, $p, $a, var$8, var$9, $n, $crc, $i, $frame, $p_0, var$15;
@@ -17342,7 +19081,7 @@ ips_HighDensityTransport_decode = $s => {
         $nextFormat = !(jl_String_charAt($s, 0) != 1778 && jl_String_charAt($s, 0) != 10242) ? 1 : 0;
         $h = !(jl_String_charAt($s, 0) != 1777 && jl_String_charAt($s, 0) != 1778) ? 1 : 0;
         if (!$h && jl_String_charAt($s, 0) != 10241 && jl_String_charAt($s, 0) != 10242)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1232)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1315)));
         $out = ji_ByteArrayOutputStream__init_();
         $cap = jl_String_length($s) > 70 ? 67 : 70;
         $p = 0;
@@ -17363,16 +19102,16 @@ ips_HighDensityTransport_decode = $s => {
                         if (Long_eq($crc, ips_HighDensityTransport_checksum($a, $n))) {
                             $frame = ju_Arrays_copyOf($a, $n);
                             if (!jl_String_equals(ips_HighDensityTransport_encode0($frame, $h), $s))
-                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1233)));
+                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1316)));
                             return $frame;
                         }
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1234)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1317)));
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1235)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1318)));
                 }
                 if (ips_NextFrame_isNext($a) && jl_String_equals(ips_HighDensityTransport_encode($a, $h, 1), $s))
                     return $a;
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1236)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1319)));
             }
             $p_0 = $p + $cap | 0;
             $a = ips_HighDensityTransport_unBlock(jl_String_substring($s, $p, jl_Math_min($p_0, jl_String_length($s))), $h, $p ? 0 : 1, $p_0 < jl_String_length($s) ? 0 : 1);
@@ -17384,9 +19123,9 @@ ips_HighDensityTransport_decode = $s => {
             $out.$write($a, 0, var$15);
             $p = $p_0;
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1087)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1167)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1237)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1320)));
 },
 ips_HighDensityTransport__clinit_ = () => {
     let $b, $i, var$3, var$4, $n, $k, $f, $v, $g, var$10, var$11;
@@ -17400,8 +19139,8 @@ ips_HighDensityTransport__clinit_ = () => {
     var$3 = $rt_createArray(jl_String, 3);
     var$4 = var$3.data;
     var$4[0] = ips_HighDensityTransport_B;
-    var$4[1] = $rt_s(1238);
-    var$4[2] = $rt_s(1105);
+    var$4[1] = $rt_s(1321);
+    var$4[2] = $rt_s(1182);
     ips_HighDensityTransport_GROUP = var$3;
     ips_HighDensityTransport_C = $rt_createMultiArray(jm_BigInteger, [2, 15, 71]);
     ips_HighDensityTransport_U = $rt_createArray(jm_BigInteger, 71);
@@ -17443,16 +19182,16 @@ ips_HighDensityTransport__clinit_ = () => {
     }
 },
 jur_UCISupplRangeSet = $rt_classWithoutFields(jur_SupplRangeSet),
-jur_UCISupplRangeSet__init_0 = ($this, $cc) => {
+jur_UCISupplRangeSet__init_ = ($this, $cc) => {
     jur_SupplRangeSet__init_($this, $cc);
 },
-jur_UCISupplRangeSet__init_ = var_0 => {
+jur_UCISupplRangeSet__init_0 = var_0 => {
     let var_1 = new jur_UCISupplRangeSet();
-    jur_UCISupplRangeSet__init_0(var_1, var_0);
+    jur_UCISupplRangeSet__init_(var_1, var_0);
     return var_1;
 },
 jur_UCISupplRangeSet_contains = ($this, $ch) => {
-    return $this.$chars.$contains(jl_Character_toLowerCase0(jl_Character_toUpperCase0($ch)));
+    return $this.$chars0.$contains(jl_Character_toLowerCase0(jl_Character_toUpperCase0($ch)));
 },
 jur_AbstractCharClass$LazyJavaUpperCase = $rt_classWithoutFields(jur_AbstractCharClass$LazyCharClass),
 jur_AbstractCharClass$LazyJavaUpperCase__init_ = $this => {
@@ -17472,7 +19211,7 @@ jur_AbstractCharClass$LazyJavaUpperCase_computeValue = $this => {
 function jur_HangulDecomposedCharSet() {
     let a = this; jur_JointSet.call(a);
     a.$decomposedChar = null;
-    a.$decomposedCharUTF16 = null;
+    a.$decomposedCharUTF160 = null;
     a.$decomposedCharLength = 0;
 }
 let jur_HangulDecomposedCharSet__init_ = ($this, $decomposedChar, $decomposedCharLength) => {
@@ -17489,9 +19228,9 @@ jur_HangulDecomposedCharSet_setNext = ($this, $next) => {
     $this.$next2 = $next;
 },
 jur_HangulDecomposedCharSet_getDecomposedChar = $this => {
-    if ($this.$decomposedCharUTF16 === null)
-        $this.$decomposedCharUTF16 = jl_String__init_($this.$decomposedChar);
-    return $this.$decomposedCharUTF16;
+    if ($this.$decomposedCharUTF160 === null)
+        $this.$decomposedCharUTF160 = jl_String__init_($this.$decomposedChar);
+    return $this.$decomposedCharUTF160;
 },
 jur_HangulDecomposedCharSet_matches = ($this, $strIndex, $testString, $matchResult) => {
     let $rightBound, $syllIndex, $decompSyllable, $vIndex, $tIndex, var$9, $curSymb, $decompCurSymb, var$12, $lIndex, var$14, var$15, var$16, $i;
@@ -17686,7 +19425,7 @@ ips_Compact_encode = $raw => {
     while (true) {
         if ($i < 0) {
             var$9 = $cost.data;
-            $out = ji_ByteArrayOutputStream__init_1(var$9[0]);
+            $out = ji_ByteArrayOutputStream__init_2(var$9[0]);
             $i = 0;
             while ($i < $n) {
                 var$11 = $len.data;
@@ -17755,7 +19494,7 @@ ips_Compact_encode = $raw => {
             }
             return $out.$toByteArray();
         }
-        if (!($i & 1023) && (jl_Thread_currentThread0()).$isInterrupted())
+        if (!($i & 1023) && (jl_Thread_currentThread()).$isInterrupted())
             break;
         $v = var$2[$i] & 255;
         $best = 2147483647;
@@ -17783,14 +19522,14 @@ ips_Compact_encode = $raw => {
             while (true) {
                 if ($j >= $n)
                     break a;
-                $p = $p.$edges0.$get0(jl_Integer_valueOf(var$2[$j] & 255));
+                $p = $p.$edges.$get0(jl_Integer_valueOf(var$2[$j] & 255));
                 if ($p === null)
                     break;
-                if ($p.$id >= 0) {
-                    $c = ($p.$id >= 96 ? 2 : 1) + $cost.data[$j + 1 | 0] | 0;
+                if ($p.$id0 >= 0) {
+                    $c = ($p.$id0 >= 96 ? 2 : 1) + $cost.data[$j + 1 | 0] | 0;
                     if ($c < $best) {
                         $bl = ($j - $i | 0) + 1 | 0;
-                        $bo = 1000 + $p.$id | 0;
+                        $bo = 1000 + $p.$id0 | 0;
                         $best = $c;
                     }
                 }
@@ -18031,11 +19770,11 @@ ips_Compact__clinit_ = () => {
         var$11 = 0;
         while (var$11 < var$10) {
             $x = var$8[var$11];
-            $p = $p.$edges0.$computeIfAbsent(jl_Integer_valueOf($x & 255), ips_Compact$_clinit_$lambda$_11_0__init_0());
+            $p = $p.$edges.$computeIfAbsent(jl_Integer_valueOf($x & 255), ips_Compact$_clinit_$lambda$_11_0__init_0());
             var$11 = var$11 + 1 | 0;
         }
         var$10 = $j + 1 | 0;
-        $p.$id = $j;
+        $p.$id0 = $j;
         $j = var$10;
     }
     if (ips_Compact_D.data.length <= 4192) {
@@ -18054,7 +19793,7 @@ ips_Compact__clinit_ = () => {
         }
         return;
     }
-    $rt_throw(jl_AssertionError__init_($rt_s(750)));
+    $rt_throw(jl_AssertionError__init_1($rt_s(750)));
 },
 ips_NextFrame = $rt_classWithoutFields(),
 ips_NextFrame_DOMAIN = null,
@@ -18085,7 +19824,11 @@ ips_NextFrame_idBytes = $id => {
     ips_NextFrame_$callClinit();
     if ($id >= 0)
         return $id < 128 ? 1 : $id >= 16384 ? 3 : 2;
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1239)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1322)));
+},
+ips_NextFrame_length = ($id, $payload, $secure) => {
+    ips_NextFrame_$callClinit();
+    return ($payload + ips_NextFrame_idBytes($id) | 0) + (!$secure ? 5 : 33) | 0;
 },
 ips_NextFrame_open = ($w, $password) => {
     let var$3, var$4, $crc, var$6, $b, $id, $pos, $end, $x, var$12, $$je;
@@ -18133,43 +19876,43 @@ ips_NextFrame_open = ($w, $password) => {
                                     if ((var$4 - var$6 | 0) <= 100000)
                                         break d;
                                 }
-                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1240)));
+                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1323)));
                             }
-                            var$12 = ips_Codec$Packed__init_0($id, ju_Arrays_copyOfRange($b, var$6, var$4));
+                            var$12 = ips_Codec$Packed__init_($id, ju_Arrays_copyOfRange($b, var$6, var$4));
                         } catch ($$e) {
                             $$je = $rt_wrapException($$e);
                             var$12 = $$je;
-                            ju_Arrays_fill2($b, 0);
+                            ju_Arrays_fill1($b, 0);
                             $rt_throw(var$12);
 
                         }
-                        ju_Arrays_fill2($b, 0);
+                        ju_Arrays_fill1($b, 0);
                         return var$12;
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1241)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1324)));
                 }
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1242)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1325)));
             }
-            $rt_throw(jl_SecurityException__init_($rt_s(1101)));
+            $rt_throw(jl_SecurityException__init_($rt_s(1178)));
         }
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1243)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1326)));
 },
 ips_NextFrame__clinit_ = () => {
     jnc_StandardCharsets_$callClinit();
-    ips_NextFrame_DOMAIN = jl_String_getBytes($rt_s(1244), jnc_StandardCharsets_US_ASCII);
+    ips_NextFrame_DOMAIN = jl_String_getBytes($rt_s(1327), jnc_StandardCharsets_US_ASCII);
 };
 function ips_PpmText$Range() {
     let a = this; jl_Object.call(a);
     a.$lo = Long_ZERO;
     a.$hi = Long_ZERO;
-    a.$value = Long_ZERO;
+    a.$value0 = Long_ZERO;
     a.$pending0 = 0;
     a.$pos4 = 0;
     a.$input = null;
     a.$out = null;
     a.$b2 = 0;
-    a.$n5 = 0;
+    a.$n6 = 0;
 }
 let ips_PpmText$Range__init_0 = ($this, $input, $pos) => {
     let $j;
@@ -18185,7 +19928,7 @@ let ips_PpmText$Range__init_0 = ($this, $input, $pos) => {
             while (true) {
                 if ($j >= 32)
                     break a;
-                $this.$value = Long_or(Long_shl($this.$value, 1), Long_fromInt($this.$read0()));
+                $this.$value0 = Long_or(Long_shl($this.$value0, 1), Long_fromInt($this.$read0()));
                 $j = $j + 1 | 0;
             }
         }
@@ -18205,11 +19948,11 @@ ips_PpmText$Range_read = $this => {
 ips_PpmText$Range_bit = ($this, $v) => {
     let var$2;
     $this.$b2 = $this.$b2 << 1 | $v;
-    var$2 = $this.$n5 + 1 | 0;
-    $this.$n5 = var$2;
+    var$2 = $this.$n6 + 1 | 0;
+    $this.$n6 = var$2;
     if (var$2 == 8) {
         $this.$out.$write0($this.$b2);
-        $this.$n5 = 0;
+        $this.$n6 = 0;
     }
 },
 ips_PpmText$Range_emit = ($this, $v) => {
@@ -18222,12 +19965,12 @@ ips_PpmText$Range_emit = ($this, $v) => {
 ips_PpmText$Range_target = ($this, $total) => {
     let $r, var$3, var$4, $x;
     $r = Long_add(Long_sub($this.$hi, $this.$lo), Long_fromInt(1));
-    var$3 = Long_add(Long_sub($this.$value, $this.$lo), Long_fromInt(1));
+    var$3 = Long_add(Long_sub($this.$value0, $this.$lo), Long_fromInt(1));
     var$4 = Long_fromInt($total);
     $x = Long_div(Long_sub(Long_mul(var$3, var$4), Long_fromInt(1)), $r);
     if (Long_ge($x, Long_ZERO) && Long_lt($x, var$4))
         return Long_lo($x);
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1245)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1328)));
 },
 ips_PpmText$Range_interval = ($this, $low, $high, $total) => {
     let $r, var$5, var$6, var$7;
@@ -18248,7 +19991,7 @@ ips_PpmText$Range_interval = ($this, $low, $high, $total) => {
                 $this.$lo = Long_sub($this.$lo, Long_create(2147483648, 0));
                 $this.$hi = Long_sub($this.$hi, Long_create(2147483648, 0));
                 if ($this.$input !== null)
-                    $this.$value = Long_sub($this.$value, Long_create(2147483648, 0));
+                    $this.$value0 = Long_sub($this.$value0, Long_create(2147483648, 0));
             } else {
                 if (Long_lt($this.$lo, Long_fromInt(1073741824)))
                     break;
@@ -18259,23 +20002,23 @@ ips_PpmText$Range_interval = ($this, $low, $high, $total) => {
                 $this.$lo = Long_sub($this.$lo, Long_fromInt(1073741824));
                 $this.$hi = Long_sub($this.$hi, Long_fromInt(1073741824));
                 if ($this.$input !== null)
-                    $this.$value = Long_sub($this.$value, Long_fromInt(1073741824));
+                    $this.$value0 = Long_sub($this.$value0, Long_fromInt(1073741824));
             }
             $this.$lo = Long_shl($this.$lo, 1);
             $this.$hi = Long_or(Long_shl($this.$hi, 1), Long_fromInt(1));
             if ($this.$input === null)
                 continue;
-            $this.$value = Long_or(Long_shl($this.$value, 1), Long_fromInt($this.$read0()));
+            $this.$value0 = Long_or(Long_shl($this.$value0, 1), Long_fromInt($this.$read0()));
         }
         return;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1246)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1329)));
 },
 ips_PpmText$Range_finish = $this => {
     $this.$pending0 = $this.$pending0 + 1 | 0;
     $this.$emit(Long_ge($this.$lo, Long_fromInt(1073741824)) ? 1 : 0);
-    if ($this.$n5 > 0)
-        $this.$out.$write0($this.$b2 << (8 - $this.$n5 | 0));
+    if ($this.$n6 > 0)
+        $this.$out.$write0($this.$b2 << (8 - $this.$n6 | 0));
     return $this.$out.$toByteArray();
 };
 function ips_LegacyArithmeticText$Model() {
@@ -18329,7 +20072,7 @@ ips_LegacyArithmeticText$Model_find = ($this, $x) => {
         $bit = $bit >>> 1 | 0;
     }
     if ($i >= 256)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(972)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1016)));
     return $i;
 },
 ips_LegacyArithmeticText$Model_add = ($this, $s) => {
@@ -18565,13 +20308,13 @@ function jur_WordBoundary() {
     jur_AbstractSet.call(this);
     this.$positive = 0;
 }
-let jur_WordBoundary__init_0 = ($this, $positive) => {
+let jur_WordBoundary__init_ = ($this, $positive) => {
     jur_AbstractSet__init_($this);
     $this.$positive = $positive;
 },
-jur_WordBoundary__init_ = var_0 => {
+jur_WordBoundary__init_0 = var_0 => {
     let var_1 = new jur_WordBoundary();
-    jur_WordBoundary__init_0(var_1, var_0);
+    jur_WordBoundary__init_(var_1, var_0);
     return var_1;
 },
 jur_WordBoundary_matches = ($this, $stringIndex, $testString, $matchResult) => {
@@ -18636,7 +20379,7 @@ jm_Elementary_compareArrays = ($a, $b, $size) => {
     }
     return var$6;
 },
-jm_Elementary_add1 = ($op1, $op2) => {
+jm_Elementary_add0 = ($op1, $op2) => {
     let $op1Sign, $op2Sign, $op1Len, $op2Len, $resDigits, var$8, $cmp, $res, $a, $b, $res_0, $valueLo, $valueHi;
     $op1Sign = $op1.$sign;
     $op2Sign = $op2.$sign;
@@ -18679,7 +20422,7 @@ jm_Elementary_add1 = ($op1, $op2) => {
     }
     return $op2;
 },
-jm_Elementary_add0 = ($res, $a, $aSize, $b, $bSize) => {
+jm_Elementary_add1 = ($res, $a, $aSize, $b, $bSize) => {
     let var$6, var$7, var$8, $carry, var$10, $i, var$12;
     var$6 = $res.data;
     var$7 = $b.data;
@@ -18782,7 +20525,7 @@ jm_Elementary_subtract1 = ($res, $a, $aSize, $b, $bSize) => {
 jm_Elementary_add = ($a, $aSize, $b, $bSize) => {
     let $res;
     $res = $rt_createIntArray($aSize + 1 | 0);
-    jm_Elementary_add0($res, $a, $aSize, $b, $bSize);
+    jm_Elementary_add1($res, $a, $aSize, $b, $bSize);
     return $res;
 },
 jm_Elementary_subtract = ($a, $aSize, $b, $bSize) => {
@@ -18794,13 +20537,13 @@ jm_Elementary_subtract = ($a, $aSize, $b, $bSize) => {
 jur_IntHash = $rt_classWithoutFields();
 function ips_Compact$Node() {
     let a = this; jl_Object.call(a);
-    a.$edges0 = null;
-    a.$id = 0;
+    a.$edges = null;
+    a.$id0 = 0;
 }
 let ips_Compact$Node__init_0 = $this => {
     jl_Object__init_($this);
-    $this.$edges0 = ju_HashMap__init_();
-    $this.$id = (-1);
+    $this.$edges = ju_HashMap__init_();
+    $this.$id0 = (-1);
 },
 ips_Compact$Node__init_ = () => {
     let var_0 = new ips_Compact$Node();
@@ -18828,6 +20571,104 @@ jusi_SimpleStreamImpl$ArrayFillingConsumer_test = ($this, $t) => {
     $this.$index2 = var$3 + 1 | 0;
     var$2[var$3] = $t;
     return 1;
+},
+ips_SmsTariffEngine = $rt_classWithoutFields(),
+ips_SmsTariffEngine_TESTED = null,
+ips_SmsTariffEngine_$callClinit = () => {
+    ips_SmsTariffEngine_$callClinit = $rt_eraseClinit(ips_SmsTariffEngine);
+    ips_SmsTariffEngine__clinit_();
+},
+ips_SmsTariffEngine_gate = $c => {
+    let var$2;
+    ips_SmsTariffEngine_$callClinit();
+    a: {
+        b: {
+            if (!($c >= 1536 && $c <= 1791 && jl_String_indexOf($rt_s(1330), $c) >= 0) && !($c >= 1632 && $c <= 1641)) {
+                if ($c < 1776)
+                    break b;
+                if ($c > 1785)
+                    break b;
+            }
+            var$2 = 1;
+            break a;
+        }
+        var$2 = 0;
+    }
+    return var$2;
+},
+ips_SmsTariffEngine_scored = $c => {
+    let var$2;
+    ips_SmsTariffEngine_$callClinit();
+    a: {
+        b: {
+            if (!ips_SmsTariffEngine_gate($c)) {
+                if ($c > 127)
+                    break b;
+                if (jl_String_indexOf($rt_s(1321), $c) < 0)
+                    break b;
+            }
+            var$2 = 1;
+            break a;
+        }
+        var$2 = 0;
+    }
+    return var$2;
+},
+ips_SmsTariffEngine_septets = $c => {
+    let var$2;
+    ips_SmsTariffEngine_$callClinit();
+    var$2 = $rt_compare($c, 65535);
+    return var$2 <= 0 && jl_String_indexOf($rt_s(1331), $c) >= 0 ? 1 : !(var$2 <= 0 && jl_String_indexOf($rt_s(1332), $c) >= 0) ? (-1) : 2;
+},
+ips_SmsTariffEngine_estimate = ($s, $p) => {
+    let $gsm, $uncertain, $units, $cp, $i, $c, $size, $k, $cap, $cap_0, $result, $start, $used;
+    ips_SmsTariffEngine_$callClinit();
+    $gsm = 1;
+    $uncertain = 0;
+    $units = 0;
+    $cp = 0;
+    $i = 0;
+    while ($i < jl_String_length($s)) {
+        $c = jl_String_codePointAt($s, $i);
+        $size = jl_Character_charCount($c);
+        $k = ips_SmsTariffEngine_septets($c);
+        if ($k >= 0)
+            $units = $units + $k | 0;
+        else
+            $gsm = 0;
+        if (!($size != 2 && !jl_Character_isSurrogate(jl_String_charAt($s, $i))))
+            $uncertain = 1;
+        $cp = $cp + 1 | 0;
+        $i = $i + $size | 0;
+    }
+    if (!$gsm)
+        $units = jl_String_length($s);
+    $cap = !$gsm ? 70 : 160;
+    $cap_0 = !$gsm ? 67 : 153;
+    if ($units <= $cap)
+        $cap_0 = $cap;
+    $result = ju_ArrayList__init_();
+    $start = 0;
+    $used = 0;
+    $i = 0;
+    while ($i < jl_String_length($s)) {
+        $c = jl_String_codePointAt($s, $i);
+        $size = jl_Character_charCount($c);
+        $k = !$gsm ? $size : ips_SmsTariffEngine_septets($c);
+        if (($used + $k | 0) > $cap_0) {
+            $result.$add3(ips_SmsTariffEngine$Segment__init_($s, $start, $i, $used, $p));
+            $used = 0;
+            $start = $i;
+        }
+        $used = $used + $k | 0;
+        $i = $i + $size | 0;
+    }
+    if ($start < jl_String_length($s))
+        $result.$add3(ips_SmsTariffEngine$Segment__init_($s, $start, jl_String_length($s), $used, $p));
+    return ips_SmsTariffEngine$Estimate__init_0($gsm, $uncertain, $cp, jl_String_length($s), $units, $result);
+},
+ips_SmsTariffEngine__clinit_ = () => {
+    ips_SmsTariffEngine_TESTED = ips_SmsTariffEngine$Profile__init_(Long_fromInt(234), Long_fromInt(524));
 },
 jur_ReluctantAltQuantifierSet = $rt_classWithoutFields(jur_AltQuantifierSet),
 jur_ReluctantAltQuantifierSet__init_ = ($this, $innerSet, $next, $type) => {
@@ -18947,16 +20788,16 @@ cjj_CRC32__clinit_ = () => {
 function jusi_ArrayStreamImpl() {
     let a = this; jusi_SimpleStreamImpl.call(a);
     a.$array6 = null;
-    a.$index0 = 0;
+    a.$index1 = 0;
     a.$end1 = 0;
-    a.$size3 = 0;
+    a.$size2 = 0;
 }
 let jusi_ArrayStreamImpl__init_ = ($this, $array, $start, $end) => {
     jusi_SimpleStreamImpl__init_($this);
     $this.$array6 = $array;
-    $this.$index0 = $start;
+    $this.$index1 = $start;
     $this.$end1 = $end;
-    $this.$size3 = $end - $start | 0;
+    $this.$size2 = $end - $start | 0;
 },
 jusi_ArrayStreamImpl__init_0 = (var_0, var_1, var_2) => {
     let var_3 = new jusi_ArrayStreamImpl();
@@ -18967,31 +20808,31 @@ jusi_ArrayStreamImpl_next = ($this, $consumer) => {
     let var$2, var$3;
     a: {
         while (true) {
-            if ($this.$index0 >= $this.$end1)
+            if ($this.$index1 >= $this.$end1)
                 break a;
             var$2 = $this.$array6.data;
-            var$3 = $this.$index0;
-            $this.$index0 = var$3 + 1 | 0;
+            var$3 = $this.$index1;
+            $this.$index1 = var$3 + 1 | 0;
             if ($consumer.$test(var$2[var$3]))
                 continue;
             else
                 break;
         }
     }
-    return $this.$index0 >= $this.$end1 ? 0 : 1;
+    return $this.$index1 >= $this.$end1 ? 0 : 1;
 },
 jusi_ArrayStreamImpl_estimateSize = $this => {
-    return $this.$size3;
+    return $this.$size2;
 };
 function ips_WordText$Node() {
     let a = this; jl_Object.call(a);
-    a.$edges = null;
-    a.$id0 = 0;
+    a.$edges0 = null;
+    a.$id = 0;
 }
 let ips_WordText$Node__init_0 = $this => {
     jl_Object__init_($this);
-    $this.$edges = ju_HashMap__init_();
-    $this.$id0 = (-1);
+    $this.$edges0 = ju_HashMap__init_();
+    $this.$id = (-1);
 },
 ips_WordText$Node__init_ = () => {
     let var_0 = new ips_WordText$Node();
@@ -19019,11 +20860,11 @@ function ips_SparseKnModel$Range() {
     let a = this; jl_Object.call(a);
     a.$lo0 = Long_ZERO;
     a.$hi0 = Long_ZERO;
-    a.$value0 = Long_ZERO;
+    a.$value = Long_ZERO;
     a.$pending = 0;
     a.$pos3 = 0;
-    a.$b0 = 0;
-    a.$n = 0;
+    a.$b1 = 0;
+    a.$n5 = 0;
     a.$in = null;
     a.$out0 = null;
 }
@@ -19041,7 +20882,7 @@ let ips_SparseKnModel$Range__init_0 = ($this, $in, $bitPos) => {
             while (true) {
                 if ($j >= 32)
                     break a;
-                $this.$value0 = Long_or(Long_shl($this.$value0, 1), Long_fromInt(ips_SparseKnModel$Range_read($this)));
+                $this.$value = Long_or(Long_shl($this.$value, 1), Long_fromInt(ips_SparseKnModel$Range_read($this)));
                 $j = $j + 1 | 0;
             }
         }
@@ -19060,12 +20901,12 @@ ips_SparseKnModel$Range_read = $this => {
 },
 ips_SparseKnModel$Range_putBit = ($this, $v) => {
     let var$2;
-    $this.$b0 = $this.$b0 << 1 | $v;
-    var$2 = $this.$n + 1 | 0;
-    $this.$n = var$2;
+    $this.$b1 = $this.$b1 << 1 | $v;
+    var$2 = $this.$n5 + 1 | 0;
+    $this.$n5 = var$2;
     if (var$2 == 8) {
-        $this.$out0.$write0($this.$b0);
-        $this.$n = 0;
+        $this.$out0.$write0($this.$b1);
+        $this.$n5 = 0;
     }
 },
 ips_SparseKnModel$Range_emit = ($this, $v) => {
@@ -19078,12 +20919,12 @@ ips_SparseKnModel$Range_emit = ($this, $v) => {
 ips_SparseKnModel$Range_target = ($this, $total) => {
     let $r, var$3, var$4, $x;
     $r = Long_add(Long_sub($this.$hi0, $this.$lo0), Long_fromInt(1));
-    var$3 = Long_add(Long_sub($this.$value0, $this.$lo0), Long_fromInt(1));
+    var$3 = Long_add(Long_sub($this.$value, $this.$lo0), Long_fromInt(1));
     var$4 = Long_fromInt($total);
     $x = Long_div(Long_sub(Long_mul(var$3, var$4), Long_fromInt(1)), $r);
     if (Long_ge($x, Long_ZERO) && Long_lt($x, var$4))
         return Long_lo($x);
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1247)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1333)));
 },
 ips_SparseKnModel$Range_interval = ($this, $low, $high, $total) => {
     let $r, var$5, var$6, var$7;
@@ -19104,7 +20945,7 @@ ips_SparseKnModel$Range_interval = ($this, $low, $high, $total) => {
                 $this.$lo0 = Long_sub($this.$lo0, Long_create(2147483648, 0));
                 $this.$hi0 = Long_sub($this.$hi0, Long_create(2147483648, 0));
                 if ($this.$in !== null)
-                    $this.$value0 = Long_sub($this.$value0, Long_create(2147483648, 0));
+                    $this.$value = Long_sub($this.$value, Long_create(2147483648, 0));
             } else {
                 if (Long_lt($this.$lo0, Long_fromInt(1073741824)))
                     break;
@@ -19115,23 +20956,23 @@ ips_SparseKnModel$Range_interval = ($this, $low, $high, $total) => {
                 $this.$lo0 = Long_sub($this.$lo0, Long_fromInt(1073741824));
                 $this.$hi0 = Long_sub($this.$hi0, Long_fromInt(1073741824));
                 if ($this.$in !== null)
-                    $this.$value0 = Long_sub($this.$value0, Long_fromInt(1073741824));
+                    $this.$value = Long_sub($this.$value, Long_fromInt(1073741824));
             }
             $this.$lo0 = Long_shl($this.$lo0, 1);
             $this.$hi0 = Long_or(Long_shl($this.$hi0, 1), Long_fromInt(1));
             if ($this.$in === null)
                 continue;
-            $this.$value0 = Long_or(Long_shl($this.$value0, 1), Long_fromInt(ips_SparseKnModel$Range_read($this)));
+            $this.$value = Long_or(Long_shl($this.$value, 1), Long_fromInt(ips_SparseKnModel$Range_read($this)));
         }
         return;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1248)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1334)));
 },
 ips_SparseKnModel$Range_finish = $this => {
     $this.$pending = $this.$pending + 1 | 0;
     ips_SparseKnModel$Range_emit($this, Long_ge($this.$lo0, Long_fromInt(1073741824)) ? 1 : 0);
-    if ($this.$n > 0)
-        $this.$out0.$write0($this.$b0 << (8 - $this.$n | 0));
+    if ($this.$n5 > 0)
+        $this.$out0.$write0($this.$b1 << (8 - $this.$n5 | 0));
     return $this.$out0.$toByteArray();
 };
 function ips_PpmText$Node() {
@@ -19139,16 +20980,16 @@ function ips_PpmText$Node() {
     a.$f = null;
     a.$total = 0;
 }
-let ips_PpmText$Node__init_ = $this => {
+let ips_PpmText$Node__init_0 = $this => {
     jl_Object__init_($this);
     $this.$f = $rt_createIntArray(256);
 },
 ips_PpmText$Node__init_2 = () => {
     let var_0 = new ips_PpmText$Node();
-    ips_PpmText$Node__init_(var_0);
+    ips_PpmText$Node__init_0(var_0);
     return var_0;
 },
-ips_PpmText$Node__init_0 = ($this, $n) => {
+ips_PpmText$Node__init_ = ($this, $n) => {
     jl_Object__init_($this);
     $this.$f = $rt_createIntArray(256);
     jl_System_fastArraycopy($n.$f, 0, $this.$f, 0, 256);
@@ -19156,7 +20997,7 @@ ips_PpmText$Node__init_0 = ($this, $n) => {
 },
 ips_PpmText$Node__init_1 = var_0 => {
     let var_1 = new ips_PpmText$Node();
-    ips_PpmText$Node__init_0(var_1, var_0);
+    ips_PpmText$Node__init_(var_1, var_0);
     return var_1;
 },
 ips_PpmText$Node_add = ($this, $s) => {
@@ -19207,13 +21048,13 @@ function jur_HighSurrogateCharSet() {
     jur_JointSet.call(this);
     this.$high = 0;
 }
-let jur_HighSurrogateCharSet__init_ = ($this, $high) => {
+let jur_HighSurrogateCharSet__init_0 = ($this, $high) => {
     jur_JointSet__init_($this);
     $this.$high = $high;
 },
-jur_HighSurrogateCharSet__init_0 = var_0 => {
+jur_HighSurrogateCharSet__init_ = var_0 => {
     let var_1 = new jur_HighSurrogateCharSet();
-    jur_HighSurrogateCharSet__init_(var_1, var_0);
+    jur_HighSurrogateCharSet__init_0(var_1, var_0);
     return var_1;
 },
 jur_HighSurrogateCharSet_setNext = ($this, $next) => {
@@ -19324,8 +21165,8 @@ jur_ReluctantCompositeQuantifierSet__init_0 = (var_0, var_1, var_2, var_3) => {
 },
 jur_ReluctantCompositeQuantifierSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     let $min, $max, $i, var$7, var$8;
-    $min = $this.$quantifier.$min0();
-    $max = $this.$quantifier.$max0();
+    $min = $this.$quantifier0.$min0();
+    $max = $this.$quantifier0.$max0();
     $i = 0;
     while (true) {
         if ($i >= $min) {
@@ -19372,7 +21213,7 @@ ips_WebRawInflate_$callClinit = () => {
 },
 ips_WebRawInflate_bad = () => {
     ips_WebRawInflate_$callClinit();
-    return jl_IllegalArgumentException__init_($rt_s(1249));
+    return jl_IllegalArgumentException__init_($rt_s(1335));
 },
 ips_WebRawInflate_fixed = () => {
     let $lit, $dist, var$3, var$4;
@@ -19526,7 +21367,7 @@ ips_WebRawInflate_inflate = ($input, $dictionary, $limit) => {
                         }
                         if ($last) {
                             if ((($b.$pos + 7 | 0) / 8 | 0) != var$4)
-                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1250)));
+                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1336)));
                             return ju_Arrays_copyOfRange($out, $prefix, $pos);
                         }
                     }
@@ -19582,7 +21423,7 @@ jn_ByteBuffer_wrap0 = ($array, $offset, $length) => {
 jn_ByteBuffer_wrap = $array => {
     return jn_ByteBuffer_wrap0($array, 0, $array.data.length);
 },
-jn_ByteBuffer_get0 = ($this, $dst, $offset, $length) => {
+jn_ByteBuffer_get = ($this, $dst, $offset, $length) => {
     if ($length >= 0 && $offset >= 0 && ($offset + $length | 0) <= $dst.data.length) {
         if ($length <= jn_Buffer_remaining($this)) {
             $this.$getImpl0($this.$position3, $dst, $offset, $length);
@@ -19593,7 +21434,7 @@ jn_ByteBuffer_get0 = ($this, $dst, $offset, $length) => {
     }
     $rt_throw(jl_IndexOutOfBoundsException__init_());
 },
-jn_ByteBuffer_get = ($this, $dst) => {
+jn_ByteBuffer_get0 = ($this, $dst) => {
     return $this.$get11($dst, 0, $dst.data.length);
 },
 jn_ByteBuffer_put0 = ($this, $src, $offset, $length) => {
@@ -19658,6 +21499,95 @@ ips_ProbeUtil_text = $s => {
     jnc_StandardCharsets_$callClinit();
     jl_String__init_0(var$2, var$3, jnc_StandardCharsets_UTF_8);
     return var$2;
+};
+function ips_Optimizer5$Choice() {
+    let a = this; jl_Object.call(a);
+    a.$p = null;
+    a.$wire = null;
+    a.$chars = 0;
+    a.$segments = 0;
+    a.$frameBytes = 0;
+    a.$cost = Long_ZERO;
+}
+let ips_Optimizer5$Choice__init_ = ($this, $p, $wire, $secure, $target, $price) => {
+    let $next, $w, var$8, var$9, var$10, $gsm;
+    jl_Object__init_($this);
+    $this.$p = $p;
+    $this.$wire = $wire;
+    $next = $target != 50 ? 0 : 1;
+    $w = $next ? ips_NextFrame_length($p.$method, $p.$data0.data.length, $secure) : $p.$data0.data.length + (!$secure ? 1 : 29) | 0;
+    a: {
+        b: {
+            c: {
+                d: {
+                    $this.$frameBytes = $w;
+                    switch (jl_Enum_ordinal($wire)) {
+                        case 0:
+                            break b;
+                        case 1:
+                            $this.$chars = (($w * 8 | 0) + 4 | 0) / 5 | 0;
+                            break a;
+                        case 2:
+                            break d;
+                        case 3:
+                        case 4:
+                            break c;
+                        default:
+                    }
+                    $rt_throw(jl_AssertionError__init_4());
+                }
+                var$8 = 1 + (($w / 16 | 0) * 24 | 0) | 0;
+                var$9 = $rt_createIntArray(17).data;
+                var$9[0] = 0;
+                var$9[1] = 2;
+                var$9[2] = 3;
+                var$9[3] = 5;
+                var$9[4] = 6;
+                var$9[5] = 8;
+                var$9[6] = 9;
+                var$9[7] = 11;
+                var$9[8] = 12;
+                var$9[9] = 14;
+                var$9[10] = 15;
+                var$9[11] = 17;
+                var$9[12] = 18;
+                var$9[13] = 20;
+                var$9[14] = 21;
+                var$9[15] = 23;
+                var$9[16] = 24;
+                $this.$chars = var$8 + var$9[$w % 16 | 0] | 0;
+                break a;
+            }
+            ips_Optimizer5$Wire_$callClinit();
+            $this.$chars = ips_HighDensityTransport_length($w, $wire !== ips_Optimizer5$Wire_HYBRID ? 0 : 1, $next);
+            break a;
+        }
+        if ($next) {
+            var$10 = 1 + (($w / 8 | 0) * 10 | 0) | 0;
+            var$9 = $rt_createIntArray(9).data;
+            var$9[0] = 0;
+            var$9[1] = 2;
+            var$9[2] = 3;
+            var$9[3] = 4;
+            var$9[4] = 5;
+            var$9[5] = 7;
+            var$9[6] = 8;
+            var$9[7] = 9;
+            var$9[8] = 10;
+            var$10 = var$10 + var$9[$w % 8 | 0] | 0;
+        } else
+            var$10 = ips_Codec_wireChars($p.$method, $p.$data0.data.length, 0, $secure, $target != 24 ? 0 : 1);
+        $this.$chars = var$10;
+    }
+    ips_Optimizer5$Wire_$callClinit();
+    $gsm = $wire !== ips_Optimizer5$Wire_GSM85 ? 0 : 1;
+    $this.$segments = $this.$chars <= (!$gsm ? 70 : 160) ? 1 : ($this.$chars + (!$gsm ? 66 : 152) | 0) / (!$gsm ? 67 : 153) | 0;
+    $this.$cost = Long_mul(Long_fromInt($this.$segments), !($wire !== ips_Optimizer5$Wire_GSM85 && $wire !== ips_Optimizer5$Wire_ULTRA) ? $price.$english : $price.$persian);
+},
+ips_Optimizer5$Choice__init_0 = (var_0, var_1, var_2, var_3, var_4) => {
+    let var_5 = new ips_Optimizer5$Choice();
+    ips_Optimizer5$Choice__init_(var_5, var_0, var_1, var_2, var_3, var_4);
+    return var_5;
 },
 ji_EOFException = $rt_classWithoutFields(ji_IOException),
 ji_EOFException__init_0 = $this => {
@@ -19682,6 +21612,20 @@ ju_Base64_getDecoder = () => {
     otci_Base64Impl_$callClinit();
     ju_Base64$Decoder__init_(var$1, otci_Base64Impl_reverse);
     return var$1;
+},
+ips_BrowserBridge$1 = $rt_classWithoutFields(),
+ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire = null,
+ips_BrowserBridge$1_$callClinit = () => {
+    ips_BrowserBridge$1_$callClinit = $rt_eraseClinit(ips_BrowserBridge$1);
+    ips_BrowserBridge$1__clinit_();
+},
+ips_BrowserBridge$1__clinit_ = () => {
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire = $rt_createIntArray((ips_Optimizer5$Wire_values()).data.length);
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal(ips_Optimizer5$Wire_GSM85)] = 1;
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal(ips_Optimizer5$Wire_BASE32)] = 2;
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal(ips_Optimizer5$Wire_BASE42)] = 3;
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal(ips_Optimizer5$Wire_ULTRA)] = 4;
+    ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal(ips_Optimizer5$Wire_HYBRID)] = 5;
 };
 function ips_SparseKnModel() {
     let a = this; jl_Object.call(a);
@@ -19784,32 +21728,32 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                                                                                                                         while (true) {
                                                                                                                                             if ($i >= $this.$n4) {
                                                                                                                                                 if ($in.$read0() != (-1))
-                                                                                                                                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1251)));
+                                                                                                                                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1337)));
                                                                                                                                                 return;
                                                                                                                                             }
                                                                                                                                             if ($this.$backoffNode.data[(($this.$n1 + $this.$n2 | 0) + $this.$n3 | 0) + $i | 0] != ips_SparseKnModel_lookupNode($this, $this.$keys4.data[$i], 3))
                                                                                                                                                 break;
                                                                                                                                             $i = $i + 1 | 0;
                                                                                                                                         }
-                                                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1252)));
+                                                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1338)));
                                                                                                                                     }
                                                                                                                                     if ($this.$backoffNode.data[($this.$n1 + $this.$n2 | 0) + $i | 0] != ips_SparseKnModel_lookupNode($this, $this.$keys3.data[$i], 2))
                                                                                                                                         break;
                                                                                                                                     $i = $i + 1 | 0;
                                                                                                                                 }
-                                                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1253)));
+                                                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1339)));
                                                                                                                             }
                                                                                                                             if ($this.$backoffNode.data[$this.$n1 + $i | 0] != ips_SparseKnModel_lookupNode($this, $this.$keys2.data[$i] & 65535, 1))
                                                                                                                                 break;
                                                                                                                             $i = $i + 1 | 0;
                                                                                                                         }
-                                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1254)));
+                                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1340)));
                                                                                                                     }
                                                                                                                     if ($this.$idx1.data[$i] > 0 && $this.$backoffNode.data[$this.$idx1.data[$i] - 1 | 0])
                                                                                                                         break;
                                                                                                                     $i = $i + 1 | 0;
                                                                                                                 }
-                                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1255)));
+                                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1341)));
                                                                                                             }
                                                                                                             $p = $this.$offsets.data[$i_0];
                                                                                                             var$10 = $this.$offsets.data;
@@ -19840,13 +21784,13 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                                                                                                 break;
                                                                                                             $i_0 = $i;
                                                                                                         }
-                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1256)));
+                                                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1342)));
                                                                                                     }
-                                                                                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1257)));
+                                                                                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1343)));
                                                                                                 }
-                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1258)));
+                                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1344)));
                                                                                             }
-                                                                                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1259)));
+                                                                                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1345)));
                                                                                         }
                                                                                         e: {
                                                                                             $this.$offsets.data[$i] = ji_DataInputStream_readInt($in);
@@ -19862,7 +21806,7 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                                                                         $i = $i + 1 | 0;
                                                                                     }
                                                                                 }
-                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1260)));
+                                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1346)));
                                                                             }
                                                                             $b = ji_DataInputStream_readInt($in);
                                                                             if ($b < 0)
@@ -19873,14 +21817,14 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                                                             $this.$backoffNode.data[$i] = $b;
                                                                             $i = $i_0;
                                                                         }
-                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1261)));
+                                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1347)));
                                                                     }
                                                                     $this.$keys4.data[$i] = ji_DataInputStream_readInt($in);
                                                                     if ($i > 0 && $this.$keys4.data[$i] <= $this.$keys4.data[$i - 1 | 0])
                                                                         break;
                                                                     $i = $i + 1 | 0;
                                                                 }
-                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1262)));
+                                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1348)));
                                                             }
                                                             $this.$keys3.data[$i] = ji_DataInputStream_readInt($in);
                                                             if ($this.$keys3.data[$i] < 0)
@@ -19889,14 +21833,14 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                                                 break;
                                                             $i = $i + 1 | 0;
                                                         }
-                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1263)));
+                                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1349)));
                                                     }
                                                     $this.$keys2.data[$i] = ji_DataInputStream_readShort($in);
                                                     if ($i > 0 && $this.$keys2.data[$i] <= $this.$keys2.data[$i - 1 | 0])
                                                         break;
                                                     $i = $i + 1 | 0;
                                                 }
-                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1264)));
+                                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1350)));
                                             }
                                             $k = ji_DataInputStream_readUnsignedByte($in);
                                             if ($this.$idx1.data[$k] >= 0)
@@ -19905,9 +21849,9 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                             $i = 1 + $i | 0;
                                             var$10[$k] = $i;
                                         }
-                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1265)));
+                                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1351)));
                                     }
-                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1266)));
+                                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1352)));
                                 }
                                 $f = ji_DataInputStream_readUnsignedShort($in);
                                 if ($f < 1)
@@ -19916,19 +21860,19 @@ let ips_SparseKnModel__init_ = ($this, $in) => {
                                 $rootSum = $rootSum + $f | 0;
                                 $i = $i + 1 | 0;
                             }
-                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1267)));
+                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1353)));
                         }
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1268)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1354)));
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1269)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1355)));
                 }
-                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1270)));
+                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1356)));
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1271)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1357)));
         }
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1272)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(1358)));
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1273)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1359)));
 },
 ips_SparseKnModel__init_0 = var_0 => {
     let var_1 = new ips_SparseKnModel();
@@ -19987,7 +21931,7 @@ ips_SparseKnModel_codeSymbol = ($this, $r, $hist, $seen, $wanted, $excl) => {
                     $s = 0;
                     while (true) {
                         if ($s >= 256)
-                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1274)));
+                            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1360)));
                         if (!($hasExcl && $excl.data[$s])) {
                             $f = $this.$rootFreq.data[$s];
                             var$14 = $cum + $f | 0;
@@ -20001,11 +21945,11 @@ ips_SparseKnModel_codeSymbol = ($this, $r, $hist, $seen, $wanted, $excl) => {
                     return $s;
                 }
                 if ($hasExcl && $excl.data[$wanted])
-                    $rt_throw(jl_IllegalStateException__init_0($rt_s(1275)));
+                    $rt_throw(jl_IllegalStateException__init_($rt_s(1361)));
                 ips_SparseKnModel$Range_interval($r, $wLow, $wLow + $this.$rootFreq.data[$wanted] | 0, $total);
                 return $wanted;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1276)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1362)));
         }
         $idx = $node - 1 | 0;
         $p = $this.$offsets.data[$idx];
@@ -20041,11 +21985,11 @@ ips_SparseKnModel_codeSymbol = ($this, $r, $hist, $seen, $wanted, $excl) => {
                         $p = $p + 1 | 0;
                         $low = var$14;
                     }
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1277)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1363)));
                 }
                 ips_SparseKnModel$Range_interval($r, var$14, 16384, 16384);
             }
-            ju_Arrays_fill3($excl, 0);
+            ju_Arrays_fill2($excl, 0);
             while ($p < $end) {
                 $excl.data[$this.$symbols.data[$p] & 255] = 1;
                 $p = $p + 1 | 0;
@@ -20085,7 +22029,7 @@ ips_SparseKnModel_codeSymbol = ($this, $r, $hist, $seen, $wanted, $excl) => {
                         $cum = 0;
                         while (true) {
                             if ($p >= $end)
-                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1278)));
+                                $rt_throw(jl_IllegalArgumentException__init_($rt_s(1364)));
                             var$23 = $excl.data;
                             $s = $this.$symbols.data[$p] & 255;
                             if (!var$23[$s]) {
@@ -20142,7 +22086,7 @@ ips_SparseKnModel_encode = ($this, $data) => {
         $out.$write($body, 0, var$2.length);
         return $out.$toByteArray();
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1279)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1365)));
 },
 ips_SparseKnModel_decode = ($this, $input) => {
     let $i, $len, $shift, var$5, var$6, var$7, $b, $r, $excl, $out, $hist, $seen, $j, $s;
@@ -20176,15 +22120,15 @@ ips_SparseKnModel_decode = ($this, $input) => {
                     $j = $j + 1 | 0;
                 }
                 if (!ju_Arrays_equals($input, ips_SparseKnModel_encode($this, $out)))
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1280)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1366)));
                 return $out;
             }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1281)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(1367)));
         }
         $shift = $shift + 7 | 0;
         $i = var$7;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1281)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1367)));
 },
 jur_AbstractCharClass$LazyJavaIdentifierIgnorable = $rt_classWithoutFields(jur_AbstractCharClass$LazyCharClass),
 jur_AbstractCharClass$LazyJavaIdentifierIgnorable__init_ = $this => {
@@ -20222,11 +22166,11 @@ jusi_MappingStreamImpl_lambda$wrap$0 = ($this, $consumer, $t) => {
 };
 function jur_UMultiLineEOLSet() {
     jur_AbstractSet.call(this);
-    this.$consCounter2 = 0;
+    this.$consCounter3 = 0;
 }
 let jur_UMultiLineEOLSet__init_ = ($this, $counter) => {
     jur_AbstractSet__init_($this);
-    $this.$consCounter2 = $counter;
+    $this.$consCounter3 = $counter;
 },
 jur_UMultiLineEOLSet__init_0 = var_0 => {
     let var_1 = new jur_UMultiLineEOLSet();
@@ -20238,18 +22182,18 @@ jur_UMultiLineEOLSet_matches = ($this, $strIndex, $testString, $matchResult) => 
     $strDif = !$matchResult.$hasAnchoringBounds() ? $testString.$length() - $strIndex | 0 : $matchResult.$getRightBound() - $strIndex | 0;
     if ($strDif > 0) {
         if ($testString.$charAt($strIndex) == 10) {
-            $matchResult.$setConsumed($this.$consCounter2, 1);
+            $matchResult.$setConsumed($this.$consCounter3, 1);
             return $this.$next2.$matches($strIndex + 1 | 0, $testString, $matchResult);
         }
         return (-1);
     }
-    $matchResult.$setConsumed($this.$consCounter2, 0);
+    $matchResult.$setConsumed($this.$consCounter3, 0);
     return $this.$next2.$matches($strIndex, $testString, $matchResult);
 },
 jur_UMultiLineEOLSet_hasConsumed = ($this, $matchResult) => {
     let $res;
-    $res = !$matchResult.$getConsumed($this.$consCounter2) ? 0 : 1;
-    $matchResult.$setConsumed($this.$consCounter2, (-1));
+    $res = !$matchResult.$getConsumed($this.$consCounter3) ? 0 : 1;
+    $matchResult.$setConsumed($this.$consCounter3, (-1));
     return $res;
 },
 ju_LinkedHashMapIterator$KeyIterator = $rt_classWithoutFields(ju_LinkedHashMapIterator),
@@ -20265,77 +22209,10 @@ ju_LinkedHashMapIterator$KeyIterator_next = $this => {
     ju_LinkedHashMapIterator_makeNext($this);
     return $this.$currentEntry.$key;
 };
-function jn_ByteBufferJsImpl() {
-    let a = this; jn_ByteBuffer.call(a);
-    a.$array2 = null;
-    a.$arrayOffset = 0;
-    a.$data0 = null;
-    a.$dataView = null;
-    a.$direct = 0;
-    a.$readOnly1 = 0;
-}
-let jn_ByteBufferJsImpl__init_ = ($this, $array, $arrayOffset, $data, $direct, $readOnly) => {
-    jn_ByteBuffer__init_($this);
-    $this.$array2 = $array;
-    $this.$arrayOffset = $arrayOffset;
-    $this.$data0 = $data;
-    $this.$direct = $direct;
-    $this.$readOnly1 = $readOnly;
-},
-jn_ByteBufferJsImpl__init_0 = (var_0, var_1, var_2, var_3, var_4) => {
-    let var_5 = new jn_ByteBufferJsImpl();
-    jn_ByteBufferJsImpl__init_(var_5, var_0, var_1, var_2, var_3, var_4);
-    return var_5;
-},
-jn_ByteBufferJsImpl_arrayImpl = $this => {
-    if ($this.$array2 === null)
-        $rt_throw(jl_UnsupportedOperationException__init_());
-    return $this.$array2;
-},
-jn_ByteBufferJsImpl_hasArrayImpl = $this => {
-    return $this.$array2 === null ? 0 : 1;
-},
-jn_ByteBufferJsImpl_capacityImpl = $this => {
-    return $this.$data0.length;
-},
-jn_ByteBufferJsImpl_getImpl = ($this, $index, $dst, $offset, $length) => {
-    let var$5, var$6, $slice;
-    var$5 = $this.$data0.buffer;
-    var$6 = $this.$data0.byteOffset + $index | 0;
-    $slice = new Int8Array(var$5, var$6, $length);
-    $dst.data.set($slice, $offset);
-},
-jn_ByteBufferJsImpl_putImpl = ($this, $src, $srcOffset, $destOffset, $length) => {
-    let var$5, $slice;
-    var$5 = $src.data.buffer;
-    $slice = new Int8Array(var$5, $srcOffset, $length);
-    $this.$data0.set($slice, $destOffset);
-},
-jn_ByteBufferJsImpl_isReadOnly = $this => {
-    return $this.$readOnly1;
-},
-jn_ByteBufferJsImpl_getDataView = $this => {
-    if ($this.$dataView === null)
-        $this.$dataView = new DataView($this.$data0.buffer, $this.$data0.byteOffset, $this.$data0.byteLength);
-    return $this.$dataView;
-},
-jn_ByteBufferJsImpl_getInt = $this => {
-    let var$1, var$2, var$3, $result;
-    if (($this.$position3 + 3 | 0) < $this.$limit0) {
-        var$1 = jn_ByteBufferJsImpl_getDataView($this);
-        var$2 = $this.$position3;
-        var$3 = $this.$order;
-        jn_ByteOrder_$callClinit();
-        $result = var$1.getInt32(var$2, !!(var$3 !== jn_ByteOrder_LITTLE_ENDIAN ? 0 : 1));
-        $this.$position3 = $this.$position3 + 4 | 0;
-        return $result;
-    }
-    $rt_throw(jn_BufferUnderflowException__init_());
-};
 function jnc_CoderResult() {
     let a = this; jl_Object.call(a);
     a.$kind = 0;
-    a.$length3 = 0;
+    a.$length4 = 0;
 }
 let jnc_CoderResult_UNDERFLOW = null,
 jnc_CoderResult_OVERFLOW = null,
@@ -20347,7 +22224,7 @@ jnc_CoderResult__init_0 = ($this, $kind, $length) => {
     jnc_CoderResult_$callClinit();
     jl_Object__init_($this);
     $this.$kind = $kind;
-    $this.$length3 = $length;
+    $this.$length4 = $length;
 },
 jnc_CoderResult__init_ = (var_0, var_1) => {
     let var_2 = new jnc_CoderResult();
@@ -20372,7 +22249,7 @@ jnc_CoderResult_isUnmappable = $this => {
 jnc_CoderResult_length = $this => {
     if (!$this.$isError())
         $rt_throw(jl_UnsupportedOperationException__init_());
-    return $this.$length3;
+    return $this.$length4;
 },
 jnc_CoderResult_malformedForLength = $length => {
     jnc_CoderResult_$callClinit();
@@ -20389,15 +22266,82 @@ jnc_CoderResult_throwException = $this => {
         case 1:
             $rt_throw(jnc_BufferOverflowException__init_0());
         case 2:
-            $rt_throw(jnc_MalformedInputException__init_0($this.$length3));
+            $rt_throw(jnc_MalformedInputException__init_0($this.$length4));
         case 3:
-            $rt_throw(jnc_UnmappableCharacterException__init_0($this.$length3));
+            $rt_throw(jnc_UnmappableCharacterException__init_0($this.$length4));
         default:
     }
 },
 jnc_CoderResult__clinit_ = () => {
     jnc_CoderResult_UNDERFLOW = jnc_CoderResult__init_(0, 0);
     jnc_CoderResult_OVERFLOW = jnc_CoderResult__init_(1, 0);
+};
+function jn_ByteBufferJsImpl() {
+    let a = this; jn_ByteBuffer.call(a);
+    a.$array2 = null;
+    a.$arrayOffset = 0;
+    a.$data1 = null;
+    a.$dataView = null;
+    a.$direct = 0;
+    a.$readOnly1 = 0;
+}
+let jn_ByteBufferJsImpl__init_ = ($this, $array, $arrayOffset, $data, $direct, $readOnly) => {
+    jn_ByteBuffer__init_($this);
+    $this.$array2 = $array;
+    $this.$arrayOffset = $arrayOffset;
+    $this.$data1 = $data;
+    $this.$direct = $direct;
+    $this.$readOnly1 = $readOnly;
+},
+jn_ByteBufferJsImpl__init_0 = (var_0, var_1, var_2, var_3, var_4) => {
+    let var_5 = new jn_ByteBufferJsImpl();
+    jn_ByteBufferJsImpl__init_(var_5, var_0, var_1, var_2, var_3, var_4);
+    return var_5;
+},
+jn_ByteBufferJsImpl_arrayImpl = $this => {
+    if ($this.$array2 === null)
+        $rt_throw(jl_UnsupportedOperationException__init_());
+    return $this.$array2;
+},
+jn_ByteBufferJsImpl_hasArrayImpl = $this => {
+    return $this.$array2 === null ? 0 : 1;
+},
+jn_ByteBufferJsImpl_capacityImpl = $this => {
+    return $this.$data1.length;
+},
+jn_ByteBufferJsImpl_getImpl = ($this, $index, $dst, $offset, $length) => {
+    let var$5, var$6, $slice;
+    var$5 = $this.$data1.buffer;
+    var$6 = $this.$data1.byteOffset + $index | 0;
+    $slice = new Int8Array(var$5, var$6, $length);
+    $dst.data.set($slice, $offset);
+},
+jn_ByteBufferJsImpl_putImpl = ($this, $src, $srcOffset, $destOffset, $length) => {
+    let var$5, $slice;
+    var$5 = $src.data.buffer;
+    $slice = new Int8Array(var$5, $srcOffset, $length);
+    $this.$data1.set($slice, $destOffset);
+},
+jn_ByteBufferJsImpl_isReadOnly = $this => {
+    return $this.$readOnly1;
+},
+jn_ByteBufferJsImpl_getDataView = $this => {
+    if ($this.$dataView === null)
+        $this.$dataView = new DataView($this.$data1.buffer, $this.$data1.byteOffset, $this.$data1.byteLength);
+    return $this.$dataView;
+},
+jn_ByteBufferJsImpl_getInt = $this => {
+    let var$1, var$2, var$3, $result;
+    if (($this.$position3 + 3 | 0) < $this.$limit0) {
+        var$1 = jn_ByteBufferJsImpl_getDataView($this);
+        var$2 = $this.$position3;
+        var$3 = $this.$order;
+        jn_ByteOrder_$callClinit();
+        $result = var$1.getInt32(var$2, !!(var$3 !== jn_ByteOrder_LITTLE_ENDIAN ? 0 : 1));
+        $this.$position3 = $this.$position3 + 4 | 0;
+        return $result;
+    }
+    $rt_throw(jn_BufferUnderflowException__init_());
 };
 function jur_EOLSet() {
     jur_AbstractSet.call(this);
@@ -21021,7 +22965,7 @@ jur_Lexer_movePointer = $this => {
                                     if ($nonCap > 57)
                                         break a;
                                     if ($nameBuilder === null) {
-                                        var$9 = jur_PatternSyntaxException__init_($rt_s(1282), $this.$toString(), $this.$index);
+                                        var$9 = jur_PatternSyntaxException__init_($rt_s(1368), $this.$toString(), $this.$index);
                                         $rt_throw(var$9);
                                     }
                                     $nameBuilder.$append0($nonCap);
@@ -21103,7 +23047,7 @@ jur_Lexer_parseCharClassName = $this => {
             }
             var$3 = jl_String__init_2($this.$pattern0, jur_Lexer_nextIndex($this), 1);
             var$4 = jl_StringBuilder__init_();
-            jl_StringBuilder_append(jl_StringBuilder_append(var$4, $rt_s(1283)), var$3);
+            jl_StringBuilder_append(jl_StringBuilder_append(var$4, $rt_s(1369)), var$3);
             return jl_StringBuilder_toString(var$4);
         }
     }
@@ -21113,9 +23057,9 @@ jur_Lexer_parseCharClassName = $this => {
             d: {
                 e: {
                     if (jl_String_length($res) > 3) {
-                        if (jl_String_startsWith0($res, $rt_s(1283)))
+                        if (jl_String_startsWith($res, $rt_s(1369)))
                             break e;
-                        if (jl_String_startsWith0($res, $rt_s(1284)))
+                        if (jl_String_startsWith($res, $rt_s(1370)))
                             break e;
                     }
                     break d;
@@ -21125,7 +23069,7 @@ jur_Lexer_parseCharClassName = $this => {
             return $res;
         }
         var$3 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(1283)), $res);
+        jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(1369)), $res);
         return jl_StringBuilder_toString(var$3);
     }
     $rt_throw(jur_PatternSyntaxException__init_($rt_s(12), $this.$toString(), $this.$index));
@@ -21148,7 +23092,7 @@ jur_Lexer_processQuantifier = ($this, $ch) => {
                     continue;
                 }
                 try {
-                    $min = jl_Integer_parseInt($sb.$toString(), 10);
+                    $min = jl_Integer_parseInt0($sb.$toString(), 10);
                     $sb.$delete0(0, $sb.$length());
                     continue;
                 } catch ($$e) {
@@ -21173,7 +23117,7 @@ jur_Lexer_processQuantifier = ($this, $ch) => {
             d: {
                 e: {
                     try {
-                        $max = jl_Integer_parseInt($sb.$toString(), 10);
+                        $max = jl_Integer_parseInt0($sb.$toString(), 10);
                         if ($min >= 0)
                             break d;
                         $min = $max;
@@ -21259,7 +23203,7 @@ jur_Lexer_readHex = ($this, $max) => {
     a: {
         if (!var$5) {
             try {
-                var$5 = jl_Integer_parseInt($st.$toString(), 16);
+                var$5 = jl_Integer_parseInt0($st.$toString(), 16);
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_NumberFormatException) {
@@ -21451,6 +23395,25 @@ jur_Lexer_nextCodePoint = $this => {
 },
 jur_Lexer_getIndex = $this => {
     return $this.$curToc;
+};
+function ips_SmsTariffEngine$Profile() {
+    let a = this; jl_Object.call(a);
+    a.$persian = Long_ZERO;
+    a.$english = Long_ZERO;
+}
+let ips_SmsTariffEngine$Profile__init_0 = ($this, $persian, $english) => {
+    jl_Object__init_($this);
+    if (Long_ge($persian, Long_ZERO) && Long_ge($english, Long_ZERO) && Long_le($persian, Long_fromInt(1000000000)) && Long_le($english, Long_fromInt(1000000000))) {
+        $this.$persian = $persian;
+        $this.$english = $english;
+        return;
+    }
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(1371)));
+},
+ips_SmsTariffEngine$Profile__init_ = (var_0, var_1) => {
+    let var_2 = new ips_SmsTariffEngine$Profile();
+    ips_SmsTariffEngine$Profile__init_0(var_2, var_0, var_1);
+    return var_2;
 },
 jur_AbstractCharClass$LazySpecialsBlock = $rt_classWithoutFields(jur_AbstractCharClass$LazyCharClass),
 jur_AbstractCharClass$LazySpecialsBlock__init_ = $this => {
@@ -21483,13 +23446,43 @@ ips_BrowserBridge = $rt_classWithoutFields(),
 ips_BrowserBridge_$callClinit = () => {
     ips_BrowserBridge_$callClinit = $rt_eraseClinit(ips_BrowserBridge);
     ips_BrowserBridge__clinit_();
-};
-let ips_BrowserBridge_b = $data => {
+},
+ips_BrowserBridge_b = $data => {
     ips_BrowserBridge_$callClinit();
     return (ju_Base64_getEncoder()).$encodeToString($data);
 },
+ips_BrowserBridge_price = ($a, $b) => {
+    ips_BrowserBridge_$callClinit();
+    return ips_SmsTariffEngine$Profile__init_(jl_Long_parseLong($a), jl_Long_parseLong($b));
+},
+ips_BrowserBridge_stats = $e => {
+    let var$2, var$3;
+    ips_BrowserBridge_$callClinit();
+    var$2 = ((((((((((((jl_StringBuilder__init_()).$append2($e.$codePoints)).$append3($rt_s(959))).$append2(ips_SmsTariffEngine$Estimate_count($e))).$append3($rt_s(959))).$append18($e.$cost1)).$append3($rt_s(959))).$append2($e.$persianSegments)).$append3($rt_s(959))).$append2($e.$englishSegments)).$append3($rt_s(959))).$append2($e.$units)).$append3($rt_s(959));
+    var$3 = !$e.$gsm ? $rt_s(955) : $rt_s(1372);
+    return (((var$2.$append3(var$3)).$append3($rt_s(959))).$append3(!$e.$uncertainUnicode ? $rt_s(955) : $rt_s(1372))).$toString();
+},
+ips_BrowserBridge_plainFrame = $p => {
+    let $w, var$3, $crc, var$5, $c, $i;
+    ips_BrowserBridge_$callClinit();
+    $w = $rt_createByteArray($p.$data0.data.length + 6 | 0);
+    var$3 = $w.data;
+    var$3[0] = (-16);
+    var$3[1] = $p.$method << 24 >> 24;
+    jl_System_fastArraycopy($p.$data0, 0, $w, 2, $p.$data0.data.length);
+    $crc = juz_CRC32__init_();
+    var$5 = var$3.length;
+    $crc.$update0($w, 0, var$5 - 4 | 0);
+    $c = $crc.$getValue0();
+    $i = 0;
+    while ($i < 4) {
+        var$3[(var$5 - 1 | 0) - $i | 0] = Long_lo(Long_shru($c, 8 * $i | 0)) << 24 >> 24;
+        $i = $i + 1 | 0;
+    }
+    return $w;
+},
 ips_BrowserBridge_rpc = $row => {
-    let $a, var$3, var$4, var$5, $result, $wire, $frame, $id, $payload, $text, $$je;
+    let $a, var$3, var$4, var$5, $result, $wire, $frame, $id, $payload, $text, $secure, $cfg, $rates, $c, $method, $target, $p, $next, $w, var$21, var$22, $out, $$je;
     ips_BrowserBridge_$callClinit();
     if ($row !== null && jl_String_length($row) <= 900000) {
         try {
@@ -21498,91 +23491,207 @@ ips_BrowserBridge_rpc = $row => {
                     c: {
                         d: {
                             e: {
-                                $a = jl_String_split($row, $rt_s(959), (-1));
-                                var$3 = $a.data;
-                                var$4 = var$3[0];
-                                var$5 = (-1);
-                                switch (jl_String_hashCode(var$4)) {
-                                    case -1106578487:
-                                        break e;
-                                    case -1068799201:
-                                        break d;
-                                    case 106748362:
-                                        break c;
-                                    case 1957454356:
-                                        break b;
-                                    default:
+                                f: {
+                                    g: {
+                                        h: {
+                                            $a = jl_String_split0($row, $rt_s(959), (-1));
+                                            var$3 = $a.data;
+                                            var$4 = var$3[0];
+                                            var$5 = (-1);
+                                            switch (jl_String_hashCode(var$4)) {
+                                                case -1106578487:
+                                                    break h;
+                                                case -1068799201:
+                                                    break g;
+                                                case 3443497:
+                                                    break f;
+                                                case 3657802:
+                                                    break e;
+                                                case 106748362:
+                                                    break d;
+                                                case 109757599:
+                                                    break c;
+                                                case 1957454356:
+                                                    break b;
+                                                default:
+                                            }
+                                            break a;
+                                        }
+                                        if (!jl_String_equals(var$4, $rt_s(1373)))
+                                            break a;
+                                        var$5 = 3;
+                                        break a;
+                                    }
+                                    if (!jl_String_equals(var$4, $rt_s(1374)))
+                                        break a;
+                                    var$5 = 2;
+                                    break a;
                                 }
+                                if (!jl_String_equals(var$4, $rt_s(1375)))
+                                    break a;
+                                var$5 = 5;
                                 break a;
                             }
-                            if (!jl_String_equals(var$4, $rt_s(1285)))
+                            if (!jl_String_equals(var$4, $rt_s(1376)))
                                 break a;
-                            var$5 = 3;
+                            var$5 = 6;
                             break a;
                         }
-                        if (!jl_String_equals(var$4, $rt_s(1286)))
+                        if (!jl_String_equals(var$4, $rt_s(1377)))
                             break a;
-                        var$5 = 2;
+                        var$5 = 1;
                         break a;
                     }
-                    if (!jl_String_equals(var$4, $rt_s(1287)))
+                    if (!jl_String_equals(var$4, $rt_s(1378)))
                         break a;
-                    var$5 = 1;
+                    var$5 = 4;
                     break a;
                 }
-                if (jl_String_equals(var$4, $rt_s(1288)))
+                if (jl_String_equals(var$4, $rt_s(1379)))
                     var$5 = 0;
             }
-            f: {
-                g: {
-                    h: {
-                        switch (var$5) {
-                            case 0:
-                                break h;
-                            case 1:
-                                if (var$3.length == 2) {
-                                    var$4 = ips_Codec_decodeModern(ips_ProbeUtil_bytes(var$3[1]), null);
-                                    jnc_StandardCharsets_$callClinit();
-                                    $result = ips_BrowserBridge_b(jl_String_getBytes(var$4, jnc_StandardCharsets_UTF_8));
-                                    break f;
+            i: {
+                j: {
+                    k: {
+                        l: {
+                            m: {
+                                n: {
+                                    switch (var$5) {
+                                        case 0:
+                                            break m;
+                                        case 1:
+                                            if (var$3.length == 2) {
+                                                var$4 = ips_Codec_decodeModern(ips_ProbeUtil_bytes(var$3[1]), null);
+                                                jnc_StandardCharsets_$callClinit();
+                                                $result = ips_BrowserBridge_b(jl_String_getBytes(var$4, jnc_StandardCharsets_UTF_8));
+                                                break i;
+                                            }
+                                            $rt_throw(jl_IllegalArgumentException__init_0());
+                                        case 2:
+                                        case 3:
+                                            break l;
+                                        case 4:
+                                            break n;
+                                        case 5:
+                                            break k;
+                                        case 6:
+                                            break j;
+                                        default:
+                                    }
+                                    $rt_throw(jl_IllegalArgumentException__init_0());
+                                }
+                                if (var$3.length == 4) {
+                                    $result = ips_BrowserBridge_stats(ips_SmsTariffEngine_estimate(ips_ProbeUtil_text(var$3[1]), ips_BrowserBridge_price(var$3[2], var$3[3])));
+                                    break i;
                                 }
                                 $rt_throw(jl_IllegalArgumentException__init_0());
-                            case 2:
-                            case 3:
-                                break g;
-                            default:
+                            }
+                            if (var$3.length == 2) {
+                                $wire = ips_ProbeUtil_text(var$3[1]);
+                                $frame = ips_Codec_readWire($wire);
+                                $result = ((((jl_StringBuilder__init_()).$append3(!ips_Codec_possibleLegacy($wire) ? $rt_s(955) : $rt_s(1372))).$append3($rt_s(959))).$append3(ips_BrowserBridge_b($frame))).$toString();
+                                break i;
+                            }
+                            $rt_throw(jl_IllegalArgumentException__init_0());
+                        }
+                        if (var$3.length == 3) {
+                            $id = jl_Integer_parseInt(var$3[1]);
+                            $payload = ips_ProbeUtil_bytes(var$3[2]);
+                            $text = !jl_String_equals(var$3[0], $rt_s(1374)) ? ips_LegacyCodec_unpackLegacy($id, $payload) : ips_Codec_unpack($id, $payload);
+                            jnc_StandardCharsets_$callClinit();
+                            $result = ips_BrowserBridge_b(jl_String_getBytes($text, jnc_StandardCharsets_UTF_8));
+                            break i;
                         }
                         $rt_throw(jl_IllegalArgumentException__init_0());
                     }
-                    if (var$3.length == 2) {
-                        $wire = ips_ProbeUtil_text(var$3[1]);
-                        $frame = ips_Codec_readWire($wire);
-                        $result = ((((jl_StringBuilder__init_()).$append3(!ips_Codec_possibleLegacy($wire) ? $rt_s(955) : $rt_s(1289))).$append3($rt_s(959))).$append3(ips_BrowserBridge_b($frame))).$toString();
-                        break f;
+                    if (var$3.length == 11) {
+                        $text = ips_ProbeUtil_text(var$3[1]);
+                        $secure = jl_String_equals(var$3[2], $rt_s(1372));
+                        $cfg = ips_Optimizer5$Config__init_0(ips_Optimizer5$Mode_valueOf(var$3[3]), ips_Codec$Objective_valueOf(var$3[4]), jl_Long_parseLong(var$3[5]), jl_Integer_parseInt(var$3[6]), jl_Integer_parseInt(var$3[7]), ips_Optimizer5$Family_valueOf(var$3[8]));
+                        $rates = ips_BrowserBridge_price(var$3[9], var$3[10]);
+                        $c = ips_Optimizer5_plan($text, $secure, $cfg, $rates);
+                        if (jl_String_equals($text, ips_Codec_unpack($c.$p.$method, $c.$p.$data0))) {
+                            $result = ((((((((((((((((((((((jl_StringBuilder__init_()).$append2($c.$p.$method)).$append3($rt_s(959))).$append3(jl_Enum_name($c.$wire))).$append3($rt_s(959))).$append2($c.$p.$data0.data.length)).$append3($rt_s(959))).$append2($c.$frameBytes)).$append3($rt_s(959))).$append2($c.$chars)).$append3($rt_s(959))).$append2($c.$segments)).$append3($rt_s(959))).$append18($c.$cost)).$append3($rt_s(959))).$append2((ips_Codec_strictUtf8($text)).data.length)).$append3($rt_s(959))).$append3(ips_BrowserBridge_b($c.$p.$data0))).$append3($rt_s(959))).$append3(ips_Codec_methodName($c.$p.$method))).$append3($rt_s(959))).$append3(ips_BrowserBridge_stats(ips_SmsTariffEngine_estimate($text,
+                            $rates)))).$toString();
+                            break i;
+                        }
+                        $rt_throw(jl_IllegalStateException__init_($rt_s(1380)));
                     }
                     $rt_throw(jl_IllegalArgumentException__init_0());
                 }
-                if (var$3.length == 3) {
-                    $id = jl_Integer_parseInt0(var$3[1]);
-                    $payload = ips_ProbeUtil_bytes(var$3[2]);
-                    $text = !jl_String_equals(var$3[0], $rt_s(1286)) ? ips_LegacyCodec_unpackLegacy($id, $payload) : ips_Codec_unpack($id, $payload);
-                    jnc_StandardCharsets_$callClinit();
-                    $result = ips_BrowserBridge_b(jl_String_getBytes($text, jnc_StandardCharsets_UTF_8));
-                } else
+                if (var$3.length == 9) {
+                    $method = jl_Integer_parseInt(var$3[1]);
+                    $wire = ips_Optimizer5$Wire_valueOf(var$3[2]);
+                    $target = jl_Integer_parseInt(var$3[3]);
+                    $secure = jl_String_equals(var$3[4], $rt_s(1372));
+                    $p = ips_Codec$Packed__init_($method, ips_ProbeUtil_bytes(var$3[5]));
+                    $next = $target != 50 ? 0 : 1;
+                    if ($method >= 0 && $method < jl_Math_min($target, 42) && $p.$data0.data.length <= 100000 && ips_Optimizer5_availableWires($target) & 1 << jl_Enum_ordinal($wire)) {
+                        $w = $secure ? ips_ProbeUtil_bytes(var$3[6]) : !$next ? ips_Codec_frame($p) : ips_BrowserBridge_plainFrame($p);
+                        var$21 = $w.data;
+                        var$22 = var$21.length;
+                        var$5 = $next ? ips_NextFrame_length($method, $p.$data0.data.length, $secure) : $p.$data0.data.length + (!$secure ? 1 : 29) | 0;
+                        o: {
+                            if (var$22 == var$5) {
+                                if (!$secure)
+                                    break o;
+                                if ((var$21[0] & 255) == ($next ? 241 : 128 | $method))
+                                    break o;
+                            }
+                            $rt_throw(jl_IllegalArgumentException__init_0());
+                        }
+                        p: {
+                            q: {
+                                r: {
+                                    s: {
+                                        ips_BrowserBridge$1_$callClinit();
+                                        switch (ips_BrowserBridge$1_$SwitchMap$ir$parspack$sms$Optimizer5$Wire.data[jl_Enum_ordinal($wire)]) {
+                                            case 1:
+                                                break q;
+                                            case 2:
+                                                $out = ips_Codec_base32($w);
+                                                break p;
+                                            case 3:
+                                                break s;
+                                            case 4:
+                                            case 5:
+                                                break r;
+                                            default:
+                                        }
+                                        $rt_throw(jl_IllegalArgumentException__init_0());
+                                    }
+                                    $out = (((jl_StringBuilder__init_()).$append3($rt_s(1381))).$append3(ips_Codec_base42($w))).$toString();
+                                    break p;
+                                }
+                                $out = ips_HighDensityTransport_encode($w, $wire !== ips_Optimizer5$Wire_HYBRID ? 0 : 1, $next);
+                                break p;
+                            }
+                            $out = $next ? (((jl_StringBuilder__init_()).$append3($rt_s(787))).$append3(ips_Codec_base85($w))).$toString() : !$secure ? ips_Codec_densePacked($p) : ips_Codec_protectedEnglish($p, $w);
+                        }
+                        if (ju_Arrays_equals($w, ips_Codec_readWire($out))) {
+                            var$4 = jl_StringBuilder__init_();
+                            jnc_StandardCharsets_$callClinit();
+                            $result = (((var$4.$append3(ips_BrowserBridge_b(jl_String_getBytes($out, jnc_StandardCharsets_UTF_8)))).$append3($rt_s(959))).$append3(ips_BrowserBridge_stats(ips_SmsTariffEngine_estimate($out, ips_BrowserBridge_price(var$3[7], var$3[8]))))).$toString();
+                            break i;
+                        }
+                        $rt_throw(jl_IllegalStateException__init_($rt_s(1382)));
+                    }
                     $rt_throw(jl_IllegalArgumentException__init_0());
+                }
+                $rt_throw(jl_IllegalArgumentException__init_0());
             }
-            var$4 = (((jl_StringBuilder__init_()).$append3($rt_s(1290))).$append3($result)).$toString();
+            var$4 = (((jl_StringBuilder__init_()).$append3($rt_s(1383))).$append3($result)).$toString();
         } catch ($$e) {
             $$je = $rt_wrapException($$e);
             if ($$je instanceof jl_Exception) {
-                return $rt_s(1291);
+                return $rt_s(1384);
             } else {
                 throw $$e;
             }
         }
         return var$4;
     }
-    return $rt_s(1291);
+    return $rt_s(1384);
 },
 ips_BrowserBridge_rpc$exported$0 = var$1 => {
     ips_BrowserBridge_$callClinit();
@@ -21598,10 +23707,10 @@ ips_V4Models$En_$callClinit = () => {
     ips_V4Models$En__clinit_();
 },
 ips_V4Models$En__clinit_ = () => {
-    ips_V4Models$En_MODEL = ips_V4Models_read($rt_wrapArray(jl_String, [$rt_s(1292), $rt_s(1293), $rt_s(1294), $rt_s(1295), $rt_s(1296), $rt_s(1297), $rt_s(1298), $rt_s(1299), $rt_s(1300), $rt_s(1301), $rt_s(1302), $rt_s(1303), $rt_s(1304), $rt_s(1305), $rt_s(1306), $rt_s(1307), $rt_s(1308), $rt_s(1309), $rt_s(1310), $rt_s(1311), $rt_s(1312), $rt_s(1313), $rt_s(1314), $rt_s(1315), $rt_s(1316), $rt_s(1317), $rt_s(1318), $rt_s(1319), $rt_s(1320), $rt_s(1321), $rt_s(1322), $rt_s(1323), $rt_s(1324), $rt_s(1325),
-    $rt_s(1326), $rt_s(1327), $rt_s(1328), $rt_s(1329), $rt_s(1330), $rt_s(1331), $rt_s(1332), $rt_s(1333), $rt_s(1334), $rt_s(1335), $rt_s(1336), $rt_s(1337), $rt_s(1338), $rt_s(1339), $rt_s(1340), $rt_s(1341), $rt_s(1342), $rt_s(1343), $rt_s(1344), $rt_s(1345), $rt_s(1346), $rt_s(1347), $rt_s(1348), $rt_s(1349), $rt_s(1350), $rt_s(1351), $rt_s(1352), $rt_s(1353), $rt_s(1354), $rt_s(1355), $rt_s(1356), $rt_s(1357), $rt_s(1358), $rt_s(1359), $rt_s(1360), $rt_s(1361), $rt_s(1362), $rt_s(1363), $rt_s(1364), $rt_s(1365),
-    $rt_s(1366), $rt_s(1367), $rt_s(1368), $rt_s(1369), $rt_s(1370), $rt_s(1371), $rt_s(1372), $rt_s(1373), $rt_s(1374), $rt_s(1375), $rt_s(1376), $rt_s(1377), $rt_s(1378), $rt_s(1379), $rt_s(1380), $rt_s(1381), $rt_s(1382), $rt_s(1383), $rt_s(1384), $rt_s(1385), $rt_s(1386), $rt_s(1387), $rt_s(1388), $rt_s(1389), $rt_s(1390), $rt_s(1391), $rt_s(1392), $rt_s(1393), $rt_s(1394), $rt_s(1395), $rt_s(1396), $rt_s(1397), $rt_s(1398), $rt_s(1399), $rt_s(1400), $rt_s(1401), $rt_s(1402), $rt_s(1403), $rt_s(1404), $rt_s(1405),
-    $rt_s(1406), $rt_s(1407), $rt_s(1408), $rt_s(1409), $rt_s(1410), $rt_s(1411), $rt_s(1412), $rt_s(1413), $rt_s(1414), $rt_s(1415), $rt_s(1416), $rt_s(1417), $rt_s(1418), $rt_s(1419), $rt_s(1420), $rt_s(1421), $rt_s(1422), $rt_s(1423), $rt_s(1424), $rt_s(1425), $rt_s(1426), $rt_s(1427), $rt_s(1428), $rt_s(1429), $rt_s(1430), $rt_s(1431), $rt_s(1432), $rt_s(1433), $rt_s(1434), $rt_s(1435), $rt_s(1436), $rt_s(1437), $rt_s(1438), $rt_s(1439), $rt_s(1440), $rt_s(1441), $rt_s(1442), $rt_s(1443), $rt_s(1444)]));
+    ips_V4Models$En_MODEL = ips_V4Models_read($rt_wrapArray(jl_String, [$rt_s(1385), $rt_s(1386), $rt_s(1387), $rt_s(1388), $rt_s(1389), $rt_s(1390), $rt_s(1391), $rt_s(1392), $rt_s(1393), $rt_s(1394), $rt_s(1395), $rt_s(1396), $rt_s(1397), $rt_s(1398), $rt_s(1399), $rt_s(1400), $rt_s(1401), $rt_s(1402), $rt_s(1403), $rt_s(1404), $rt_s(1405), $rt_s(1406), $rt_s(1407), $rt_s(1408), $rt_s(1409), $rt_s(1410), $rt_s(1411), $rt_s(1412), $rt_s(1413), $rt_s(1414), $rt_s(1415), $rt_s(1416), $rt_s(1417), $rt_s(1418),
+    $rt_s(1419), $rt_s(1420), $rt_s(1421), $rt_s(1422), $rt_s(1423), $rt_s(1424), $rt_s(1425), $rt_s(1426), $rt_s(1427), $rt_s(1428), $rt_s(1429), $rt_s(1430), $rt_s(1431), $rt_s(1432), $rt_s(1433), $rt_s(1434), $rt_s(1435), $rt_s(1436), $rt_s(1437), $rt_s(1438), $rt_s(1439), $rt_s(1440), $rt_s(1441), $rt_s(1442), $rt_s(1443), $rt_s(1444), $rt_s(1445), $rt_s(1446), $rt_s(1447), $rt_s(1448), $rt_s(1449), $rt_s(1450), $rt_s(1451), $rt_s(1452), $rt_s(1453), $rt_s(1454), $rt_s(1455), $rt_s(1456), $rt_s(1457), $rt_s(1458),
+    $rt_s(1459), $rt_s(1460), $rt_s(1461), $rt_s(1462), $rt_s(1463), $rt_s(1464), $rt_s(1465), $rt_s(1466), $rt_s(1467), $rt_s(1468), $rt_s(1469), $rt_s(1470), $rt_s(1471), $rt_s(1472), $rt_s(1473), $rt_s(1474), $rt_s(1475), $rt_s(1476), $rt_s(1477), $rt_s(1478), $rt_s(1479), $rt_s(1480), $rt_s(1481), $rt_s(1482), $rt_s(1483), $rt_s(1484), $rt_s(1485), $rt_s(1486), $rt_s(1487), $rt_s(1488), $rt_s(1489), $rt_s(1490), $rt_s(1491), $rt_s(1492), $rt_s(1493), $rt_s(1494), $rt_s(1495), $rt_s(1496), $rt_s(1497), $rt_s(1498),
+    $rt_s(1499), $rt_s(1500), $rt_s(1501), $rt_s(1502), $rt_s(1503), $rt_s(1504), $rt_s(1505), $rt_s(1506), $rt_s(1507), $rt_s(1508), $rt_s(1509), $rt_s(1510), $rt_s(1511), $rt_s(1512), $rt_s(1513), $rt_s(1514), $rt_s(1515), $rt_s(1516), $rt_s(1517), $rt_s(1518), $rt_s(1519), $rt_s(1520), $rt_s(1521), $rt_s(1522), $rt_s(1523), $rt_s(1524), $rt_s(1525), $rt_s(1526), $rt_s(1527), $rt_s(1528), $rt_s(1529), $rt_s(1530), $rt_s(1531), $rt_s(1532), $rt_s(1533), $rt_s(1534), $rt_s(1535), $rt_s(1536), $rt_s(1537)]));
 };
 function ju_Arrays$ArrayAsList() {
     ju_AbstractList.call(this);
@@ -21637,6 +23746,11 @@ ju_Collections_emptyMap = () => {
     ju_Collections_$callClinit();
     return ju_Collections_EMPTY_MAP;
 },
+ju_Collections_unmodifiableList = $list => {
+    ju_Collections_$callClinit();
+    ju_Objects_requireNonNull($list);
+    return ju_Collections$9__init_0($list);
+},
 ju_Collections_unmodifiableMap = $m => {
     ju_Collections_$callClinit();
     ju_Objects_requireNonNull($m);
@@ -21650,7 +23764,7 @@ ju_Collections__clinit_ = () => {
     ju_Collections_EMPTY_LIST_ITERATOR = ju_Collections$5__init_0();
     ju_Collections_reverseOrder = ju_Collections$_clinit_$lambda$_59_0__init_0();
 };
-$rt_packages([-1, "java", 0, "util", 1, "regex", 1, "concurrent", 0, "nio", 4, "charset", 0, "lang"
+$rt_packages([-1, "java", 0, "util", 1, "regex", 1, "concurrent", 0, "nio", 4, "charset", 0, "lang", -1, "ir", 7, "parspack", 8, "sms"
 ]);
 $rt_metadata([jl_Object, "Object", 6, 0, [], 1, 0, 0, ["$getClass", $rt_wrapFunction0(jl_Object_getClass), "$hashCode0", $rt_wrapFunction0(jl_Object_hashCode), "$equals", $rt_wrapFunction1(jl_Object_equals), "$toString", $rt_wrapFunction0(jl_Object_toString), "$identity", $rt_wrapFunction0(jl_Object_identity), "$clone0", $rt_wrapFunction0(jl_Object_clone)],
 jur_AbstractCharClass$LazyCharClass, 0, jl_Object, [], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyCharClass__init_), "$getValue", $rt_wrapFunction1(jur_AbstractCharClass$LazyCharClass_getValue)],
@@ -21679,11 +23793,11 @@ jur_BackReferencedSingleSet, 0, jur_SingleSet, [], 0, 0, 0, ["$_init_3", $rt_wra
 jur_AbstractCharClass$LazyWord, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyWord__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyWord_computeValue)],
 jur_AbstractCharClass$LazyNonWord, 0, jur_AbstractCharClass$LazyWord, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonWord__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonWord_computeValue)],
 jur_LeafSet, 0, jur_AbstractSet, [], 1024, 0, 0, ["$_init_7", $rt_wrapFunction1(jur_LeafSet__init_0), "$_init_", $rt_wrapFunction0(jur_LeafSet__init_), "$matches", $rt_wrapFunction3(jur_LeafSet_matches), "$charCount", $rt_wrapFunction0(jur_LeafSet_charCount), "$hasConsumed", $rt_wrapFunction1(jur_LeafSet_hasConsumed)],
-jur_CISequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_61", $rt_wrapFunction1(jur_CISequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_CISequenceSet_accepts)],
+jur_CISequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_62", $rt_wrapFunction1(jur_CISequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_CISequenceSet_accepts)],
 jl_CharSequence, 0, jl_Object, [], 1537, 0, 0, 0,
 ju_Map, 0, jl_Object, [], 1537, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent)],
 ju_SequencedMap, 0, jl_Object, [ju_Map], 1537, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent)],
-jl_IndexOutOfBoundsException, "IndexOutOfBoundsException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IndexOutOfBoundsException__init_0), "$_init_2", $rt_wrapFunction1(jl_IndexOutOfBoundsException__init_2)],
+jl_IndexOutOfBoundsException, "IndexOutOfBoundsException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IndexOutOfBoundsException__init_0), "$_init_2", $rt_wrapFunction1(jl_IndexOutOfBoundsException__init_1)],
 jl_StringIndexOutOfBoundsException, "StringIndexOutOfBoundsException", 6, jl_IndexOutOfBoundsException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_StringIndexOutOfBoundsException__init_0)],
 ju_MissingResourceException, "MissingResourceException", 1, jl_RuntimeException, [], 1, 0, 0, ["$_init_23", $rt_wrapFunction3(ju_MissingResourceException__init_)],
 jnc_CharsetDecoder, 0, jl_Object, [], 1025, 0, 0, ["$_init_15", $rt_wrapFunction3(jnc_CharsetDecoder__init_), "$onMalformedInput", $rt_wrapFunction1(jnc_CharsetDecoder_onMalformedInput), "$implOnMalformedInput", $rt_wrapFunction1(jnc_CharsetDecoder_implOnMalformedInput), "$onUnmappableCharacter", $rt_wrapFunction1(jnc_CharsetDecoder_onUnmappableCharacter), "$implOnUnmappableCharacter", $rt_wrapFunction1(jnc_CharsetDecoder_implOnUnmappableCharacter), "$decode", $rt_wrapFunction3(jnc_CharsetDecoder_decode0), "$flush",
@@ -21699,13 +23813,13 @@ jl_String$_clinit_$lambda$_118_0, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$_in
 jur_FSet, 0, jur_AbstractSet, [], 0, 0, () => jur_FSet_$callClinit(), ["$_init_1", $rt_wrapFunction1(jur_FSet__init_), "$matches", $rt_wrapFunction3(jur_FSet_matches), "$getGroupIndex", $rt_wrapFunction0(jur_FSet_getGroupIndex), "$hasConsumed", $rt_wrapFunction1(jur_FSet_hasConsumed)],
 jur_BehindFSet, 0, jur_FSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_BehindFSet__init_), "$matches", $rt_wrapFunction3(jur_BehindFSet_matches)],
 ips_V4Models, 0, jl_Object, [], 16, 0, 0, 0,
-ju_Base64$Decoder, 0, jl_Object, [], 1, 0, 0, ["$decode2", $rt_wrapFunction1(ju_Base64$Decoder_decode0), "$decode0", $rt_wrapFunction1(ju_Base64$Decoder_decode)],
+ju_Base64$Decoder, 0, jl_Object, [], 1, 0, 0, ["$decode2", $rt_wrapFunction1(ju_Base64$Decoder_decode), "$decode0", $rt_wrapFunction1(ju_Base64$Decoder_decode0)],
 jl_AutoCloseable, 0, jl_Object, [], 1537, 0, 0, 0,
 ji_Closeable, 0, jl_Object, [jl_AutoCloseable], 1537, 0, 0, 0,
 ji_Flushable, 0, jl_Object, [], 1537, 0, 0, 0,
 ji_OutputStream, 0, jl_Object, [ji_Closeable, ji_Flushable], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(ji_OutputStream__init_)]]);
-$rt_metadata([ji_ByteArrayOutputStream, 0, ji_OutputStream, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ji_ByteArrayOutputStream__init_2), "$_init_1", $rt_wrapFunction1(ji_ByteArrayOutputStream__init_0), "$write0", $rt_wrapFunction1(ji_ByteArrayOutputStream_write), "$write", $rt_wrapFunction3(ji_ByteArrayOutputStream_write0), "$toByteArray", $rt_wrapFunction0(ji_ByteArrayOutputStream_toByteArray), "$size", $rt_wrapFunction0(ji_ByteArrayOutputStream_size)],
-jur_LowHighSurrogateRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_68", $rt_wrapFunction1(jur_LowHighSurrogateRangeSet__init_), "$setNext", $rt_wrapFunction1(jur_LowHighSurrogateRangeSet_setNext), "$matches", $rt_wrapFunction3(jur_LowHighSurrogateRangeSet_matches)],
+$rt_metadata([ji_ByteArrayOutputStream, 0, ji_OutputStream, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ji_ByteArrayOutputStream__init_1), "$_init_1", $rt_wrapFunction1(ji_ByteArrayOutputStream__init_0), "$write0", $rt_wrapFunction1(ji_ByteArrayOutputStream_write), "$write", $rt_wrapFunction3(ji_ByteArrayOutputStream_write0), "$toByteArray", $rt_wrapFunction0(ji_ByteArrayOutputStream_toByteArray), "$size", $rt_wrapFunction0(ji_ByteArrayOutputStream_size)],
+jur_LowHighSurrogateRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction1(jur_LowHighSurrogateRangeSet__init_), "$setNext", $rt_wrapFunction1(jur_LowHighSurrogateRangeSet_setNext), "$matches", $rt_wrapFunction3(jur_LowHighSurrogateRangeSet_matches)],
 ips_LegacyArithmeticText, 0, jl_Object, [], 16, 0, () => ips_LegacyArithmeticText_$callClinit(), 0,
 jur_GroupQuantifierSet, 0, jur_QuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_GroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_GroupQuantifierSet_matches)],
 jur_ReluctantGroupQuantifierSet, 0, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_ReluctantGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_ReluctantGroupQuantifierSet_matches)],
@@ -21715,26 +23829,27 @@ jnc_CharsetEncoder, 0, jl_Object, [], 1025, 0, 0, ["$_init_14", $rt_wrapFunction
 jnci_BufferedEncoder, 0, jnc_CharsetEncoder, [], 1025, 0, 0, ["$_init_15", $rt_wrapFunction3(jnci_BufferedEncoder__init_), "$encodeLoop", $rt_wrapFunction2(jnci_BufferedEncoder_encodeLoop)],
 jnci_AsciiEncoder, 0, jnci_BufferedEncoder, [], 1, 0, 0, ["$_init_40", $rt_wrapFunction1(jnci_AsciiEncoder__init_), "$arrayEncode", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7) { return jnci_AsciiEncoder_arrayEncode(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7); }],
 jl_ClassCastException, "ClassCastException", 6, jl_RuntimeException, [], 1, 0, 0, 0,
-jl_Error, 0, jl_Throwable, [], 1, 0, 0, ["$_init_5", $rt_wrapFunction2(jl_Error__init_0), "$_init_2", $rt_wrapFunction1(jl_Error__init_1), "$_init_8", $rt_wrapFunction1(jl_Error__init_)],
-jnc_CoderMalfunctionError, 0, jl_Error, [], 1, 0, 0, ["$_init_8", $rt_wrapFunction1(jnc_CoderMalfunctionError__init_)],
+jl_Error, 0, jl_Throwable, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_Error__init_), "$_init_5", $rt_wrapFunction2(jl_Error__init_2), "$_init_2", $rt_wrapFunction1(jl_Error__init_0), "$_init_8", $rt_wrapFunction1(jl_Error__init_1)],
+jnc_CoderMalfunctionError, 0, jl_Error, [], 1, 0, 0, ["$_init_8", $rt_wrapFunction1(jnc_CoderMalfunctionError__init_0)],
 ju_AbstractMap, 0, jl_Object, [ju_Map], 1025, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_", $rt_wrapFunction0(ju_AbstractMap__init_), "$put", $rt_wrapFunction2(ju_AbstractMap_put)],
 jl_Cloneable, 0, jl_Object, [], 1537, 0, 0, 0,
 ju_HashMap, 0, ju_AbstractMap, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$newElementArray", $rt_wrapFunction1(ju_HashMap_newElementArray), "$_init_", $rt_wrapFunction0(ju_HashMap__init_1), "$_init_1", $rt_wrapFunction1(ju_HashMap__init_0), "$_init_17", $rt_wrapFunction2(ju_HashMap__init_2), "$get0", $rt_wrapFunction1(ju_HashMap_get), "$entryByKey", $rt_wrapFunction1(ju_HashMap_entryByKey), "$findNonNullKeyEntry", $rt_wrapFunction3(ju_HashMap_findNonNullKeyEntry),
-"$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$put", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash0), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$size", $rt_wrapFunction0(ju_HashMap_size)],
-ju_LinkedHashMap, 0, ju_HashMap, [ju_SequencedMap], 1, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_", $rt_wrapFunction0(ju_LinkedHashMap__init_), "$newElementArray", $rt_wrapFunction1(ju_LinkedHashMap_newElementArray), "$put", $rt_wrapFunction2(ju_LinkedHashMap_put), "$putImpl0", $rt_wrapFunction4(ju_LinkedHashMap_putImpl), "$keySet", $rt_wrapFunction0(ju_LinkedHashMap_keySet), "$sequencedKeySet", $rt_wrapFunction0(ju_LinkedHashMap_sequencedKeySet), "$removeLinkedEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeLinkedEntry),
+"$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$put", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$size", $rt_wrapFunction0(ju_HashMap_size)],
+ju_LinkedHashMap, 0, ju_HashMap, [ju_SequencedMap], 1, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_", $rt_wrapFunction0(ju_LinkedHashMap__init_0), "$newElementArray", $rt_wrapFunction1(ju_LinkedHashMap_newElementArray), "$put", $rt_wrapFunction2(ju_LinkedHashMap_put), "$putImpl0", $rt_wrapFunction4(ju_LinkedHashMap_putImpl), "$keySet", $rt_wrapFunction0(ju_LinkedHashMap_keySet), "$sequencedKeySet", $rt_wrapFunction0(ju_LinkedHashMap_sequencedKeySet), "$removeLinkedEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeLinkedEntry),
 "$removeEldestEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeEldestEntry)],
 jur_PosPlusGroupQuantifierSet, 0, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_PosPlusGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PosPlusGroupQuantifierSet_matches)],
-jl_AbstractStringBuilder, 0, jl_Object, [ji_Serializable, jl_CharSequence], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jl_AbstractStringBuilder__init_0), "$_init_1", $rt_wrapFunction1(jl_AbstractStringBuilder__init_), "$append12", $rt_wrapFunction1(jl_AbstractStringBuilder_append5), "$append13", $rt_wrapFunction1(jl_AbstractStringBuilder_append2), "$insert0", $rt_wrapFunction2(jl_AbstractStringBuilder_insert2), "$append14", $rt_wrapFunction1(jl_AbstractStringBuilder_append3), "$append1", $rt_wrapFunction2(jl_AbstractStringBuilder_append6),
-"$insert1", $rt_wrapFunction3(jl_AbstractStringBuilder_insert4), "$append15", $rt_wrapFunction1(jl_AbstractStringBuilder_append4), "$insert2", $rt_wrapFunction2(jl_AbstractStringBuilder_insert1), "$append6", $rt_wrapFunction1(jl_AbstractStringBuilder_append1), "$insert3", $rt_wrapFunction2(jl_AbstractStringBuilder_insert0), "$insert", $rt_wrapFunction2(jl_AbstractStringBuilder_insert3), "$ensureCapacity", $rt_wrapFunction1(jl_AbstractStringBuilder_ensureCapacity), "$toString", $rt_wrapFunction0(jl_AbstractStringBuilder_toString),
-"$length", $rt_wrapFunction0(jl_AbstractStringBuilder_length), "$charAt", $rt_wrapFunction1(jl_AbstractStringBuilder_charAt), "$append5", $rt_wrapFunction3(jl_AbstractStringBuilder_append0), "$insert4", $rt_wrapFunction4(jl_AbstractStringBuilder_insert), "$append7", $rt_wrapFunction1(jl_AbstractStringBuilder_append), "$deleteCharAt0", $rt_wrapFunction1(jl_AbstractStringBuilder_deleteCharAt), "$delete", $rt_wrapFunction2(jl_AbstractStringBuilder_delete), "$setCharAt", $rt_wrapFunction2(jl_AbstractStringBuilder_setCharAt)],
+jl_AbstractStringBuilder, 0, jl_Object, [ji_Serializable, jl_CharSequence], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jl_AbstractStringBuilder__init_0), "$_init_1", $rt_wrapFunction1(jl_AbstractStringBuilder__init_), "$append12", $rt_wrapFunction1(jl_AbstractStringBuilder_append3), "$append13", $rt_wrapFunction1(jl_AbstractStringBuilder_append4), "$insert0", $rt_wrapFunction2(jl_AbstractStringBuilder_insert4), "$append14", $rt_wrapFunction1(jl_AbstractStringBuilder_append2), "$append1", $rt_wrapFunction2(jl_AbstractStringBuilder_append7),
+"$insert1", $rt_wrapFunction3(jl_AbstractStringBuilder_insert5), "$append15", $rt_wrapFunction1(jl_AbstractStringBuilder_append6), "$insert2", $rt_wrapFunction2(jl_AbstractStringBuilder_insert2), "$insert3", $rt_wrapFunction3(jl_AbstractStringBuilder_insert6), "$append16", $rt_wrapFunction1(jl_AbstractStringBuilder_append5), "$insert4", $rt_wrapFunction2(jl_AbstractStringBuilder_insert3), "$append6", $rt_wrapFunction1(jl_AbstractStringBuilder_append), "$insert5", $rt_wrapFunction2(jl_AbstractStringBuilder_insert0),
+"$insert", $rt_wrapFunction2(jl_AbstractStringBuilder_insert1), "$ensureCapacity", $rt_wrapFunction1(jl_AbstractStringBuilder_ensureCapacity), "$toString", $rt_wrapFunction0(jl_AbstractStringBuilder_toString), "$length", $rt_wrapFunction0(jl_AbstractStringBuilder_length), "$charAt", $rt_wrapFunction1(jl_AbstractStringBuilder_charAt), "$append5", $rt_wrapFunction3(jl_AbstractStringBuilder_append1), "$insert6", $rt_wrapFunction4(jl_AbstractStringBuilder_insert), "$append7", $rt_wrapFunction1(jl_AbstractStringBuilder_append0),
+"$deleteCharAt0", $rt_wrapFunction1(jl_AbstractStringBuilder_deleteCharAt), "$delete", $rt_wrapFunction2(jl_AbstractStringBuilder_delete), "$setCharAt", $rt_wrapFunction2(jl_AbstractStringBuilder_setCharAt)],
 jl_Appendable, 0, jl_Object, [], 1537, 0, 0, 0,
-jl_StringBuffer, 0, jl_AbstractStringBuilder, [jl_Appendable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_StringBuffer__init_), "$append10", $rt_wrapFunction1(jl_StringBuffer_append1), "$append8", $rt_wrapFunction3(jl_StringBuffer_append2), "$append11", $rt_wrapFunction1(jl_StringBuffer_append0), "$insert5", $rt_wrapFunction4(jl_StringBuffer_insert), "$insert6", $rt_wrapFunction2(jl_StringBuffer_insert2), "$insert4", $rt_wrapFunction4(jl_StringBuffer_insert1), "$append5", $rt_wrapFunction3(jl_StringBuffer_append),
-"$charAt", $rt_wrapFunction1(jl_StringBuffer_charAt), "$length", $rt_wrapFunction0(jl_StringBuffer_length), "$toString", $rt_wrapFunction0(jl_StringBuffer_toString), "$ensureCapacity", $rt_wrapFunction1(jl_StringBuffer_ensureCapacity), "$insert3", $rt_wrapFunction2(jl_StringBuffer_insert0)],
+jl_StringBuffer, 0, jl_AbstractStringBuilder, [jl_Appendable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_StringBuffer__init_), "$append10", $rt_wrapFunction1(jl_StringBuffer_append1), "$append8", $rt_wrapFunction3(jl_StringBuffer_append2), "$append11", $rt_wrapFunction1(jl_StringBuffer_append0), "$insert7", $rt_wrapFunction4(jl_StringBuffer_insert0), "$insert8", $rt_wrapFunction2(jl_StringBuffer_insert2), "$insert6", $rt_wrapFunction4(jl_StringBuffer_insert), "$append5", $rt_wrapFunction3(jl_StringBuffer_append),
+"$charAt", $rt_wrapFunction1(jl_StringBuffer_charAt), "$length", $rt_wrapFunction0(jl_StringBuffer_length), "$toString", $rt_wrapFunction0(jl_StringBuffer_toString), "$ensureCapacity", $rt_wrapFunction1(jl_StringBuffer_ensureCapacity), "$insert5", $rt_wrapFunction2(jl_StringBuffer_insert1)],
 jn_Buffer, 0, jl_Object, [], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(jn_Buffer__init_), "$capacity", $rt_wrapFunction0(jn_Buffer_capacity), "$position0", $rt_wrapFunction0(jn_Buffer_position), "$position2", $rt_wrapFunction1(jn_Buffer_position0), "$limit", $rt_wrapFunction0(jn_Buffer_limit), "$flip1", $rt_wrapFunction0(jn_Buffer_flip), "$remaining", $rt_wrapFunction0(jn_Buffer_remaining), "$hasRemaining", $rt_wrapFunction0(jn_Buffer_hasRemaining)],
 jur_SpecialToken, 0, jl_Object, [], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(jur_SpecialToken__init_)],
 jur_AbstractCharClass, 0, jur_SpecialToken, [], 1024, 0, () => jur_AbstractCharClass_$callClinit(), ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass__init_), "$getBits", $rt_wrapFunction0(jur_AbstractCharClass_getBits), "$getLowHighSurrogates", $rt_wrapFunction0(jur_AbstractCharClass_getLowHighSurrogates), "$hasLowHighSurrogates", $rt_wrapFunction0(jur_AbstractCharClass_hasLowHighSurrogates), "$mayContainSupplCodepoints", $rt_wrapFunction0(jur_AbstractCharClass_mayContainSupplCodepoints), "$getInstance",
 $rt_wrapFunction0(jur_AbstractCharClass_getInstance), "$getSurrogates", $rt_wrapFunction0(jur_AbstractCharClass_getSurrogates), "$getWithoutSurrogates", $rt_wrapFunction0(jur_AbstractCharClass_getWithoutSurrogates), "$hasUCI", $rt_wrapFunction0(jur_AbstractCharClass_hasUCI), "$setNegative", $rt_wrapFunction1(jur_AbstractCharClass_setNegative), "$isNegative", $rt_wrapFunction0(jur_AbstractCharClass_isNegative)],
-jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1, "AbstractCharClass$LazyJavaUnicodeIdentifierPart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_55", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1_contains)],
+jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1, "AbstractCharClass$LazyJavaUnicodeIdentifierPart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_56", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart$1_contains)],
 jur_AbstractCharClass$PredefinedCharacterClasses, 0, jl_Object, [], 16, 0, () => jur_AbstractCharClass$PredefinedCharacterClasses_$callClinit(), ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$PredefinedCharacterClasses__init_), "$getObject", $rt_wrapFunction1(jur_AbstractCharClass$PredefinedCharacterClasses_getObject)],
 jur_AbstractCharClass$LazyDigit, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyDigit__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyDigit_computeValue)],
 jur_AbstractCharClass$LazyJavaLetter, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLetter__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLetter_computeValue)],
@@ -21774,7 +23889,7 @@ jur_AltQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_35", $rt_w
 jur_PossessiveAltQuantifierSet, 0, jur_AltQuantifierSet, [], 0, 0, 0, ["$_init_35", $rt_wrapFunction3(jur_PossessiveAltQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PossessiveAltQuantifierSet_matches)],
 jl_SecurityException, "SecurityException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_2", $rt_wrapFunction1(jl_SecurityException__init_0)],
 otji_JS, 0, jl_Object, [], 17, 0, 0, 0,
-jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1, "AbstractCharClass$LazyJavaUnicodeIdentifierStart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_71", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1_contains)],
+jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1, "AbstractCharClass$LazyJavaUnicodeIdentifierStart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart$1_contains)],
 jnc_Charset, 0, jl_Object, [jl_Comparable], 1025, 0, 0, ["$_init_36", $rt_wrapFunction2(jnc_Charset__init_), "$decode4", $rt_wrapFunction1(jnc_Charset_decode), "$encode3", $rt_wrapFunction1(jnc_Charset_encode)],
 jnci_UTF16Charset, 0, jnc_Charset, [], 1, 0, 0, ["$_init_49", $rt_wrapFunction3(jnci_UTF16Charset__init_0)],
 otciu_UnicodeHelper, 0, jl_Object, [], 17, 0, 0, 0,
@@ -21784,116 +23899,121 @@ jur_AbstractCharClass$LazyGraph, 0, jur_AbstractCharClass$LazyAlnum, [], 0, 0, 0
 jur_AbstractCharClass$LazyPrint, 0, jur_AbstractCharClass$LazyGraph, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyPrint__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyPrint_computeValue)],
 jur_AbstractCharClass$LazyJavaSpaceChar, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaSpaceChar__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaSpaceChar_computeValue)],
 jur_PositiveLookBehind, 0, jur_AtomicJointSet, [], 0, 0, 0, ["$_init_30", $rt_wrapFunction2(jur_PositiveLookBehind__init_), "$matches", $rt_wrapFunction3(jur_PositiveLookBehind_matches), "$hasConsumed", $rt_wrapFunction1(jur_PositiveLookBehind_hasConsumed)],
-jur_SequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_61", $rt_wrapFunction1(jur_SequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_SequenceSet_accepts), "$find", $rt_wrapFunction3(jur_SequenceSet_find), "$findBack", $rt_wrapFunction4(jur_SequenceSet_findBack), "$first", $rt_wrapFunction1(jur_SequenceSet_first), "$indexOf", $rt_wrapFunction3(jur_SequenceSet_indexOf), "$lastIndexOf", $rt_wrapFunction3(jur_SequenceSet_lastIndexOf), "$startsWith", $rt_wrapFunction2(jur_SequenceSet_startsWith)],
+jur_SequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_62", $rt_wrapFunction1(jur_SequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_SequenceSet_accepts), "$find", $rt_wrapFunction3(jur_SequenceSet_find), "$findBack", $rt_wrapFunction4(jur_SequenceSet_findBack), "$first", $rt_wrapFunction1(jur_SequenceSet_first), "$indexOf", $rt_wrapFunction3(jur_SequenceSet_indexOf), "$lastIndexOf", $rt_wrapFunction3(jur_SequenceSet_lastIndexOf), "$startsWith", $rt_wrapFunction2(jur_SequenceSet_startsWith)],
 jnci_AsciiCharset, 0, jnc_Charset, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jnci_AsciiCharset__init_), "$newEncoder", $rt_wrapFunction0(jnci_AsciiCharset_newEncoder)],
 ji_DataInput, 0, jl_Object, [], 1537, 0, 0, 0,
 jl_ArrayStoreException, "ArrayStoreException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_ArrayStoreException__init_0)],
 ju_SequencedCollection, 0, jl_Object, [ju_Collection], 1537, 0, 0, 0,
 jur_AltGroupQuantifierSet, 0, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_AltGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_AltGroupQuantifierSet_matches), "$setNext", $rt_wrapFunction1(jur_AltGroupQuantifierSet_setNext)],
-ips_WordText$Dict, 0, jl_Object, [], 16, 0, 0, ["$_init_0", $rt_wrapFunction1(ips_WordText$Dict__init_)],
+ips_WordText$Dict, 0, jl_Object, [], 16, 0, 0, ["$_init_0", $rt_wrapFunction1(ips_WordText$Dict__init_0)],
 ji_FilterInputStream, 0, ji_InputStream, [], 1, 0, 0, ["$_init_42", $rt_wrapFunction1(ji_FilterInputStream__init_), "$read0", $rt_wrapFunction0(ji_FilterInputStream_read)],
 ji_DataInputStream, 0, ji_FilterInputStream, [ji_DataInput], 1, 0, 0, ["$_init_42", $rt_wrapFunction1(ji_DataInputStream__init_), "$readFully0", $rt_wrapFunction1(ji_DataInputStream_readFully), "$readFully", $rt_wrapFunction3(ji_DataInputStream_readFully0), "$readInt", $rt_wrapFunction0(ji_DataInputStream_readInt), "$readShort", $rt_wrapFunction0(ji_DataInputStream_readShort), "$readUnsignedByte", $rt_wrapFunction0(ji_DataInputStream_readUnsignedByte), "$readUnsignedShort", $rt_wrapFunction0(ji_DataInputStream_readUnsignedShort)],
 jur_MatchResult, 0, jl_Object, [], 1537, 0, 0, 0,
-jur_MatchResultImpl, 0, jl_Object, [jur_MatchResult], 0, 0, 0, ["$_init_84", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7) { jur_MatchResultImpl__init_(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7); }, "$setConsumed", $rt_wrapFunction2(jur_MatchResultImpl_setConsumed), "$getConsumed", $rt_wrapFunction1(jur_MatchResultImpl_getConsumed), "$end0", $rt_wrapFunction0(jur_MatchResultImpl_end), "$end", $rt_wrapFunction1(jur_MatchResultImpl_end0), "$setStart", $rt_wrapFunction2(jur_MatchResultImpl_setStart),
-"$setEnd", $rt_wrapFunction2(jur_MatchResultImpl_setEnd), "$getStart", $rt_wrapFunction1(jur_MatchResultImpl_getStart), "$getEnd", $rt_wrapFunction1(jur_MatchResultImpl_getEnd), "$getGroupNoCheck", $rt_wrapFunction1(jur_MatchResultImpl_getGroupNoCheck), "$start0", $rt_wrapFunction0(jur_MatchResultImpl_start), "$start", $rt_wrapFunction1(jur_MatchResultImpl_start0), "$finalizeMatch", $rt_wrapFunction0(jur_MatchResultImpl_finalizeMatch), "$getEnterCounter", $rt_wrapFunction1(jur_MatchResultImpl_getEnterCounter),
+jur_MatchResultImpl, 0, jl_Object, [jur_MatchResult], 0, 0, 0, ["$_init_88", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7) { jur_MatchResultImpl__init_(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7); }, "$setConsumed", $rt_wrapFunction2(jur_MatchResultImpl_setConsumed), "$getConsumed", $rt_wrapFunction1(jur_MatchResultImpl_getConsumed), "$end0", $rt_wrapFunction0(jur_MatchResultImpl_end), "$end", $rt_wrapFunction1(jur_MatchResultImpl_end0), "$setStart", $rt_wrapFunction2(jur_MatchResultImpl_setStart),
+"$setEnd", $rt_wrapFunction2(jur_MatchResultImpl_setEnd), "$getStart", $rt_wrapFunction1(jur_MatchResultImpl_getStart), "$getEnd", $rt_wrapFunction1(jur_MatchResultImpl_getEnd), "$getGroupNoCheck", $rt_wrapFunction1(jur_MatchResultImpl_getGroupNoCheck), "$start0", $rt_wrapFunction0(jur_MatchResultImpl_start0), "$start", $rt_wrapFunction1(jur_MatchResultImpl_start), "$finalizeMatch", $rt_wrapFunction0(jur_MatchResultImpl_finalizeMatch), "$getEnterCounter", $rt_wrapFunction1(jur_MatchResultImpl_getEnterCounter),
 "$setEnterCounter", $rt_wrapFunction2(jur_MatchResultImpl_setEnterCounter), "$setValid", $rt_wrapFunction0(jur_MatchResultImpl_setValid), "$isValid", $rt_wrapFunction0(jur_MatchResultImpl_isValid), "$reset1", $rt_wrapFunction3(jur_MatchResultImpl_reset0), "$reset2", $rt_wrapFunction0(jur_MatchResultImpl_reset), "$setStartIndex", $rt_wrapFunction1(jur_MatchResultImpl_setStartIndex), "$getLeftBound", $rt_wrapFunction0(jur_MatchResultImpl_getLeftBound), "$getRightBound", $rt_wrapFunction0(jur_MatchResultImpl_getRightBound),
 "$setMode", $rt_wrapFunction1(jur_MatchResultImpl_setMode), "$mode", $rt_wrapFunction0(jur_MatchResultImpl_mode), "$useAnchoringBounds", $rt_wrapFunction1(jur_MatchResultImpl_useAnchoringBounds), "$hasAnchoringBounds", $rt_wrapFunction0(jur_MatchResultImpl_hasAnchoringBounds), "$hasTransparentBounds", $rt_wrapFunction0(jur_MatchResultImpl_hasTransparentBounds), "$getPreviousMatchEnd", $rt_wrapFunction0(jur_MatchResultImpl_getPreviousMatchEnd)],
-jur_UCIRangeSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_68", $rt_wrapFunction1(jur_UCIRangeSet__init_), "$accepts", $rt_wrapFunction2(jur_UCIRangeSet_accepts)],
+jur_UCIRangeSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction1(jur_UCIRangeSet__init_0), "$accepts", $rt_wrapFunction2(jur_UCIRangeSet_accepts)],
 juf_Function, 0, jl_Object, [], 1537, 0, 0, 0,
 jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1, "AbstractCharClass$LazyJavaJavaIdentifierPart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_43", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierPart$1_contains)],
 otp_Platform, 0, jl_Object, [], 17, 0, 0, 0,
 jnc_CodingErrorAction, 0, jl_Object, [], 1, 0, () => jnc_CodingErrorAction_$callClinit(), ["$_init_2", $rt_wrapFunction1(jnc_CodingErrorAction__init_0)],
-jl_IllegalArgumentException, "IllegalArgumentException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IllegalArgumentException__init_2), "$_init_2", $rt_wrapFunction1(jl_IllegalArgumentException__init_1)],
+jl_IllegalArgumentException, "IllegalArgumentException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IllegalArgumentException__init_2), "$_init_5", $rt_wrapFunction2(jl_IllegalArgumentException__init_3), "$_init_2", $rt_wrapFunction1(jl_IllegalArgumentException__init_1)],
 jnc_IllegalCharsetNameException, "IllegalCharsetNameException", 5, jl_IllegalArgumentException, [], 1, 0, 0, ["$_init_2", $rt_wrapFunction1(jnc_IllegalCharsetNameException__init_0)],
 ju_NoSuchElementException, "NoSuchElementException", 1, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_NoSuchElementException__init_)],
 jlr_AnnotatedElement, 0, jl_Object, [], 1537, 0, 0, 0,
 jlr_GenericDeclaration, 0, jl_Object, [jlr_AnnotatedElement], 1537, 0, 0, 0,
 jur_NegativeLookBehind, 0, jur_AtomicJointSet, [], 0, 0, 0, ["$_init_30", $rt_wrapFunction2(jur_NegativeLookBehind__init_), "$matches", $rt_wrapFunction3(jur_NegativeLookBehind_matches), "$hasConsumed", $rt_wrapFunction1(jur_NegativeLookBehind_hasConsumed)],
 jur_BackReferenceSet, 0, jur_CIBackReferenceSet, [], 0, 0, 0, ["$_init_9", $rt_wrapFunction2(jur_BackReferenceSet__init_), "$matches", $rt_wrapFunction3(jur_BackReferenceSet_matches), "$find", $rt_wrapFunction3(jur_BackReferenceSet_find), "$findBack", $rt_wrapFunction4(jur_BackReferenceSet_findBack), "$first", $rt_wrapFunction1(jur_BackReferenceSet_first)],
-jur_DotQuantifierSet, 0, jur_QuantifierSet, [], 0, 0, 0, ["$_init_64", $rt_wrapFunction4(jur_DotQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_DotQuantifierSet_matches), "$find", $rt_wrapFunction3(jur_DotQuantifierSet_find)],
+jur_DotQuantifierSet, 0, jur_QuantifierSet, [], 0, 0, 0, ["$_init_65", $rt_wrapFunction4(jur_DotQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_DotQuantifierSet_matches), "$find", $rt_wrapFunction3(jur_DotQuantifierSet_find)],
 jur_AbstractCharClass$LazyJavaJavaIdentifierPart, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaJavaIdentifierPart__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaJavaIdentifierPart_computeValue)],
 otcit_FloatAnalyzer, 0, jl_Object, [], 17, 0, () => otcit_FloatAnalyzer_$callClinit(), 0,
-jur_UnifiedQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_63", $rt_wrapFunction1(jur_UnifiedQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_UnifiedQuantifierSet_matches), "$find", $rt_wrapFunction3(jur_UnifiedQuantifierSet_find)],
+jur_UnifiedQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_64", $rt_wrapFunction1(jur_UnifiedQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_UnifiedQuantifierSet_matches), "$find", $rt_wrapFunction3(jur_UnifiedQuantifierSet_find)],
 jlr_Type, 0, jl_Object, [], 1537, 0, 0, 0,
-jl_Class, 0, jl_Object, [jlr_GenericDeclaration, jlr_Type], 17, 0, 0, ["$getClassInfo", $rt_wrapFunction0(jl_Class_getClassInfo), "$isInstance", $rt_wrapFunction1(jl_Class_isInstance), "$isAssignableFrom", $rt_wrapFunction1(jl_Class_isAssignableFrom), "$getName", $rt_wrapFunction0(jl_Class_getName), "$isPrimitive", $rt_wrapFunction0(jl_Class_isPrimitive), "$getComponentType", $rt_wrapFunction0(jl_Class_getComponentType)]]);
-$rt_metadata([ju_BitSet, 0, jl_Object, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_BitSet__init_0), "$_init_1", $rt_wrapFunction1(ju_BitSet__init_), "$set0", $rt_wrapFunction1(ju_BitSet_set), "$set", $rt_wrapFunction2(ju_BitSet_set0), "$clear", $rt_wrapFunction1(ju_BitSet_clear0), "$clear0", $rt_wrapFunction2(ju_BitSet_clear), "$get5", $rt_wrapFunction1(ju_BitSet_get), "$nextSetBit", $rt_wrapFunction1(ju_BitSet_nextSetBit), "$nextClearBit", $rt_wrapFunction1(ju_BitSet_nextClearBit),
+jl_Class, 0, jl_Object, [jlr_GenericDeclaration, jlr_Type], 17, 0, 0, ["$toString", $rt_wrapFunction0(jl_Class_toString), "$getClassInfo", $rt_wrapFunction0(jl_Class_getClassInfo), "$isInstance", $rt_wrapFunction1(jl_Class_isInstance), "$isAssignableFrom", $rt_wrapFunction1(jl_Class_isAssignableFrom), "$getName", $rt_wrapFunction0(jl_Class_getName), "$isPrimitive", $rt_wrapFunction0(jl_Class_isPrimitive), "$isEnum", $rt_wrapFunction0(jl_Class_isEnum), "$isInterface", $rt_wrapFunction0(jl_Class_isInterface),
+"$getComponentType", $rt_wrapFunction0(jl_Class_getComponentType), "$getSuperclass", $rt_wrapFunction0(jl_Class_getSuperclass), "$getEnumConstants", $rt_wrapFunction0(jl_Class_getEnumConstants), "$getEnumConstantsFast", $rt_wrapFunction0(jl_Class_getEnumConstantsFast), "$initialize", $rt_wrapFunction0(jl_Class_initialize)]]);
+$rt_metadata([ju_BitSet, 0, jl_Object, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_BitSet__init_0), "$_init_1", $rt_wrapFunction1(ju_BitSet__init_), "$set0", $rt_wrapFunction1(ju_BitSet_set0), "$set", $rt_wrapFunction2(ju_BitSet_set), "$clear", $rt_wrapFunction1(ju_BitSet_clear0), "$clear0", $rt_wrapFunction2(ju_BitSet_clear), "$get5", $rt_wrapFunction1(ju_BitSet_get), "$nextSetBit", $rt_wrapFunction1(ju_BitSet_nextSetBit), "$nextClearBit", $rt_wrapFunction1(ju_BitSet_nextClearBit),
 "$intersects", $rt_wrapFunction1(ju_BitSet_intersects), "$and", $rt_wrapFunction1(ju_BitSet_and), "$andNot", $rt_wrapFunction1(ju_BitSet_andNot), "$or", $rt_wrapFunction1(ju_BitSet_or), "$xor", $rt_wrapFunction1(ju_BitSet_xor), "$isEmpty", $rt_wrapFunction0(ju_BitSet_isEmpty)],
-jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1, "AbstractCharClass$LazyJavaJavaIdentifierStart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_77", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1_contains)],
+jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1, "AbstractCharClass$LazyJavaJavaIdentifierStart$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_78", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaJavaIdentifierStart$1_contains)],
 jl_Float, 0, jl_Number, [jl_Comparable], 1, 0, () => jl_Float_$callClinit(), 0,
 ju_Arrays, 0, jl_Object, [], 1, 0, 0, 0,
 jur_CharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_CharSet__init_0), "$charCount", $rt_wrapFunction0(jur_CharSet_charCount), "$accepts", $rt_wrapFunction2(jur_CharSet_accepts), "$find", $rt_wrapFunction3(jur_CharSet_find), "$findBack", $rt_wrapFunction4(jur_CharSet_findBack), "$getChar0", $rt_wrapFunction0(jur_CharSet_getChar), "$first", $rt_wrapFunction1(jur_CharSet_first)],
-jur_CharClass$3, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction3(jur_CharClass$3__init_), "$contains", $rt_wrapFunction1(jur_CharClass$3_contains)],
-jur_CharClass$4, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$4__init_), "$contains", $rt_wrapFunction1(jur_CharClass$4_contains)],
-jur_CharClass$1, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction2(jur_CharClass$1__init_), "$contains", $rt_wrapFunction1(jur_CharClass$1_contains)],
-jur_CharClass$2, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction3(jur_CharClass$2__init_), "$contains", $rt_wrapFunction1(jur_CharClass$2_contains)],
-jur_CharClass$7, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction2(jur_CharClass$7__init_), "$contains", $rt_wrapFunction1(jur_CharClass$7_contains)],
-jur_CharClass$8, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$8__init_), "$contains", $rt_wrapFunction1(jur_CharClass$8_contains)],
-jur_CharClass$5, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$5__init_), "$contains", $rt_wrapFunction1(jur_CharClass$5_contains)],
-jur_CharClass$6, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction2(jur_CharClass$6__init_), "$contains", $rt_wrapFunction1(jur_CharClass$6_contains)],
+jur_CharClass$3, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$3__init_), "$contains", $rt_wrapFunction1(jur_CharClass$3_contains)],
+jur_CharClass$4, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$4__init_), "$contains", $rt_wrapFunction1(jur_CharClass$4_contains)],
+jur_CharClass$1, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction2(jur_CharClass$1__init_), "$contains", $rt_wrapFunction1(jur_CharClass$1_contains)],
+jur_CharClass$2, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$2__init_), "$contains", $rt_wrapFunction1(jur_CharClass$2_contains)],
+jur_CharClass$7, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction2(jur_CharClass$7__init_), "$contains", $rt_wrapFunction1(jur_CharClass$7_contains)],
+jur_CharClass$8, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_76", $rt_wrapFunction3(jur_CharClass$8__init_), "$contains", $rt_wrapFunction1(jur_CharClass$8_contains)],
+jur_CharClass$5, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$5__init_), "$contains", $rt_wrapFunction1(jur_CharClass$5_contains)],
+jur_CharClass$6, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction2(jur_CharClass$6__init_), "$contains", $rt_wrapFunction1(jur_CharClass$6_contains)],
 ju_Iterator, 0, jl_Object, [], 1537, 0, 0, 0,
 ju_ListIterator, 0, jl_Object, [ju_Iterator], 1537, 0, 0, 0,
 ju_Collections$5, 0, jl_Object, [ju_ListIterator], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$5__init_)],
-jur_DotSet, 0, jur_JointSet, [], 16, 0, 0, ["$_init_66", $rt_wrapFunction1(jur_DotSet__init_), "$matches", $rt_wrapFunction3(jur_DotSet_matches), "$setNext", $rt_wrapFunction1(jur_DotSet_setNext), "$getType", $rt_wrapFunction0(jur_DotSet_getType), "$hasConsumed", $rt_wrapFunction1(jur_DotSet_hasConsumed)],
 ju_List, 0, jl_Object, [ju_SequencedCollection], 1537, 0, 0, 0,
 ju_AbstractList, 0, ju_AbstractCollection, [ju_List], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(ju_AbstractList__init_), "$iterator", $rt_wrapFunction0(ju_AbstractList_iterator)],
 ju_RandomAccess, 0, jl_Object, [], 1537, 0, 0, 0,
 ju_TemplateCollections$AbstractImmutableList, 0, ju_AbstractList, [ju_RandomAccess], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableList__init_)],
 ju_Collections$3, 0, ju_TemplateCollections$AbstractImmutableList, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$3__init_)],
-jur_CharClass$9, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$9__init_), "$contains", $rt_wrapFunction1(jur_CharClass$9_contains)],
+jur_DotSet, 0, jur_JointSet, [], 16, 0, 0, ["$_init_67", $rt_wrapFunction1(jur_DotSet__init_), "$matches", $rt_wrapFunction3(jur_DotSet_matches), "$setNext", $rt_wrapFunction1(jur_DotSet_setNext), "$getType", $rt_wrapFunction0(jur_DotSet_getType), "$hasConsumed", $rt_wrapFunction1(jur_DotSet_hasConsumed)],
+jur_CharClass$9, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_76", $rt_wrapFunction3(jur_CharClass$9__init_), "$contains", $rt_wrapFunction1(jur_CharClass$9_contains)],
 ju_Collections$4, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$4__init_)],
 jl_Character, 0, jl_Object, [jl_Comparable], 1, 0, () => jl_Character_$callClinit(), ["$_init_48", $rt_wrapFunction1(jl_Character__init_), "$charValue", $rt_wrapFunction0(jl_Character_charValue), "$equals", $rt_wrapFunction1(jl_Character_equals), "$hashCode0", $rt_wrapFunction0(jl_Character_hashCode0)],
 ju_Set, 0, jl_Object, [ju_Collection], 1537, 0, 0, 0,
 ju_AbstractSet, 0, ju_AbstractCollection, [ju_Set], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(ju_AbstractSet__init_)],
 ju_TemplateCollections$AbstractImmutableSet, 0, ju_AbstractSet, [], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableSet__init_)],
 ju_Collections$1, 0, ju_TemplateCollections$AbstractImmutableSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$1__init_)],
-jur_CICharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_CICharSet__init_0), "$accepts", $rt_wrapFunction2(jur_CICharSet_accepts)],
 ju_TemplateCollections$AbstractImmutableMap, 0, ju_AbstractMap, [], 1024, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableMap__init_), "$put", $rt_wrapFunction2(ju_TemplateCollections$AbstractImmutableMap_put)],
 ju_Collections$2, 0, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_", $rt_wrapFunction0(ju_Collections$2__init_), "$get0", $rt_wrapFunction1(ju_Collections$2_get)],
+jur_CICharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_CICharSet__init_0), "$accepts", $rt_wrapFunction2(jur_CICharSet_accepts)],
 jur_SupplCharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_SupplCharSet__init_), "$accepts", $rt_wrapFunction2(jur_SupplCharSet_accepts), "$find", $rt_wrapFunction3(jur_SupplCharSet_find), "$findBack", $rt_wrapFunction4(jur_SupplCharSet_findBack), "$getCodePoint", $rt_wrapFunction0(jur_SupplCharSet_getCodePoint), "$first", $rt_wrapFunction1(jur_SupplCharSet_first)],
 otrr_ReflectionInfo, 0, jl_Object, [], 1025, 0, 0, 0,
 jur_AbstractCharClass$LazyCategoryScope, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_24", $rt_wrapFunction2(jur_AbstractCharClass$LazyCategoryScope__init_1), "$_init_25", $rt_wrapFunction3(jur_AbstractCharClass$LazyCategoryScope__init_0), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyCategoryScope_computeValue)],
+ju_Collections$9, 0, ju_AbstractList, [], 0, 0, 0, ["$_init_51", $rt_wrapFunction1(ju_Collections$9__init_), "$size", $rt_wrapFunction0(ju_Collections$9_size)],
 ju_SequencedSet, 0, jl_Object, [ju_SequencedCollection, ju_Set], 1537, 0, 0, 0,
 jur_AbstractLineTerminator, 0, jl_Object, [], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractLineTerminator__init_)],
-ips_Codec$Packed, 0, jl_Object, [], 17, 0, 0, ["$_init_86", $rt_wrapFunction2(ips_Codec$Packed__init_)],
+ips_Codec$Packed, 0, jl_Object, [], 17, 0, 0, ["$_init_82", $rt_wrapFunction2(ips_Codec$Packed__init_0), "$methodName", $rt_wrapFunction0(ips_Codec$Packed_methodName)],
 jl_IllegalStateException, "IllegalStateException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IllegalStateException__init_1), "$_init_5", $rt_wrapFunction2(jl_IllegalStateException__init_2), "$_init_2", $rt_wrapFunction1(jl_IllegalStateException__init_3)],
 juc_CancellationException, "CancellationException", 3, jl_IllegalStateException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(juc_CancellationException__init_0)],
-jur_AbstractCharClass$LazyJavaTitleCase$1, "AbstractCharClass$LazyJavaTitleCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_83", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1_contains)],
+jur_AbstractCharClass$LazyJavaTitleCase$1, "AbstractCharClass$LazyJavaTitleCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_87", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaTitleCase$1_contains)],
 jnc_StandardCharsets, 0, jl_Object, [], 17, 0, () => jnc_StandardCharsets_$callClinit(), 0,
 ju_Collections$_clinit_$lambda$_59_0, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$_clinit_$lambda$_59_0__init_)],
-jur_AbstractCharClass$LazyJavaMirrored$1, "AbstractCharClass$LazyJavaMirrored$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_89", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaMirrored$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaMirrored$1_contains)],
+jur_AbstractCharClass$LazyJavaMirrored$1, "AbstractCharClass$LazyJavaMirrored$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_95", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaMirrored$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaMirrored$1_contains)],
 juf_IntFunction, 0, jl_Object, [], 1537, 0, 0, 0,
 ips_Codec$_clinit_$lambda$_63_1, 0, jl_Object, [juf_IntFunction], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_Codec$_clinit_$lambda$_63_1__init_), "$apply2", $rt_wrapFunction1(ips_Codec$_clinit_$lambda$_63_1_apply0), "$apply0", $rt_wrapFunction1(ips_Codec$_clinit_$lambda$_63_1_apply)],
 ips_Codec$_clinit_$lambda$_63_0, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_Codec$_clinit_$lambda$_63_0__init_), "$apply", $rt_wrapFunction1(ips_Codec$_clinit_$lambda$_63_0_apply0), "$apply1", $rt_wrapFunction1(ips_Codec$_clinit_$lambda$_63_0_apply)],
 ju_LinkedHashMapIterator, 0, jl_Object, [], 0, 0, 0, ["$_init_19", $rt_wrapFunction2(ju_LinkedHashMapIterator__init_), "$hasNext", $rt_wrapFunction0(ju_LinkedHashMapIterator_hasNext), "$checkConcurrentMod", $rt_wrapFunction0(ju_LinkedHashMapIterator_checkConcurrentMod), "$makeNext", $rt_wrapFunction0(ju_LinkedHashMapIterator_makeNext)],
-jur_AbstractCharClass$LazyJavaISOControl$1, "AbstractCharClass$LazyJavaISOControl$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_90", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaISOControl$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaISOControl$1_contains)],
-jur_UEOLSet, 0, jur_AbstractSet, [], 16, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UEOLSet__init_), "$matches", $rt_wrapFunction3(jur_UEOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_UEOLSet_hasConsumed)]]);
-$rt_metadata([ips_ArithmeticText$Model, 0, jl_Object, [], 0, 0, 0, ["$_init_12", $rt_wrapFunction1(ips_ArithmeticText$Model__init_), "$sum", $rt_wrapFunction1(ips_ArithmeticText$Model_sum), "$find0", $rt_wrapFunction1(ips_ArithmeticText$Model_find), "$add2", $rt_wrapFunction1(ips_ArithmeticText$Model_add)],
+jur_AbstractCharClass$LazyJavaISOControl$1, "AbstractCharClass$LazyJavaISOControl$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_96", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaISOControl$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaISOControl$1_contains)]]);
+$rt_metadata([jur_UEOLSet, 0, jur_AbstractSet, [], 16, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UEOLSet__init_), "$matches", $rt_wrapFunction3(jur_UEOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_UEOLSet_hasConsumed)],
+ips_ArithmeticText$Model, 0, jl_Object, [], 0, 0, 0, ["$_init_12", $rt_wrapFunction1(ips_ArithmeticText$Model__init_), "$sum", $rt_wrapFunction1(ips_ArithmeticText$Model_sum), "$find0", $rt_wrapFunction1(ips_ArithmeticText$Model_find), "$add2", $rt_wrapFunction1(ips_ArithmeticText$Model_add)],
 jur_UCICharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_UCICharSet__init_), "$accepts", $rt_wrapFunction2(jur_UCICharSet_accepts)],
 jnci_Iso8859Charset, 0, jnc_Charset, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jnci_Iso8859Charset__init_)],
 jur_AtomicFSet, 0, jur_FSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_AtomicFSet__init_), "$matches", $rt_wrapFunction3(jur_AtomicFSet_matches), "$getIndex", $rt_wrapFunction0(jur_AtomicFSet_getIndex), "$hasConsumed", $rt_wrapFunction1(jur_AtomicFSet_hasConsumed)],
 jus_BaseStream, 0, jl_Object, [jl_AutoCloseable], 1537, 0, 0, 0,
 jus_Stream, 0, jl_Object, [jus_BaseStream], 1537, 0, 0, 0,
 jusi_SimpleStreamImpl, 0, jl_Object, [jus_Stream], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(jusi_SimpleStreamImpl__init_), "$map0", $rt_wrapFunction1(jusi_SimpleStreamImpl_map), "$toArray", $rt_wrapFunction1(jusi_SimpleStreamImpl_toArray)],
-jusi_WrappingStreamImpl, 0, jusi_SimpleStreamImpl, [], 1025, 0, 0, ["$_init_95", $rt_wrapFunction1(jusi_WrappingStreamImpl__init_), "$next0", $rt_wrapFunction1(jusi_WrappingStreamImpl_next), "$estimateSize", $rt_wrapFunction0(jusi_WrappingStreamImpl_estimateSize)],
-jur_LowSurrogateCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_LowSurrogateCharSet__init_0), "$setNext", $rt_wrapFunction1(jur_LowSurrogateCharSet_setNext), "$matches", $rt_wrapFunction3(jur_LowSurrogateCharSet_matches), "$find", $rt_wrapFunction3(jur_LowSurrogateCharSet_find), "$findBack", $rt_wrapFunction4(jur_LowSurrogateCharSet_findBack), "$first", $rt_wrapFunction1(jur_LowSurrogateCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_LowSurrogateCharSet_hasConsumed)],
-jl_AssertionError, 0, jl_Error, [], 1, 0, 0, ["$_init_5", $rt_wrapFunction2(jl_AssertionError__init_0), "$_init_13", $rt_wrapFunction1(jl_AssertionError__init_1)],
+jusi_WrappingStreamImpl, 0, jusi_SimpleStreamImpl, [], 1025, 0, 0, ["$_init_101", $rt_wrapFunction1(jusi_WrappingStreamImpl__init_), "$next0", $rt_wrapFunction1(jusi_WrappingStreamImpl_next), "$estimateSize", $rt_wrapFunction0(jusi_WrappingStreamImpl_estimateSize)],
+jur_LowSurrogateCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_LowSurrogateCharSet__init_), "$setNext", $rt_wrapFunction1(jur_LowSurrogateCharSet_setNext), "$matches", $rt_wrapFunction3(jur_LowSurrogateCharSet_matches), "$find", $rt_wrapFunction3(jur_LowSurrogateCharSet_find), "$findBack", $rt_wrapFunction4(jur_LowSurrogateCharSet_findBack), "$first", $rt_wrapFunction1(jur_LowSurrogateCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_LowSurrogateCharSet_hasConsumed)],
+jl_AssertionError, 0, jl_Error, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_AssertionError__init_3), "$_init_5", $rt_wrapFunction2(jl_AssertionError__init_), "$_init_13", $rt_wrapFunction1(jl_AssertionError__init_2)],
 jur_CompositeGroupQuantifierSet, 0, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_52", function(var_1, var_2, var_3, var_4, var_5) { jur_CompositeGroupQuantifierSet__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$matches", $rt_wrapFunction3(jur_CompositeGroupQuantifierSet_matches)],
 jur_RelCompositeGroupQuantifierSet, 0, jur_CompositeGroupQuantifierSet, [], 0, 0, 0, ["$_init_52", function(var_1, var_2, var_3, var_4, var_5) { jur_RelCompositeGroupQuantifierSet__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$matches", $rt_wrapFunction3(jur_RelCompositeGroupQuantifierSet_matches)],
-ju_ArrayList, 0, ju_AbstractList, [jl_Cloneable, ji_Serializable, ju_RandomAccess], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_ArrayList__init_1), "$_init_1", $rt_wrapFunction1(ju_ArrayList__init_), "$ensureCapacity", $rt_wrapFunction1(ju_ArrayList_ensureCapacity), "$get", $rt_wrapFunction1(ju_ArrayList_get), "$size", $rt_wrapFunction0(ju_ArrayList_size), "$add3", $rt_wrapFunction1(ju_ArrayList_add), "$add1", $rt_wrapFunction2(ju_ArrayList_add0), "$remove", $rt_wrapFunction1(ju_ArrayList_remove)],
-jur_CompositeQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_65", $rt_wrapFunction4(jur_CompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_CompositeQuantifierSet_matches)],
+ju_ArrayList, 0, ju_AbstractList, [jl_Cloneable, ji_Serializable, ju_RandomAccess], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_ArrayList__init_1), "$_init_1", $rt_wrapFunction1(ju_ArrayList__init_0), "$ensureCapacity", $rt_wrapFunction1(ju_ArrayList_ensureCapacity), "$get", $rt_wrapFunction1(ju_ArrayList_get), "$size", $rt_wrapFunction0(ju_ArrayList_size), "$add3", $rt_wrapFunction1(ju_ArrayList_add0), "$add1", $rt_wrapFunction2(ju_ArrayList_add), "$remove", $rt_wrapFunction1(ju_ArrayList_remove)],
+ips_SmsTariffEngine$Segment, 0, jl_Object, [], 17, 0, 0, ["$_init_91", function(var_1, var_2, var_3, var_4, var_5) { ips_SmsTariffEngine$Segment__init_0(this, var_1, var_2, var_3, var_4, var_5); }],
+jur_CompositeQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_66", $rt_wrapFunction4(jur_CompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_CompositeQuantifierSet_matches)],
 jm_Division, 0, jl_Object, [], 0, 0, 0, 0,
 jm_BitLevel, 0, jl_Object, [], 0, 0, 0, 0,
-jur_SupplRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_68", $rt_wrapFunction1(jur_SupplRangeSet__init_), "$matches", $rt_wrapFunction3(jur_SupplRangeSet_matches), "$contains", $rt_wrapFunction1(jur_SupplRangeSet_contains), "$first", $rt_wrapFunction1(jur_SupplRangeSet_first), "$getChars", $rt_wrapFunction0(jur_SupplRangeSet_getChars), "$setNext", $rt_wrapFunction1(jur_SupplRangeSet_setNext), "$hasConsumed", $rt_wrapFunction1(jur_SupplRangeSet_hasConsumed)],
+jur_SupplRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction1(jur_SupplRangeSet__init_), "$matches", $rt_wrapFunction3(jur_SupplRangeSet_matches), "$contains", $rt_wrapFunction1(jur_SupplRangeSet_contains), "$first", $rt_wrapFunction1(jur_SupplRangeSet_first), "$getChars", $rt_wrapFunction0(jur_SupplRangeSet_getChars), "$setNext", $rt_wrapFunction1(jur_SupplRangeSet_setNext), "$hasConsumed", $rt_wrapFunction1(jur_SupplRangeSet_hasConsumed)],
 jur_RelAltGroupQuantifierSet, 0, jur_AltGroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_RelAltGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_RelAltGroupQuantifierSet_matches)],
-jl_String, 0, jl_Object, [ji_Serializable, jl_Comparable, jl_CharSequence], 17, 0, () => jl_String_$callClinit(), ["$_init_", $rt_wrapFunction0(jl_String__init_3), "$_init_28", $rt_wrapFunction1(jl_String__init_1), "$_init_13", $rt_wrapFunction1(jl_String__init_5), "$_init_20", $rt_wrapFunction3(jl_String__init_7), "$_init_41", $rt_wrapFunction2(jl_String__init_0), "$charAt", $rt_wrapFunction1(jl_String_charAt), "$codePointAt3", $rt_wrapFunction1(jl_String_codePointAt), "$length", $rt_wrapFunction0(jl_String_length),
-"$isEmpty", $rt_wrapFunction0(jl_String_isEmpty), "$startsWith0", $rt_wrapFunction2(jl_String_startsWith), "$startsWith1", $rt_wrapFunction1(jl_String_startsWith0), "$indexOf1", $rt_wrapFunction2(jl_String_indexOf0), "$indexOf2", $rt_wrapFunction1(jl_String_indexOf), "$lastIndexOf1", $rt_wrapFunction2(jl_String_lastIndexOf), "$indexOf0", $rt_wrapFunction2(jl_String_indexOf1), "$lastIndexOf0", $rt_wrapFunction2(jl_String_lastIndexOf0), "$substring", $rt_wrapFunction2(jl_String_substring), "$substring0", $rt_wrapFunction1(jl_String_substring0),
-"$subSequence", $rt_wrapFunction2(jl_String_subSequence), "$trim", $rt_wrapFunction0(jl_String_trim), "$toString", $rt_wrapFunction0(jl_String_toString), "$toCharArray", $rt_wrapFunction0(jl_String_toCharArray), "$equals", $rt_wrapFunction1(jl_String_equals), "$getBytes", $rt_wrapFunction1(jl_String_getBytes), "$hashCode0", $rt_wrapFunction0(jl_String_hashCode), "$split", $rt_wrapFunction1(jl_String_split0), "$split2", $rt_wrapFunction2(jl_String_split)],
+jl_String, 0, jl_Object, [ji_Serializable, jl_Comparable, jl_CharSequence], 17, 0, () => jl_String_$callClinit(), ["$_init_", $rt_wrapFunction0(jl_String__init_3), "$_init_28", $rt_wrapFunction1(jl_String__init_1), "$_init_13", $rt_wrapFunction1(jl_String__init_4), "$_init_20", $rt_wrapFunction3(jl_String__init_7), "$_init_41", $rt_wrapFunction2(jl_String__init_0), "$charAt", $rt_wrapFunction1(jl_String_charAt), "$codePointAt2", $rt_wrapFunction1(jl_String_codePointAt), "$length", $rt_wrapFunction0(jl_String_length),
+"$isEmpty", $rt_wrapFunction0(jl_String_isEmpty), "$startsWith0", $rt_wrapFunction2(jl_String_startsWith0), "$startsWith1", $rt_wrapFunction1(jl_String_startsWith), "$indexOf1", $rt_wrapFunction2(jl_String_indexOf0), "$indexOf2", $rt_wrapFunction1(jl_String_indexOf), "$lastIndexOf1", $rt_wrapFunction2(jl_String_lastIndexOf), "$indexOf0", $rt_wrapFunction2(jl_String_indexOf1), "$lastIndexOf0", $rt_wrapFunction2(jl_String_lastIndexOf0), "$substring", $rt_wrapFunction2(jl_String_substring), "$substring0", $rt_wrapFunction1(jl_String_substring0),
+"$subSequence", $rt_wrapFunction2(jl_String_subSequence), "$trim", $rt_wrapFunction0(jl_String_trim), "$toString", $rt_wrapFunction0(jl_String_toString), "$toCharArray", $rt_wrapFunction0(jl_String_toCharArray), "$equals", $rt_wrapFunction1(jl_String_equals), "$getBytes", $rt_wrapFunction1(jl_String_getBytes), "$hashCode0", $rt_wrapFunction0(jl_String_hashCode), "$split", $rt_wrapFunction1(jl_String_split), "$split2", $rt_wrapFunction2(jl_String_split0)],
 otjt_Uint16Array, 0, otjt_TypedArray, [], 1, 0, 0, 0,
 ju_HashSet, 0, ju_AbstractSet, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_54", $rt_wrapFunction1(ju_HashSet__init_), "$add3", $rt_wrapFunction1(ju_HashSet_add), "$iterator", $rt_wrapFunction0(ju_HashSet_iterator), "$size", $rt_wrapFunction0(ju_HashSet_size)],
 ju_LinkedHashSet, 0, ju_HashSet, [ju_SequencedSet, jl_Cloneable, ji_Serializable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_LinkedHashSet__init_0)],
 jnci_UTF8Encoder, 0, jnci_BufferedEncoder, [], 1, 0, 0, ["$_init_40", $rt_wrapFunction1(jnci_UTF8Encoder__init_), "$arrayEncode", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7) { return jnci_UTF8Encoder_arrayEncode(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7); }],
 jur_FSet$PossessiveFSet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_FSet$PossessiveFSet__init_), "$matches", $rt_wrapFunction3(jur_FSet$PossessiveFSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_FSet$PossessiveFSet_hasConsumed)],
 jur_PosCompositeGroupQuantifierSet, 0, jur_CompositeGroupQuantifierSet, [], 0, 0, 0, ["$_init_52", function(var_1, var_2, var_3, var_4, var_5) { jur_PosCompositeGroupQuantifierSet__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$matches", $rt_wrapFunction3(jur_PosCompositeGroupQuantifierSet_matches)],
+jl_Enum, "Enum", 6, jl_Object, [jl_Comparable, ji_Serializable], 1025, 0, 0, ["$_init_55", $rt_wrapFunction2(jl_Enum__init_), "$name", $rt_wrapFunction0(jl_Enum_name), "$ordinal", $rt_wrapFunction0(jl_Enum_ordinal), "$equals", $rt_wrapFunction1(jl_Enum_equals), "$hashCode0", $rt_wrapFunction0(jl_Enum_hashCode), "$getDeclaringClass", $rt_wrapFunction0(jl_Enum_getDeclaringClass), "$compareTo", $rt_wrapFunction1(jl_Enum_compareTo)],
+ips_Optimizer5$Wire, "Optimizer5$Wire", 9, jl_Enum, [], 65553, 0, () => ips_Optimizer5$Wire_$callClinit(), 0,
 ips_WordText, 0, jl_Object, [], 16, 0, 0, 0,
 jnci_UTF8Charset, 0, jnc_Charset, [], 1, 0, () => jnci_UTF8Charset_$callClinit(), ["$newDecoder", $rt_wrapFunction0(jnci_UTF8Charset_newDecoder), "$newEncoder", $rt_wrapFunction0(jnci_UTF8Charset_newEncoder)],
 jur_MultiLineEOLSet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_MultiLineEOLSet__init_), "$matches", $rt_wrapFunction3(jur_MultiLineEOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_MultiLineEOLSet_hasConsumed)],
@@ -21906,33 +24026,37 @@ otci_Base64Impl, 0, jl_Object, [], 17, 0, () => otci_Base64Impl_$callClinit(), 0
 jl_Math, 0, jl_Object, [], 17, 0, 0, 0,
 ips_Compact$_clinit_$lambda$_11_0, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_Compact$_clinit_$lambda$_11_0__init_), "$apply", $rt_wrapFunction1(ips_Compact$_clinit_$lambda$_11_0_apply0), "$apply3", $rt_wrapFunction1(ips_Compact$_clinit_$lambda$_11_0_apply)],
 jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUnicodeIdentifierPart_computeValue)],
-jur_PatternSyntaxException, "PatternSyntaxException", 2, jl_IllegalArgumentException, [], 1, 0, 0, ["$_init_59", $rt_wrapFunction3(jur_PatternSyntaxException__init_0), "$getMessage", $rt_wrapFunction0(jur_PatternSyntaxException_getMessage)],
+jur_PatternSyntaxException, "PatternSyntaxException", 2, jl_IllegalArgumentException, [], 1, 0, 0, ["$_init_60", $rt_wrapFunction3(jur_PatternSyntaxException__init_0), "$getMessage", $rt_wrapFunction0(jur_PatternSyntaxException_getMessage)],
 juf_Predicate, 0, jl_Object, [], 1537, 0, 0, 0,
+ips_Optimizer5$Config, 0, jl_Object, [], 17, 0, 0, ["$_init_104", function(var_1, var_2, var_3, var_4, var_5, var_6) { ips_Optimizer5$Config__init_(this, var_1, var_2, var_3, var_4, var_5, var_6); }],
 ips_WebRawInflate$Bits, 0, jl_Object, [], 16, 0, 0, ["$_init_11", $rt_wrapFunction1(ips_WebRawInflate$Bits__init_), "$read2", $rt_wrapFunction1(ips_WebRawInflate$Bits_read), "$align", $rt_wrapFunction0(ips_WebRawInflate$Bits_align)],
 jur_AbstractCharClass$LazyJavaDefined, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaDefined__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaDefined_computeValue)],
-jur_Pattern, 0, jl_Object, [ji_Serializable], 17, 0, 0, ["$matcher", $rt_wrapFunction1(jur_Pattern_matcher), "$split1", $rt_wrapFunction2(jur_Pattern_split), "$split0", $rt_wrapFunction1(jur_Pattern_split0), "$pattern", $rt_wrapFunction0(jur_Pattern_pattern), "$namedGroups", $rt_wrapFunction0(jur_Pattern_namedGroups), "$groupCount", $rt_wrapFunction0(jur_Pattern_groupCount), "$compCount", $rt_wrapFunction0(jur_Pattern_compCount), "$consCount", $rt_wrapFunction0(jur_Pattern_consCount)],
-jur_PosAltGroupQuantifierSet, 0, jur_AltGroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_PosAltGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PosAltGroupQuantifierSet_matches), "$setNext", $rt_wrapFunction1(jur_PosAltGroupQuantifierSet_setNext)],
+ips_Codec$CandidateSink, 0, jl_Object, [], 1536, 0, 0, 0,
+ips_Optimizer5$plan$lambda$_3_0, 0, jl_Object, [ips_Codec$CandidateSink], 1, 0, 0, ["$_init_85", function(var_1, var_2, var_3, var_4, var_5, var_6) { ips_Optimizer5$plan$lambda$_3_0__init_(this, var_1, var_2, var_3, var_4, var_5, var_6); }, "$accept", $rt_wrapFunction2(ips_Optimizer5$plan$lambda$_3_0_accept)],
+ips_Optimizer5$Family, "Optimizer5$Family", 9, jl_Enum, [], 65553, 0, () => ips_Optimizer5$Family_$callClinit(), 0,
+jur_Pattern, 0, jl_Object, [ji_Serializable], 17, 0, 0, ["$matcher", $rt_wrapFunction1(jur_Pattern_matcher), "$split1", $rt_wrapFunction2(jur_Pattern_split), "$split0", $rt_wrapFunction1(jur_Pattern_split0), "$pattern", $rt_wrapFunction0(jur_Pattern_pattern), "$namedGroups", $rt_wrapFunction0(jur_Pattern_namedGroups), "$groupCount", $rt_wrapFunction0(jur_Pattern_groupCount), "$compCount", $rt_wrapFunction0(jur_Pattern_compCount), "$consCount", $rt_wrapFunction0(jur_Pattern_consCount)]]);
+$rt_metadata([jur_PosAltGroupQuantifierSet, 0, jur_AltGroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_PosAltGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PosAltGroupQuantifierSet_matches), "$setNext", $rt_wrapFunction1(jur_PosAltGroupQuantifierSet_setNext)],
 jn_BufferOverflowException, "BufferOverflowException", 4, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jn_BufferOverflowException__init_0)],
-ju_Collections$13, 0, ju_AbstractMap, [], 0, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_98", $rt_wrapFunction1(ju_Collections$13__init_)],
+ju_Collections$13, 0, ju_AbstractMap, [], 0, 0, 0, ["$computeIfAbsent", $rt_wrapFunction2(ju_Map_computeIfAbsent), "$_init_105", $rt_wrapFunction1(ju_Collections$13__init_)],
 ips_PpmText$WordPriors, 0, jl_Object, [], 0, 0, () => ips_PpmText$WordPriors_$callClinit(), 0,
 ips_LegacyBitText$Reader, 0, jl_Object, [], 0, 0, 0, ["$_init_32", $rt_wrapFunction2(ips_LegacyBitText$Reader__init_), "$get4", $rt_wrapFunction1(ips_LegacyBitText$Reader_get)],
 jur_AbstractCharClass$LazyJavaLetterOrDigit, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLetterOrDigit__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLetterOrDigit_computeValue)],
 ips_PpmText$Priors, 0, jl_Object, [], 0, 0, () => ips_PpmText$Priors_$callClinit(), 0,
-otciu_UnicodeHelper$Range, 0, jl_Object, [], 1, 0, 0, ["$_init_38", $rt_wrapFunction3(otciu_UnicodeHelper$Range__init_)]]);
-$rt_metadata([ips_BitText, 0, jl_Object, [], 16, 0, () => ips_BitText_$callClinit(), 0,
+otciu_UnicodeHelper$Range, 0, jl_Object, [], 1, 0, 0, ["$_init_38", $rt_wrapFunction3(otciu_UnicodeHelper$Range__init_)],
+ips_BitText, 0, jl_Object, [], 16, 0, () => ips_BitText_$callClinit(), 0,
 jur_AbstractLineTerminator$2, 0, jur_AbstractLineTerminator, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractLineTerminator$2__init_), "$isLineTerminator", $rt_wrapFunction1(jur_AbstractLineTerminator$2_isLineTerminator), "$isAfterLineTerminator", $rt_wrapFunction2(jur_AbstractLineTerminator$2_isAfterLineTerminator)],
 otciu_CharMapping, 0, jl_Object, [], 1, 0, 0, ["$_init_37", $rt_wrapFunction2(otciu_CharMapping__init_)],
 jur_AbstractLineTerminator$1, 0, jur_AbstractLineTerminator, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractLineTerminator$1__init_), "$isLineTerminator", $rt_wrapFunction1(jur_AbstractLineTerminator$1_isLineTerminator), "$isAfterLineTerminator", $rt_wrapFunction2(jur_AbstractLineTerminator$1_isAfterLineTerminator)],
 jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUnicodeIdentifierStart_computeValue)],
 otci_CharFlow, 0, jl_Object, [], 1, 0, 0, ["$_init_28", $rt_wrapFunction1(otci_CharFlow__init_)],
-jur_RangeSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_68", $rt_wrapFunction1(jur_RangeSet__init_), "$accepts", $rt_wrapFunction2(jur_RangeSet_accepts), "$first", $rt_wrapFunction1(jur_RangeSet_first), "$getChars", $rt_wrapFunction0(jur_RangeSet_getChars)],
+jur_RangeSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction1(jur_RangeSet__init_), "$accepts", $rt_wrapFunction2(jur_RangeSet_accepts), "$first", $rt_wrapFunction1(jur_RangeSet_first), "$getChars", $rt_wrapFunction0(jur_RangeSet_getChars)],
 jur_UnicodeCategory, "UnicodeCategory", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UnicodeCategory__init_), "$contains", $rt_wrapFunction1(jur_UnicodeCategory_contains)],
 jur_UnicodeCategoryScope, "UnicodeCategoryScope", 2, jur_UnicodeCategory, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UnicodeCategoryScope__init_), "$contains", $rt_wrapFunction1(jur_UnicodeCategoryScope_contains)],
 ips_BitText$Reader, 0, jl_Object, [], 0, 0, 0, ["$_init_32", $rt_wrapFunction2(ips_BitText$Reader__init_), "$get4", $rt_wrapFunction1(ips_BitText$Reader_get)],
 ji_IOException, 0, jl_Exception, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ji_IOException__init_), "$_init_2", $rt_wrapFunction1(ji_IOException__init_0)],
 jnc_CharacterCodingException, 0, ji_IOException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jnc_CharacterCodingException__init_)],
 jnc_UnmappableCharacterException, 0, jnc_CharacterCodingException, [], 1, 0, 0, ["$_init_1", $rt_wrapFunction1(jnc_UnmappableCharacterException__init_)],
-jur_CharClass, "CharClass", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_CharClass__init_2), "$_init_60", $rt_wrapFunction2(jur_CharClass__init_0), "$_init_67", $rt_wrapFunction3(jur_CharClass__init_1), "$add", $rt_wrapFunction1(jur_CharClass_add), "$add4", $rt_wrapFunction1(jur_CharClass_add1), "$add0", $rt_wrapFunction2(jur_CharClass_add0), "$union", $rt_wrapFunction1(jur_CharClass_union), "$intersection", $rt_wrapFunction1(jur_CharClass_intersection), "$contains", $rt_wrapFunction1(jur_CharClass_contains),
+jur_CharClass, "CharClass", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_CharClass__init_2), "$_init_61", $rt_wrapFunction2(jur_CharClass__init_0), "$_init_68", $rt_wrapFunction3(jur_CharClass__init_1), "$add", $rt_wrapFunction1(jur_CharClass_add), "$add4", $rt_wrapFunction1(jur_CharClass_add1), "$add0", $rt_wrapFunction2(jur_CharClass_add0), "$union", $rt_wrapFunction1(jur_CharClass_union), "$intersection", $rt_wrapFunction1(jur_CharClass_intersection), "$contains", $rt_wrapFunction1(jur_CharClass_contains),
 "$getBits", $rt_wrapFunction0(jur_CharClass_getBits), "$getLowHighSurrogates", $rt_wrapFunction0(jur_CharClass_getLowHighSurrogates), "$getInstance", $rt_wrapFunction0(jur_CharClass_getInstance), "$toString", $rt_wrapFunction0(jur_CharClass_toString), "$hasUCI", $rt_wrapFunction0(jur_CharClass_hasUCI)],
 cjj_Checksum, 0, jl_Object, [], 1536, 0, 0, 0,
 jn_BufferUnderflowException, "BufferUnderflowException", 4, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jn_BufferUnderflowException__init_0)],
@@ -21940,48 +24064,51 @@ otcit_FloatAnalyzer$Result, 0, jl_Object, [], 1, 0, 0, ["$_init_", $rt_wrapFunct
 jur_UCIDecomposedCharSet, 0, jur_DecomposedCharSet, [], 0, 0, 0, ["$_init_27", $rt_wrapFunction2(jur_UCIDecomposedCharSet__init_)],
 otrr_ClassInfo, 0, otrr_ReflectionInfo, [], 17, 0, 0, ["$newArrayInstance", $rt_wrapFunction1(otrr_ClassInfo_newArrayInstance)],
 jnc_MalformedInputException, 0, jnc_CharacterCodingException, [], 1, 0, 0, ["$_init_1", $rt_wrapFunction1(jnc_MalformedInputException__init_)],
-jur_AbstractCharClass$LazyJavaWhitespace$1, "AbstractCharClass$LazyJavaWhitespace$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_88", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaWhitespace$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaWhitespace$1_contains)],
+jur_AbstractCharClass$LazyJavaWhitespace$1, "AbstractCharClass$LazyJavaWhitespace$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_94", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaWhitespace$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaWhitespace$1_contains)],
 jur_AbstractCharClass$LazyJavaJavaIdentifierStart, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaJavaIdentifierStart__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaJavaIdentifierStart_computeValue)],
 jl_CloneNotSupportedException, 0, jl_Exception, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_CloneNotSupportedException__init_)],
 ips_ArithmeticText$Bits, 0, jl_Object, [], 0, 0, 0, ["$put3", $rt_wrapFunction1(ips_ArithmeticText$Bits_put), "$finish", $rt_wrapFunction0(ips_ArithmeticText$Bits_finish)],
+ips_Optimizer5$Mode, "Optimizer5$Mode", 9, jl_Enum, [], 65553, 0, () => ips_Optimizer5$Mode_$callClinit(), 0,
 jl_Long, 0, jl_Number, [jl_Comparable], 1, 0, () => jl_Long_$callClinit(), 0,
-jur_SequenceSet$IntHash, 0, jl_Object, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_SequenceSet$IntHash__init_0), "$put5", $rt_wrapFunction2(jur_SequenceSet$IntHash_put), "$get4", $rt_wrapFunction1(jur_SequenceSet$IntHash_get)],
-jm_BigInteger, 0, jl_Number, [jl_Comparable, ji_Serializable], 1, 0, () => jm_BigInteger_$callClinit(), ["$_init_86", $rt_wrapFunction2(jm_BigInteger__init_2), "$_init_9", $rt_wrapFunction2(jm_BigInteger__init_3), "$_init_53", $rt_wrapFunction3(jm_BigInteger__init_4), "$_init_78", $rt_wrapFunction2(jm_BigInteger__init_1), "$toByteArray", $rt_wrapFunction0(jm_BigInteger_toByteArray), "$negate", $rt_wrapFunction0(jm_BigInteger_negate), "$add6", $rt_wrapFunction1(jm_BigInteger_add), "$subtract0", $rt_wrapFunction1(jm_BigInteger_subtract),
-"$signum", $rt_wrapFunction0(jm_BigInteger_signum), "$shiftRight1", $rt_wrapFunction1(jm_BigInteger_shiftRight), "$shiftLeft1", $rt_wrapFunction1(jm_BigInteger_shiftLeft), "$bitLength", $rt_wrapFunction0(jm_BigInteger_bitLength), "$intValue", $rt_wrapFunction0(jm_BigInteger_intValue), "$compareTo", $rt_wrapFunction1(jm_BigInteger_compareTo), "$multiply0", $rt_wrapFunction1(jm_BigInteger_multiply), "$divideAndRemainder", $rt_wrapFunction1(jm_BigInteger_divideAndRemainder), "$cutOffLeadingZeroes", $rt_wrapFunction0(jm_BigInteger_cutOffLeadingZeroes),
+jur_SequenceSet$IntHash, 0, jl_Object, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_SequenceSet$IntHash__init_), "$put5", $rt_wrapFunction2(jur_SequenceSet$IntHash_put), "$get4", $rt_wrapFunction1(jur_SequenceSet$IntHash_get)],
+jm_BigInteger, 0, jl_Number, [jl_Comparable, ji_Serializable], 1, 0, () => jm_BigInteger_$callClinit(), ["$_init_82", $rt_wrapFunction2(jm_BigInteger__init_5), "$_init_9", $rt_wrapFunction2(jm_BigInteger__init_6), "$_init_53", $rt_wrapFunction3(jm_BigInteger__init_2), "$_init_79", $rt_wrapFunction2(jm_BigInteger__init_4), "$toByteArray", $rt_wrapFunction0(jm_BigInteger_toByteArray), "$negate", $rt_wrapFunction0(jm_BigInteger_negate), "$add6", $rt_wrapFunction1(jm_BigInteger_add), "$subtract0", $rt_wrapFunction1(jm_BigInteger_subtract),
+"$signum", $rt_wrapFunction0(jm_BigInteger_signum), "$shiftRight1", $rt_wrapFunction1(jm_BigInteger_shiftRight), "$shiftLeft1", $rt_wrapFunction1(jm_BigInteger_shiftLeft), "$bitLength", $rt_wrapFunction0(jm_BigInteger_bitLength), "$intValue", $rt_wrapFunction0(jm_BigInteger_intValue), "$compareTo0", $rt_wrapFunction1(jm_BigInteger_compareTo), "$multiply0", $rt_wrapFunction1(jm_BigInteger_multiply), "$divideAndRemainder", $rt_wrapFunction1(jm_BigInteger_divideAndRemainder), "$cutOffLeadingZeroes", $rt_wrapFunction0(jm_BigInteger_cutOffLeadingZeroes),
 "$getFirstNonzeroDigit", $rt_wrapFunction0(jm_BigInteger_getFirstNonzeroDigit)],
 jl_ArithmeticException, "ArithmeticException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_2", $rt_wrapFunction1(jl_ArithmeticException__init_)],
+ips_BitText$Writer, 0, jl_Object, [], 0, 0, 0, ["$put5", $rt_wrapFunction2(ips_BitText$Writer_put), "$finish", $rt_wrapFunction0(ips_BitText$Writer_finish)],
 jur_AbstractCharClass$LazyNonDigit, 0, jur_AbstractCharClass$LazyDigit, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonDigit__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonDigit_computeValue)],
 ips_PpmText, 0, jl_Object, [], 16, 0, () => ips_PpmText_$callClinit(), 0,
 jur_AbstractCharClass$1, "AbstractCharClass$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_21", $rt_wrapFunction2(jur_AbstractCharClass$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$1_contains)],
 jur_AbstractCharClass$2, "AbstractCharClass$2", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_22", $rt_wrapFunction3(jur_AbstractCharClass$2__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$2_contains)],
 jur_AbstractCharClass$LazyJavaLowerCase, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLowerCase__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaLowerCase_computeValue)],
-jur_PossessiveCompositeQuantifierSet, 0, jur_CompositeQuantifierSet, [], 0, 0, 0, ["$_init_65", $rt_wrapFunction4(jur_PossessiveCompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PossessiveCompositeQuantifierSet_matches)],
+jur_PossessiveCompositeQuantifierSet, 0, jur_CompositeQuantifierSet, [], 0, 0, 0, ["$_init_66", $rt_wrapFunction4(jur_PossessiveCompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PossessiveCompositeQuantifierSet_matches)],
 ips_WordText$Dict$_init_$lambda$_0_0, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_WordText$Dict$_init_$lambda$_0_0__init_), "$apply", $rt_wrapFunction1(ips_WordText$Dict$_init_$lambda$_0_0_apply0), "$apply4", $rt_wrapFunction1(ips_WordText$Dict$_init_$lambda$_0_0_apply)],
-jur_AbstractCharClass$LazyJavaLetterOrDigit$1, "AbstractCharClass$LazyJavaLetterOrDigit$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_70", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetterOrDigit$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetterOrDigit$1_contains)],
-jur_CharClass$18, "CharClass$18", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_76", $rt_wrapFunction2(jur_CharClass$18__init_), "$contains", $rt_wrapFunction1(jur_CharClass$18_contains), "$toString", $rt_wrapFunction0(jur_CharClass$18_toString)],
+jur_AbstractCharClass$LazyJavaLetterOrDigit$1, "AbstractCharClass$LazyJavaLetterOrDigit$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_71", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetterOrDigit$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetterOrDigit$1_contains)],
+jur_CharClass$18, "CharClass$18", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_77", $rt_wrapFunction2(jur_CharClass$18__init_), "$contains", $rt_wrapFunction1(jur_CharClass$18_contains), "$toString", $rt_wrapFunction0(jur_CharClass$18_toString)],
 jur_PossessiveGroupQuantifierSet, 0, jur_GroupQuantifierSet, [], 0, 0, 0, ["$_init_10", $rt_wrapFunction3(jur_PossessiveGroupQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PossessiveGroupQuantifierSet_matches)],
-jur_CharClass$13, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction2(jur_CharClass$13__init_), "$contains", $rt_wrapFunction1(jur_CharClass$13_contains)],
-jur_CharClass$12, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction2(jur_CharClass$12__init_), "$contains", $rt_wrapFunction1(jur_CharClass$12_contains)],
-jur_CharClass$11, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$11__init_), "$contains", $rt_wrapFunction1(jur_CharClass$11_contains)],
+jur_CharClass$13, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction2(jur_CharClass$13__init_), "$contains", $rt_wrapFunction1(jur_CharClass$13_contains)],
+jur_CharClass$12, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_74", $rt_wrapFunction2(jur_CharClass$12__init_), "$contains", $rt_wrapFunction1(jur_CharClass$12_contains)]]);
+$rt_metadata([jur_CharClass$11, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$11__init_), "$contains", $rt_wrapFunction1(jur_CharClass$11_contains)],
 otci_Base46, 0, jl_Object, [], 17, 0, 0, 0,
-jur_CharClass$10, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$10__init_), "$contains", $rt_wrapFunction1(jur_CharClass$10_contains)],
-jur_CharClass$17, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$17__init_), "$contains", $rt_wrapFunction1(jur_CharClass$17_contains)],
-jur_UCISequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_61", $rt_wrapFunction1(jur_UCISequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_UCISequenceSet_accepts)],
-jur_CharClass$16, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_72", $rt_wrapFunction4(jur_CharClass$16__init_), "$contains", $rt_wrapFunction1(jur_CharClass$16_contains)],
-jur_CharClass$15, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$15__init_), "$contains", $rt_wrapFunction1(jur_CharClass$15_contains)],
-jur_AbstractCharClass$LazyJavaDefined$1, "AbstractCharClass$LazyJavaDefined$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_56", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaDefined$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaDefined$1_contains)],
+jur_CharClass$10, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$10__init_), "$contains", $rt_wrapFunction1(jur_CharClass$10_contains)],
+jur_CharClass$17, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$17__init_), "$contains", $rt_wrapFunction1(jur_CharClass$17_contains)],
+jur_UCISequenceSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_62", $rt_wrapFunction1(jur_UCISequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_UCISequenceSet_accepts)],
+jur_CharClass$16, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_73", $rt_wrapFunction4(jur_CharClass$16__init_), "$contains", $rt_wrapFunction1(jur_CharClass$16_contains)],
+jur_CharClass$15, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_76", $rt_wrapFunction3(jur_CharClass$15__init_), "$contains", $rt_wrapFunction1(jur_CharClass$15_contains)],
+jur_AbstractCharClass$LazyJavaDefined$1, "AbstractCharClass$LazyJavaDefined$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_57", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaDefined$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaDefined$1_contains)],
 otjt_Int8Array, 0, otjt_TypedArray, [], 1, 0, 0, 0,
-jur_CharClass$14, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_75", $rt_wrapFunction3(jur_CharClass$14__init_), "$contains", $rt_wrapFunction1(jur_CharClass$14_contains)]]);
-$rt_metadata([jl_StringBuilder, 0, jl_AbstractStringBuilder, [jl_Appendable], 1, 0, 0, ["$_init_1", $rt_wrapFunction1(jl_StringBuilder__init_2), "$_init_", $rt_wrapFunction0(jl_StringBuilder__init_1), "$append", $rt_wrapFunction1(jl_StringBuilder_append), "$append3", $rt_wrapFunction1(jl_StringBuilder_append3), "$append2", $rt_wrapFunction1(jl_StringBuilder_append0), "$append4", $rt_wrapFunction1(jl_StringBuilder_append2), "$append0", $rt_wrapFunction1(jl_StringBuilder_append1), "$append16", $rt_wrapFunction3(jl_StringBuilder_append4),
-"$append9", $rt_wrapFunction1(jl_StringBuilder_append6), "$insert10", $rt_wrapFunction2(jl_StringBuilder_insert3), "$insert7", $rt_wrapFunction4(jl_StringBuilder_insert2), "$insert8", $rt_wrapFunction2(jl_StringBuilder_insert5), "$insert9", $rt_wrapFunction2(jl_StringBuilder_insert1), "$delete0", $rt_wrapFunction2(jl_StringBuilder_delete), "$deleteCharAt", $rt_wrapFunction1(jl_StringBuilder_deleteCharAt), "$insert11", $rt_wrapFunction2(jl_StringBuilder_insert7), "$setCharAt", $rt_wrapFunction2(jl_StringBuilder_setCharAt),
-"$insert4", $rt_wrapFunction4(jl_StringBuilder_insert6), "$append5", $rt_wrapFunction3(jl_StringBuilder_append5), "$length", $rt_wrapFunction0(jl_StringBuilder_length), "$toString", $rt_wrapFunction0(jl_StringBuilder_toString), "$ensureCapacity", $rt_wrapFunction1(jl_StringBuilder_ensureCapacity), "$insert", $rt_wrapFunction2(jl_StringBuilder_insert0), "$insert3", $rt_wrapFunction2(jl_StringBuilder_insert), "$insert2", $rt_wrapFunction2(jl_StringBuilder_insert4), "$insert0", $rt_wrapFunction2(jl_StringBuilder_insert8)],
-jur_CompositeRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction2(jur_CompositeRangeSet__init_0), "$matches", $rt_wrapFunction3(jur_CompositeRangeSet_matches), "$setNext", $rt_wrapFunction1(jur_CompositeRangeSet_setNext), "$hasConsumed", $rt_wrapFunction1(jur_CompositeRangeSet_hasConsumed), "$first", $rt_wrapFunction1(jur_CompositeRangeSet_first)],
+jur_CharClass$14, 0, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_76", $rt_wrapFunction3(jur_CharClass$14__init_), "$contains", $rt_wrapFunction1(jur_CharClass$14_contains)],
+jl_StringBuilder, 0, jl_AbstractStringBuilder, [jl_Appendable], 1, 0, 0, ["$_init_1", $rt_wrapFunction1(jl_StringBuilder__init_1), "$_init_", $rt_wrapFunction0(jl_StringBuilder__init_2), "$append", $rt_wrapFunction1(jl_StringBuilder_append), "$append3", $rt_wrapFunction1(jl_StringBuilder_append3), "$append2", $rt_wrapFunction1(jl_StringBuilder_append0), "$append18", $rt_wrapFunction1(jl_StringBuilder_append6), "$append4", $rt_wrapFunction1(jl_StringBuilder_append2), "$append0", $rt_wrapFunction1(jl_StringBuilder_append1),
+"$append17", $rt_wrapFunction3(jl_StringBuilder_append4), "$append9", $rt_wrapFunction1(jl_StringBuilder_append7), "$insert13", $rt_wrapFunction2(jl_StringBuilder_insert0), "$insert12", $rt_wrapFunction2(jl_StringBuilder_insert8), "$insert9", $rt_wrapFunction4(jl_StringBuilder_insert7), "$insert10", $rt_wrapFunction2(jl_StringBuilder_insert9), "$insert11", $rt_wrapFunction2(jl_StringBuilder_insert6), "$delete0", $rt_wrapFunction2(jl_StringBuilder_delete), "$deleteCharAt", $rt_wrapFunction1(jl_StringBuilder_deleteCharAt),
+"$insert14", $rt_wrapFunction2(jl_StringBuilder_insert3), "$setCharAt", $rt_wrapFunction2(jl_StringBuilder_setCharAt), "$insert6", $rt_wrapFunction4(jl_StringBuilder_insert2), "$append5", $rt_wrapFunction3(jl_StringBuilder_append5), "$length", $rt_wrapFunction0(jl_StringBuilder_length), "$toString", $rt_wrapFunction0(jl_StringBuilder_toString), "$ensureCapacity", $rt_wrapFunction1(jl_StringBuilder_ensureCapacity), "$insert", $rt_wrapFunction2(jl_StringBuilder_insert5), "$insert5", $rt_wrapFunction2(jl_StringBuilder_insert4),
+"$insert4", $rt_wrapFunction2(jl_StringBuilder_insert1), "$insert2", $rt_wrapFunction2(jl_StringBuilder_insert), "$insert0", $rt_wrapFunction2(jl_StringBuilder_insert10)],
+jur_CompositeRangeSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_70", $rt_wrapFunction2(jur_CompositeRangeSet__init_0), "$matches", $rt_wrapFunction3(jur_CompositeRangeSet_matches), "$setNext", $rt_wrapFunction1(jur_CompositeRangeSet_setNext), "$hasConsumed", $rt_wrapFunction1(jur_CompositeRangeSet_hasConsumed), "$first", $rt_wrapFunction1(jur_CompositeRangeSet_first)],
 ju_ConcurrentModificationException, "ConcurrentModificationException", 1, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_ConcurrentModificationException__init_0)],
 jur_FinalSet, 0, jur_FSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_FinalSet__init_), "$matches", $rt_wrapFunction3(jur_FinalSet_matches)],
 jur_EmptySet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_7", $rt_wrapFunction1(jur_EmptySet__init_0), "$accepts", $rt_wrapFunction2(jur_EmptySet_accepts), "$find", $rt_wrapFunction3(jur_EmptySet_find), "$findBack", $rt_wrapFunction4(jur_EmptySet_findBack), "$hasConsumed", $rt_wrapFunction1(jur_EmptySet_hasConsumed)],
 ips_Codec, 0, jl_Object, [], 17, 0, () => ips_Codec_$callClinit(), 0,
 ju_Map$Entry, 0, jl_Object, [], 1537, 0, 0, 0,
-ju_MapEntry, 0, jl_Object, [ju_Map$Entry, jl_Cloneable], 0, 0, 0, ["$_init_81", $rt_wrapFunction2(ju_MapEntry__init_)],
+ju_MapEntry, 0, jl_Object, [ju_Map$Entry, jl_Cloneable], 0, 0, 0, ["$_init_83", $rt_wrapFunction2(ju_MapEntry__init_)],
 ju_HashMap$HashEntry, 0, ju_MapEntry, [], 0, 0, 0, ["$_init_18", $rt_wrapFunction2(ju_HashMap$HashEntry__init_)],
 ju_LinkedHashMap$LinkedHashMapEntry, 0, ju_HashMap$HashEntry, [], 16, 0, 0, ["$_init_18", $rt_wrapFunction2(ju_LinkedHashMap$LinkedHashMapEntry__init_)],
 jur_AbstractCharClass$LazyASCII, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyASCII__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyASCII_computeValue)],
@@ -21991,17 +24118,21 @@ juz_Checksum, 0, jl_Object, [], 1537, 0, 0, 0,
 juz_CRC32, 0, jl_Object, [juz_Checksum], 1, 0, 0, ["$_init_", $rt_wrapFunction0(juz_CRC32__init_0), "$getValue0", $rt_wrapFunction0(juz_CRC32_getValue), "$update0", $rt_wrapFunction3(juz_CRC32_update)],
 ips_ArithmeticText$MappedPrior, 0, jl_Object, [], 0, 0, () => ips_ArithmeticText$MappedPrior_$callClinit(), 0,
 jur_Quantifier, "Quantifier", 2, jur_SpecialToken, [jl_Cloneable], 0, 0, 0, ["$_init_9", $rt_wrapFunction2(jur_Quantifier__init_), "$min0", $rt_wrapFunction0(jur_Quantifier_min), "$max0", $rt_wrapFunction0(jur_Quantifier_max), "$toString", $rt_wrapFunction0(jur_Quantifier_toString)],
-jur_AbstractCharClass$LazyJavaUpperCase$1, "AbstractCharClass$LazyJavaUpperCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_87", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUpperCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUpperCase$1_contains)],
+jur_AbstractCharClass$LazyJavaUpperCase$1, "AbstractCharClass$LazyJavaUpperCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_90", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUpperCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaUpperCase$1_contains)],
 otpp_ResourceAccessor, 0, jl_Object, [], 16, 0, 0, 0,
 jnci_BufferedDecoder, 0, jnc_CharsetDecoder, [], 1025, 0, 0, ["$_init_15", $rt_wrapFunction3(jnci_BufferedDecoder__init_), "$decodeLoop", $rt_wrapFunction2(jnci_BufferedDecoder_decodeLoop)],
 jnci_UTF8Decoder, 0, jnci_BufferedDecoder, [], 1, 0, 0, ["$_init_40", $rt_wrapFunction1(jnci_UTF8Decoder__init_), "$arrayDecode", function(var_1, var_2, var_3, var_4, var_5, var_6, var_7) { return jnci_UTF8Decoder_arrayDecode(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7); }],
 jur_PossessiveQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_35", $rt_wrapFunction3(jur_PossessiveQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_PossessiveQuantifierSet_matches)],
-jnci_BufferedDecoder$Controller, 0, jl_Object, [], 1, 0, 0, ["$_init_82", $rt_wrapFunction2(jnci_BufferedDecoder$Controller__init_), "$hasMoreInput", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_hasMoreInput), "$hasMoreOutput", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_hasMoreOutput), "$setInPosition", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_setInPosition), "$setOutPosition", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_setOutPosition)],
-jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1, "AbstractCharClass$LazyJavaIdentifierIgnorable$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_94", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1_contains)],
+jnci_BufferedDecoder$Controller, 0, jl_Object, [], 1, 0, 0, ["$_init_84", $rt_wrapFunction2(jnci_BufferedDecoder$Controller__init_), "$hasMoreInput", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_hasMoreInput), "$hasMoreOutput", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_hasMoreOutput), "$setInPosition", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_setInPosition), "$setOutPosition", $rt_wrapFunction1(jnci_BufferedDecoder$Controller_setOutPosition)],
+ips_Optimizer5, 0, jl_Object, [], 17, 0, 0, 0,
+jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1, "AbstractCharClass$LazyJavaIdentifierIgnorable$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_100", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaIdentifierIgnorable$1_contains)],
 jl_Thread$UncaughtExceptionHandler, 0, jl_Object, [], 1537, 0, 0, 0,
 jl_DefaultUncaughtExceptionHandler, 0, jl_Object, [jl_Thread$UncaughtExceptionHandler], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_DefaultUncaughtExceptionHandler__init_)],
 jur_AbstractCharClass$LazyJavaLetter$1, "AbstractCharClass$LazyJavaLetter$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_26", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetter$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLetter$1_contains)],
+ips_Codec$Objective, "Codec$Objective", 9, jl_Enum, [], 65553, 0, () => ips_Codec$Objective_$callClinit(), 0,
 jur_ReluctantQuantifierSet, 0, jur_LeafQuantifierSet, [], 0, 0, 0, ["$_init_35", $rt_wrapFunction3(jur_ReluctantQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_ReluctantQuantifierSet_matches)],
+ips_SmsTariffEngine$Estimate, 0, jl_Object, [], 17, 0, 0, ["$_init_92", function(var_1, var_2, var_3, var_4, var_5, var_6) { ips_SmsTariffEngine$Estimate__init_(this, var_1, var_2, var_3, var_4, var_5, var_6); }, "$count0", $rt_wrapFunction0(ips_SmsTariffEngine$Estimate_count)],
+ips_BrowserDeflate, 0, jl_Object, [], 16, 0, 0, 0,
 jur_EOISet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_EOISet__init_), "$matches", $rt_wrapFunction3(jur_EOISet_matches), "$hasConsumed", $rt_wrapFunction1(jur_EOISet_hasConsumed)],
 jur_AbstractCharClass$LazyUpper, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyUpper__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyUpper_computeValue)],
 ips_LegacyCodec$_clinit_$lambda$_25_0, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_LegacyCodec$_clinit_$lambda$_25_0__init_), "$apply", $rt_wrapFunction1(ips_LegacyCodec$_clinit_$lambda$_25_0_apply0), "$apply1", $rt_wrapFunction1(ips_LegacyCodec$_clinit_$lambda$_25_0_apply)],
@@ -22009,26 +24140,26 @@ ips_LegacyCodec$_clinit_$lambda$_25_1, 0, jl_Object, [juf_IntFunction], 1, 0, 0,
 ips_LegacyCompact$_clinit_$lambda$_10_0, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ips_LegacyCompact$_clinit_$lambda$_10_0__init_), "$apply", $rt_wrapFunction1(ips_LegacyCompact$_clinit_$lambda$_10_0_apply0), "$apply5", $rt_wrapFunction1(ips_LegacyCompact$_clinit_$lambda$_10_0_apply)],
 otji_JSWrapper, 0, jl_Object, [], 17, 0, 0, 0,
 jnc_BufferUnderflowException, "BufferUnderflowException", 5, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jnc_BufferUnderflowException__init_)],
-jur_MultiLineSOLSet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_66", $rt_wrapFunction1(jur_MultiLineSOLSet__init_), "$matches", $rt_wrapFunction3(jur_MultiLineSOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_MultiLineSOLSet_hasConsumed)],
-jur_AbstractCharClass$LazyLower, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyLower__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyLower_computeValue)],
+jur_MultiLineSOLSet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_67", $rt_wrapFunction1(jur_MultiLineSOLSet__init_), "$matches", $rt_wrapFunction3(jur_MultiLineSOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_MultiLineSOLSet_hasConsumed)]]);
+$rt_metadata([jur_AbstractCharClass$LazyLower, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyLower__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyLower_computeValue)],
 jur_AbstractCharClass$LazyJavaTitleCase, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaTitleCase__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaTitleCase_computeValue)],
 jur_PreviousMatch, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_PreviousMatch__init_), "$matches", $rt_wrapFunction3(jur_PreviousMatch_matches), "$hasConsumed", $rt_wrapFunction1(jur_PreviousMatch_hasConsumed)],
 jur_NonCapFSet, 0, jur_FSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_NonCapFSet__init_), "$matches", $rt_wrapFunction3(jur_NonCapFSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_NonCapFSet_hasConsumed)],
 jur_UCISupplCharSet, 0, jur_LeafSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UCISupplCharSet__init_), "$accepts", $rt_wrapFunction2(jur_UCISupplCharSet_accepts)],
 jl_System, 0, jl_Object, [], 17, 0, 0, 0,
-ips_WebRawInflate$Tree, 0, jl_Object, [], 16, 0, 0, ["$_init_91", $rt_wrapFunction3(ips_WebRawInflate$Tree__init_0), "$read4", $rt_wrapFunction1(ips_WebRawInflate$Tree_read)],
+ips_WebRawInflate$Tree, 0, jl_Object, [], 16, 0, 0, ["$_init_97", $rt_wrapFunction3(ips_WebRawInflate$Tree__init_0), "$read4", $rt_wrapFunction1(ips_WebRawInflate$Tree_read)],
 jur_AbstractCharClass$LazyRange, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_9", $rt_wrapFunction2(jur_AbstractCharClass$LazyRange__init_0), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyRange_computeValue)],
 jur_AbstractCharClass$LazyXDigit, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyXDigit__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyXDigit_computeValue)],
-jur_Matcher, 0, jl_Object, [jur_MatchResult], 17, 0, 0, ["$find2", $rt_wrapFunction1(jur_Matcher_find), "$find1", $rt_wrapFunction0(jur_Matcher_find0), "$start", $rt_wrapFunction1(jur_Matcher_start0), "$end", $rt_wrapFunction1(jur_Matcher_end), "$start0", $rt_wrapFunction0(jur_Matcher_start), "$end0", $rt_wrapFunction0(jur_Matcher_end0), "$hasTransparentBounds", $rt_wrapFunction0(jur_Matcher_hasTransparentBounds), "$_init_57", $rt_wrapFunction2(jur_Matcher__init_)],
-ips_PpmText$Model, 0, jl_Object, [], 16, 0, 0, ["$_init_79", $rt_wrapFunction2(ips_PpmText$Model__init_0), "$get8", $rt_wrapFunction1(ips_PpmText$Model_get), "$update", $rt_wrapFunction1(ips_PpmText$Model_update)],
+jur_Matcher, 0, jl_Object, [jur_MatchResult], 17, 0, 0, ["$find2", $rt_wrapFunction1(jur_Matcher_find), "$find1", $rt_wrapFunction0(jur_Matcher_find0), "$start", $rt_wrapFunction1(jur_Matcher_start0), "$end", $rt_wrapFunction1(jur_Matcher_end), "$start0", $rt_wrapFunction0(jur_Matcher_start), "$end0", $rt_wrapFunction0(jur_Matcher_end0), "$hasTransparentBounds", $rt_wrapFunction0(jur_Matcher_hasTransparentBounds), "$_init_59", $rt_wrapFunction2(jur_Matcher__init_)],
+ips_PpmText$Model, 0, jl_Object, [], 16, 0, 0, ["$_init_80", $rt_wrapFunction2(ips_PpmText$Model__init_0), "$get8", $rt_wrapFunction1(ips_PpmText$Model_get), "$update", $rt_wrapFunction1(ips_PpmText$Model_update)],
 jur_DotAllSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_DotAllSet__init_), "$matches", $rt_wrapFunction3(jur_DotAllSet_matches), "$setNext", $rt_wrapFunction1(jur_DotAllSet_setNext), "$getType", $rt_wrapFunction0(jur_DotAllSet_getType), "$hasConsumed", $rt_wrapFunction1(jur_DotAllSet_hasConsumed)],
 jusi_SimpleStreamImpl$toArray$lambda$_21_0, 0, jl_Object, [juf_Predicate], 1, 0, 0, ["$_init_51", $rt_wrapFunction1(jusi_SimpleStreamImpl$toArray$lambda$_21_0__init_), "$test", $rt_wrapFunction1(jusi_SimpleStreamImpl$toArray$lambda$_21_0_test)],
-jur_AbstractCharClass$LazyJavaLowerCase$1, "AbstractCharClass$LazyJavaLowerCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_80", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLowerCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLowerCase$1_contains)]]);
-$rt_metadata([ips_V4Models$Fa, 0, jl_Object, [], 16, 0, () => ips_V4Models$Fa_$callClinit(), 0,
+jur_AbstractCharClass$LazyJavaLowerCase$1, "AbstractCharClass$LazyJavaLowerCase$1", 2, jur_AbstractCharClass, [], 0, 0, 0, ["$_init_81", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLowerCase$1__init_), "$contains", $rt_wrapFunction1(jur_AbstractCharClass$LazyJavaLowerCase$1_contains)],
+ips_V4Models$Fa, 0, jl_Object, [], 16, 0, () => ips_V4Models$Fa_$callClinit(), 0,
 ips_HighDensityTransport, 0, jl_Object, [], 16, 0, () => ips_HighDensityTransport_$callClinit(), 0,
-jur_UCISupplRangeSet, 0, jur_SupplRangeSet, [], 0, 0, 0, ["$_init_68", $rt_wrapFunction1(jur_UCISupplRangeSet__init_0), "$contains", $rt_wrapFunction1(jur_UCISupplRangeSet_contains)],
+jur_UCISupplRangeSet, 0, jur_SupplRangeSet, [], 0, 0, 0, ["$_init_69", $rt_wrapFunction1(jur_UCISupplRangeSet__init_), "$contains", $rt_wrapFunction1(jur_UCISupplRangeSet_contains)],
 jur_AbstractCharClass$LazyJavaUpperCase, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUpperCase__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaUpperCase_computeValue)],
-jur_HangulDecomposedCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_62", $rt_wrapFunction2(jur_HangulDecomposedCharSet__init_), "$setNext", $rt_wrapFunction1(jur_HangulDecomposedCharSet_setNext), "$matches", $rt_wrapFunction3(jur_HangulDecomposedCharSet_matches), "$first", $rt_wrapFunction1(jur_HangulDecomposedCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_HangulDecomposedCharSet_hasConsumed)],
+jur_HangulDecomposedCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_63", $rt_wrapFunction2(jur_HangulDecomposedCharSet__init_), "$setNext", $rt_wrapFunction1(jur_HangulDecomposedCharSet_setNext), "$matches", $rt_wrapFunction3(jur_HangulDecomposedCharSet_matches), "$first", $rt_wrapFunction1(jur_HangulDecomposedCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_HangulDecomposedCharSet_hasConsumed)],
 jur_AbstractCharClass$LazyPunct, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyPunct__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyPunct_computeValue)],
 ips_Compact, 0, jl_Object, [], 16, 0, () => ips_Compact_$callClinit(), 0,
 ips_NextFrame, 0, jl_Object, [], 16, 0, () => ips_NextFrame_$callClinit(), 0,
@@ -22036,52 +24167,59 @@ ips_PpmText$Range, 0, jl_Object, [], 0, 0, 0, ["$_init_32", $rt_wrapFunction2(ip
 ips_LegacyArithmeticText$Model, 0, jl_Object, [], 0, 0, 0, ["$_init_12", $rt_wrapFunction1(ips_LegacyArithmeticText$Model__init_), "$sum", $rt_wrapFunction1(ips_LegacyArithmeticText$Model_sum), "$find0", $rt_wrapFunction1(ips_LegacyArithmeticText$Model_find), "$add2", $rt_wrapFunction1(ips_LegacyArithmeticText$Model_add)],
 jm_Multiplication, 0, jl_Object, [], 0, 0, () => jm_Multiplication_$callClinit(), 0,
 ju_LinkedHashMapKeySet, 0, ju_AbstractSet, [ju_SequencedSet], 0, 0, 0, ["$_init_19", $rt_wrapFunction2(ju_LinkedHashMapKeySet__init_), "$iterator", $rt_wrapFunction0(ju_LinkedHashMapKeySet_iterator)],
-jur_WordBoundary, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction1(jur_WordBoundary__init_0), "$matches", $rt_wrapFunction3(jur_WordBoundary_matches), "$hasConsumed", $rt_wrapFunction1(jur_WordBoundary_hasConsumed)],
+jur_WordBoundary, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction1(jur_WordBoundary__init_), "$matches", $rt_wrapFunction3(jur_WordBoundary_matches), "$hasConsumed", $rt_wrapFunction1(jur_WordBoundary_hasConsumed)],
 jur_AbstractCharClass$LazySpace, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazySpace__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazySpace_computeValue)],
 jm_Elementary, 0, jl_Object, [], 0, 0, 0, 0,
 jur_IntHash, 0, jl_Object, [], 0, 0, 0, 0,
 ips_Compact$Node, 0, jl_Object, [], 0, 0, 0, 0,
 jusi_SimpleStreamImpl$ArrayFillingConsumer, 0, jl_Object, [juf_Predicate], 0, 0, 0, ["$_init_45", $rt_wrapFunction1(jusi_SimpleStreamImpl$ArrayFillingConsumer__init_), "$test", $rt_wrapFunction1(jusi_SimpleStreamImpl$ArrayFillingConsumer_test)],
+ips_SmsTariffEngine, 0, jl_Object, [], 17, 0, () => ips_SmsTariffEngine_$callClinit(), 0,
 jur_ReluctantAltQuantifierSet, 0, jur_AltQuantifierSet, [], 0, 0, 0, ["$_init_35", $rt_wrapFunction3(jur_ReluctantAltQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_ReluctantAltQuantifierSet_matches)],
 jl_NegativeArraySizeException, "NegativeArraySizeException", 6, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_NegativeArraySizeException__init_)],
-jusi_MappingStreamImpl$wrap$lambda$_1_0, 0, jl_Object, [juf_Predicate], 1, 0, 0, ["$_init_96", $rt_wrapFunction2(jusi_MappingStreamImpl$wrap$lambda$_1_0__init_), "$test", $rt_wrapFunction1(jusi_MappingStreamImpl$wrap$lambda$_1_0_test)],
+jusi_MappingStreamImpl$wrap$lambda$_1_0, 0, jl_Object, [juf_Predicate], 1, 0, 0, ["$_init_102", $rt_wrapFunction2(jusi_MappingStreamImpl$wrap$lambda$_1_0__init_), "$test", $rt_wrapFunction1(jusi_MappingStreamImpl$wrap$lambda$_1_0_test)],
 jur_AbstractCharClass$LazyJavaWhitespace, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaWhitespace__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaWhitespace_computeValue)],
 cjj_CRC32, 0, jl_Object, [cjj_Checksum], 17, 0, () => cjj_CRC32_$callClinit(), ["$_init_", $rt_wrapFunction0(cjj_CRC32__init_), "$update0", $rt_wrapFunction3(cjj_CRC32_update), "$getValue0", $rt_wrapFunction0(cjj_CRC32_getValue)],
 jusi_ArrayStreamImpl, 0, jusi_SimpleStreamImpl, [], 1, 0, 0, ["$_init_46", $rt_wrapFunction3(jusi_ArrayStreamImpl__init_), "$next0", $rt_wrapFunction1(jusi_ArrayStreamImpl_next), "$estimateSize", $rt_wrapFunction0(jusi_ArrayStreamImpl_estimateSize)],
 ips_WordText$Node, 0, jl_Object, [], 16, 0, 0, 0,
 jl_NumberFormatException, "NumberFormatException", 6, jl_IllegalArgumentException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_NumberFormatException__init_1), "$_init_2", $rt_wrapFunction1(jl_NumberFormatException__init_)],
 ips_SparseKnModel$Range, 0, jl_Object, [], 16, 0, 0, ["$_init_32", $rt_wrapFunction2(ips_SparseKnModel$Range__init_0), "$read0", $rt_wrapFunction0(ips_SparseKnModel$Range_read), "$putBit", $rt_wrapFunction1(ips_SparseKnModel$Range_putBit), "$emit", $rt_wrapFunction1(ips_SparseKnModel$Range_emit), "$target", $rt_wrapFunction1(ips_SparseKnModel$Range_target), "$interval", $rt_wrapFunction3(ips_SparseKnModel$Range_interval), "$finish", $rt_wrapFunction0(ips_SparseKnModel$Range_finish)],
-ips_PpmText$Node, 0, jl_Object, [], 16, 0, 0, ["$_init_", $rt_wrapFunction0(ips_PpmText$Node__init_), "$_init_85", $rt_wrapFunction1(ips_PpmText$Node__init_0), "$add2", $rt_wrapFunction1(ips_PpmText$Node_add)],
+ips_PpmText$Node, 0, jl_Object, [], 16, 0, 0, ["$_init_", $rt_wrapFunction0(ips_PpmText$Node__init_0), "$_init_89", $rt_wrapFunction1(ips_PpmText$Node__init_), "$add2", $rt_wrapFunction1(ips_PpmText$Node_add)],
 jur_IntArrHash, 0, jl_Object, [], 0, 0, 0, 0,
 jur_AbstractCharClass$LazyJavaMirrored, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaMirrored__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaMirrored_computeValue)],
 jur_AbstractCharClass$LazyJavaISOControl, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaISOControl__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaISOControl_computeValue)],
-jur_HighSurrogateCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_HighSurrogateCharSet__init_), "$setNext", $rt_wrapFunction1(jur_HighSurrogateCharSet_setNext), "$matches", $rt_wrapFunction3(jur_HighSurrogateCharSet_matches), "$find", $rt_wrapFunction3(jur_HighSurrogateCharSet_find), "$findBack", $rt_wrapFunction4(jur_HighSurrogateCharSet_findBack), "$first", $rt_wrapFunction1(jur_HighSurrogateCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_HighSurrogateCharSet_hasConsumed)],
-jur_ReluctantCompositeQuantifierSet, 0, jur_CompositeQuantifierSet, [], 0, 0, 0, ["$_init_65", $rt_wrapFunction4(jur_ReluctantCompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_ReluctantCompositeQuantifierSet_matches)],
+jur_HighSurrogateCharSet, 0, jur_JointSet, [], 0, 0, 0, ["$_init_48", $rt_wrapFunction1(jur_HighSurrogateCharSet__init_0), "$setNext", $rt_wrapFunction1(jur_HighSurrogateCharSet_setNext), "$matches", $rt_wrapFunction3(jur_HighSurrogateCharSet_matches), "$find", $rt_wrapFunction3(jur_HighSurrogateCharSet_find), "$findBack", $rt_wrapFunction4(jur_HighSurrogateCharSet_findBack), "$first", $rt_wrapFunction1(jur_HighSurrogateCharSet_first), "$hasConsumed", $rt_wrapFunction1(jur_HighSurrogateCharSet_hasConsumed)],
+jur_ReluctantCompositeQuantifierSet, 0, jur_CompositeQuantifierSet, [], 0, 0, 0, ["$_init_66", $rt_wrapFunction4(jur_ReluctantCompositeQuantifierSet__init_), "$matches", $rt_wrapFunction3(jur_ReluctantCompositeQuantifierSet_matches)],
 ips_WebRawInflate, 0, jl_Object, [], 16, 0, () => ips_WebRawInflate_$callClinit(), 0,
-jn_ByteBuffer, 0, jn_Buffer, [jl_Comparable], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(jn_ByteBuffer__init_), "$get11", $rt_wrapFunction3(jn_ByteBuffer_get0), "$get7", $rt_wrapFunction1(jn_ByteBuffer_get), "$put2", $rt_wrapFunction3(jn_ByteBuffer_put0), "$put1", $rt_wrapFunction1(jn_ByteBuffer_put), "$hasArray", $rt_wrapFunction0(jn_ByteBuffer_hasArray), "$array0", $rt_wrapFunction0(jn_ByteBuffer_array), "$flip0", $rt_wrapFunction0(jn_ByteBuffer_flip), "$position", $rt_wrapFunction1(jn_ByteBuffer_position)],
-jur_SOLSet, 0, jur_AbstractSet, [], 16, 0, 0, ["$_init_", $rt_wrapFunction0(jur_SOLSet__init_), "$matches", $rt_wrapFunction3(jur_SOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_SOLSet_hasConsumed)],
+jn_ByteBuffer, 0, jn_Buffer, [jl_Comparable], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(jn_ByteBuffer__init_), "$get11", $rt_wrapFunction3(jn_ByteBuffer_get), "$get7", $rt_wrapFunction1(jn_ByteBuffer_get0), "$put2", $rt_wrapFunction3(jn_ByteBuffer_put0), "$put1", $rt_wrapFunction1(jn_ByteBuffer_put), "$hasArray", $rt_wrapFunction0(jn_ByteBuffer_hasArray), "$array0", $rt_wrapFunction0(jn_ByteBuffer_array), "$flip0", $rt_wrapFunction0(jn_ByteBuffer_flip), "$position", $rt_wrapFunction1(jn_ByteBuffer_position)]]);
+$rt_metadata([jur_SOLSet, 0, jur_AbstractSet, [], 16, 0, 0, ["$_init_", $rt_wrapFunction0(jur_SOLSet__init_), "$matches", $rt_wrapFunction3(jur_SOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_SOLSet_hasConsumed)],
 ips_ProbeUtil, 0, jl_Object, [], 16, 0, 0, 0,
+ips_Optimizer5$Choice, 0, jl_Object, [], 16, 0, 0, ["$_init_86", function(var_1, var_2, var_3, var_4, var_5) { ips_Optimizer5$Choice__init_(this, var_1, var_2, var_3, var_4, var_5); }],
 ji_EOFException, 0, ji_IOException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ji_EOFException__init_0)],
 ju_Base64, 0, jl_Object, [], 17, 0, 0, 0,
+ips_BrowserBridge$1, 0, jl_Object, [], 32768, 0, () => ips_BrowserBridge$1_$callClinit(), 0,
 ips_SparseKnModel, 0, jl_Object, [], 16, 0, 0, ["$encode", $rt_wrapFunction1(ips_SparseKnModel_encode), "$decode2", $rt_wrapFunction1(ips_SparseKnModel_decode)],
 jur_AbstractCharClass$LazyJavaIdentifierIgnorable, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaIdentifierIgnorable__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyJavaIdentifierIgnorable_computeValue)],
 jusi_MappingStreamImpl, 0, jusi_WrappingStreamImpl, [], 1, 0, 0, ["$_init_50", $rt_wrapFunction2(jusi_MappingStreamImpl__init_), "$wrap2", $rt_wrapFunction1(jusi_MappingStreamImpl_wrap)],
 jur_UMultiLineEOLSet, 0, jur_AbstractSet, [], 0, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_UMultiLineEOLSet__init_), "$matches", $rt_wrapFunction3(jur_UMultiLineEOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_UMultiLineEOLSet_hasConsumed)],
 ju_LinkedHashMapIterator$KeyIterator, 0, ju_LinkedHashMapIterator, [ju_Iterator], 0, 0, 0, ["$_init_19", $rt_wrapFunction2(ju_LinkedHashMapIterator$KeyIterator__init_), "$next", $rt_wrapFunction0(ju_LinkedHashMapIterator$KeyIterator_next)],
-jn_ByteBufferJsImpl, 0, jn_ByteBuffer, [jn_ArrayBufferViewProvider], 0, 0, 0, ["$_init_92", function(var_1, var_2, var_3, var_4, var_5) { jn_ByteBufferJsImpl__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$arrayImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_arrayImpl), "$hasArrayImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_hasArrayImpl), "$capacityImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_capacityImpl), "$getImpl0", $rt_wrapFunction4(jn_ByteBufferJsImpl_getImpl), "$putImpl3", $rt_wrapFunction4(jn_ByteBufferJsImpl_putImpl),
-"$isReadOnly", $rt_wrapFunction0(jn_ByteBufferJsImpl_isReadOnly), "$getInt", $rt_wrapFunction0(jn_ByteBufferJsImpl_getInt)],
-jnc_CoderResult, 0, jl_Object, [], 1, 0, () => jnc_CoderResult_$callClinit(), ["$_init_97", $rt_wrapFunction2(jnc_CoderResult__init_0), "$isUnderflow", $rt_wrapFunction0(jnc_CoderResult_isUnderflow), "$isOverflow", $rt_wrapFunction0(jnc_CoderResult_isOverflow), "$isError", $rt_wrapFunction0(jnc_CoderResult_isError), "$isMalformed", $rt_wrapFunction0(jnc_CoderResult_isMalformed), "$isUnmappable", $rt_wrapFunction0(jnc_CoderResult_isUnmappable), "$length", $rt_wrapFunction0(jnc_CoderResult_length), "$throwException",
+jnc_CoderResult, 0, jl_Object, [], 1, 0, () => jnc_CoderResult_$callClinit(), ["$_init_103", $rt_wrapFunction2(jnc_CoderResult__init_0), "$isUnderflow", $rt_wrapFunction0(jnc_CoderResult_isUnderflow), "$isOverflow", $rt_wrapFunction0(jnc_CoderResult_isOverflow), "$isError", $rt_wrapFunction0(jnc_CoderResult_isError), "$isMalformed", $rt_wrapFunction0(jnc_CoderResult_isMalformed), "$isUnmappable", $rt_wrapFunction0(jnc_CoderResult_isUnmappable), "$length", $rt_wrapFunction0(jnc_CoderResult_length), "$throwException",
 $rt_wrapFunction0(jnc_CoderResult_throwException)],
+jn_ByteBufferJsImpl, 0, jn_ByteBuffer, [jn_ArrayBufferViewProvider], 0, 0, 0, ["$_init_98", function(var_1, var_2, var_3, var_4, var_5) { jn_ByteBufferJsImpl__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$arrayImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_arrayImpl), "$hasArrayImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_hasArrayImpl), "$capacityImpl", $rt_wrapFunction0(jn_ByteBufferJsImpl_capacityImpl), "$getImpl0", $rt_wrapFunction4(jn_ByteBufferJsImpl_getImpl), "$putImpl3", $rt_wrapFunction4(jn_ByteBufferJsImpl_putImpl),
+"$isReadOnly", $rt_wrapFunction0(jn_ByteBufferJsImpl_isReadOnly), "$getInt", $rt_wrapFunction0(jn_ByteBufferJsImpl_getInt)],
 jur_EOLSet, 0, jur_AbstractSet, [], 16, 0, 0, ["$_init_1", $rt_wrapFunction1(jur_EOLSet__init_), "$matches", $rt_wrapFunction3(jur_EOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_EOLSet_hasConsumed)],
 otr_StringInfo, 0, otrr_ReflectionInfo, [], 17, 0, 0, 0,
-jur_Lexer, 0, jl_Object, [], 0, 0, 0, ["$_init_58", $rt_wrapFunction2(jur_Lexer__init_), "$peek", $rt_wrapFunction0(jur_Lexer_peek), "$setMode", $rt_wrapFunction1(jur_Lexer_setMode), "$restoreFlags", $rt_wrapFunction1(jur_Lexer_restoreFlags), "$peekSpecial", $rt_wrapFunction0(jur_Lexer_peekSpecial), "$isSpecial", $rt_wrapFunction0(jur_Lexer_isSpecial), "$isNextSpecial", $rt_wrapFunction0(jur_Lexer_isNextSpecial), "$next1", $rt_wrapFunction0(jur_Lexer_next), "$nextSpecial", $rt_wrapFunction0(jur_Lexer_nextSpecial),
+jur_Lexer, 0, jl_Object, [], 0, 0, 0, ["$_init_55", $rt_wrapFunction2(jur_Lexer__init_), "$peek", $rt_wrapFunction0(jur_Lexer_peek), "$setMode", $rt_wrapFunction1(jur_Lexer_setMode), "$restoreFlags", $rt_wrapFunction1(jur_Lexer_restoreFlags), "$peekSpecial", $rt_wrapFunction0(jur_Lexer_peekSpecial), "$isSpecial", $rt_wrapFunction0(jur_Lexer_isSpecial), "$isNextSpecial", $rt_wrapFunction0(jur_Lexer_isNextSpecial), "$next1", $rt_wrapFunction0(jur_Lexer_next), "$nextSpecial", $rt_wrapFunction0(jur_Lexer_nextSpecial),
 "$lookAhead", $rt_wrapFunction0(jur_Lexer_lookAhead), "$back", $rt_wrapFunction0(jur_Lexer_back), "$toString", $rt_wrapFunction0(jur_Lexer_toString), "$isEmpty", $rt_wrapFunction0(jur_Lexer_isEmpty), "$isLetter", $rt_wrapFunction0(jur_Lexer_isLetter0), "$isHighSurrogate0", $rt_wrapFunction0(jur_Lexer_isHighSurrogate0), "$isLowSurrogate0", $rt_wrapFunction0(jur_Lexer_isLowSurrogate0), "$getIndex", $rt_wrapFunction0(jur_Lexer_getIndex)],
-jur_AbstractCharClass$LazySpecialsBlock, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazySpecialsBlock__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazySpecialsBlock_computeValue)]]);
-$rt_metadata([jur_AbstractCharClass$LazyNonSpace, 0, jur_AbstractCharClass$LazySpace, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonSpace__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonSpace_computeValue)],
+ips_SmsTariffEngine$Profile, 0, jl_Object, [], 17, 0, 0, ["$_init_93", $rt_wrapFunction2(ips_SmsTariffEngine$Profile__init_0)],
+jur_AbstractCharClass$LazySpecialsBlock, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazySpecialsBlock__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazySpecialsBlock_computeValue)],
+jur_AbstractCharClass$LazyNonSpace, 0, jur_AbstractCharClass$LazySpace, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonSpace__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonSpace_computeValue)],
 ips_BrowserBridge, 0, jl_Object, [], 17, 0, () => ips_BrowserBridge_$callClinit(), 0,
 ips_V4Models$En, 0, jl_Object, [], 16, 0, () => ips_V4Models$En_$callClinit(), 0,
 ju_Arrays$ArrayAsList, 0, ju_AbstractList, [ju_RandomAccess, ji_Serializable], 0, 0, 0, ["$_init_45", $rt_wrapFunction1(ju_Arrays$ArrayAsList__init_), "$get", $rt_wrapFunction1(ju_Arrays$ArrayAsList_get), "$size", $rt_wrapFunction0(ju_Arrays$ArrayAsList_size)],
 ju_Collections, 0, jl_Object, [], 17, 0, () => ju_Collections_$callClinit(), 0]);
+$rt_enumConstantsMetadata([
+    ips_Optimizer5$Wire, () => [ips_Optimizer5$Wire_GSM85, ips_Optimizer5$Wire_BASE32, ips_Optimizer5$Wire_BASE42, ips_Optimizer5$Wire_ULTRA, ips_Optimizer5$Wire_HYBRID], ips_Optimizer5$Family, () => [ips_Optimizer5$Family_AUTO, ips_Optimizer5$Family_PERSIAN, ips_Optimizer5$Family_ENGLISH, ips_Optimizer5$Family_UNICODE], ips_Optimizer5$Mode, () => [ips_Optimizer5$Mode_FULL_AUTO, ips_Optimizer5$Mode_CUSTOM_AUTO, ips_Optimizer5$Mode_FULL_MANUAL], ips_Codec$Objective, () => [ips_Codec$Objective_COST, ips_Codec$Objective_SEGMENTS,
+    ips_Codec$Objective_CHARACTERS, ips_Codec$Objective_PAYLOAD_BYTES]]);
 let $rt_booleanArrayCls = $rt_arraycls($rt_booleancls),
 $rt_charArrayCls = $rt_arraycls($rt_charcls),
 $rt_byteArrayCls = $rt_arraycls($rt_bytecls),
@@ -22120,23 +24258,26 @@ $rt_stringPool(["String is null", "String contains invalid digits: ", "String co
 + "equest response data server system service settings network connection update version access information report team meeting office school family friend dinner lunch weekend weather working running looking wanted going don\'t can\'t won\'t isn\'t I\'m you\'re we\'re they\'re it\'s that\'s I\'ll you\'ll I\'ve you\'ve let\'s didn\'t doesn\'t couldn\'t wouldn\'t haven\'t hasn\'t wasn\'t weren\'t", "من تو ما شما اون این که و از به در با تا رو را هم برای اگه اگر نه بله خیلی یه یک دو سه چی چه چرا کی کجا چطور الان امروز فردا دیروز دیشب امشب بعد قبل باید نباید میشه میشه؟ باشه هست نیست بود شدن شده کردم کردی کردیم کردن کنه کنم کنی کنید بکن بگو بده بیا برو برم بریم بیام دارم داری داره داریم نمیدونم میدونم میخوام میخوای میتونی میتونم خوب خوبی بهتر عالی ممنون مرسی سلام خداحافظ لطفا فقط هنوز دیگه همین همون همه هیچ وقت وقتی ساعت روز شب صبح ظهر کار خونه خانه دفتر اداره خبر پیام تماس گوشی اینترنت ماشین راه ترافیک خ"
 + "یابون شهر خرید پول بانک حساب شماره آدرس فایل برنامه مشکل درست اشتباه جواب رسیدم رسیدی رسیدن منتظر جدید قدیمی دوباره نزدیک دور زود دیر زیاد کم بیشتر کمتر دوست خانواده بچه جلسه گزارش اطلاعات درخواست ارسال دریافت بررسی انجام امکان استفاده مورد نیاز نتیجه تغییر اعلام صورت زمان محل مربوطه بخش جهت توسط شامل مشخصات شرایط نظر دلیل سیستم اتصال شبکه تنظیمات نسخه دریافت پرداخت تاریخ مبلغ فرد افراد کتاب غذا ناهار شام هوا بارون خواب مدرسه دانشگاه تعطیل باز بسته پیدا بگیر گرفتم گرفتن رفت رفتم رفتن میرم میاد اومدم اومد می"
 + "ان میگم گفتن گفت میگه نمیخوام نمی‌خوام نمی‌دونم می‌دونم می‌خوام می‌تونی می‌کنم می‌کنه می‌شود می‌باشد می‌خوای نمی‌تونم می‌تونم می‌روم می‌رسم می‌رسه می‌فرستم می‌گیرم می‌گیری می‌گم نمیشه نمیتونم میتونه می‌کنید نمی‌کنم میشه؟ میاد؟ باشه؟ عزیزم جان ممنونم ببخشید تشکر حتما حتماً لطفاً اطلاع لطف خوبی خوش خوشحال حال حالت امکان‌پذیر مسئول شرکت سازمان مردم ایران کشور دستگاه محصول خدمات برنامه‌ریزی پروژه اطلاعاتی تست آزمایش پیامک رمز متن فشرده انتخاب کپی ذخیره", "Word dictionary overflow", "IGNORE", "REPLACE", "REPORT",
-"[L", " > ", "UTF-16", "UTF-16BE", "UTF-16LE", "Arithmetic symbol", "ISO-8859-1", "Invalid word token stream", "UTF-8", "Missing literal size", "Unknown token", "Output too large", "Invalid UUID token", "Invalid literal", "Invalid legacy payload", "کِی ", "برای", "،", "؟", ".", "!", "&", "?", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی", "Bad vocabulary", ", ", "Patter is null", "\\Q", "\\E", "\\\\E\\Q", "سلام عزیزم، حالت بهتر شده؟ امروز چه خبر؟ اگر کاری داشتی به من بگو. فردا میام پیشت. خوبم مرسی، شما چطورین؟ بچه‌ها خوبن؟ دیروز دیدمشون. الان دارم میرم بیرون، بعداً زنگ میزنم. اگه فرصت داری بیا یه چایی بخوریم. نمیدونم کی برمیگردم ولی سعی میکنم زود برسم. نگران نباش. امروز خیلی شلوغ بود. صبح که بیدار شدم هوا سرد بود. یکم دیر کردم. ماشین رو گذاشتم خونه و پیاده رفتم. من هنوز ناهار نخوردم. چیزی لازم نداری از فروشگاه بگیرم؟ یه مقدار نون و شیر بخر لطفا. این عکس رو دیدی؟ خیلی قشنگ شده. دستت درد نکنه. خوش گذشت؟ امیدوار"
+"interface ", "class ", "[L", " > ", "RAW", "DEFLATE", "DICT-DEFLATE", "PHRASE", "COMPACT", "COMPACT-DEFLATE", "EXTENDED-DEFLATE", "BIT-PERSIAN", "BIT-ENGLISH", "BIT-MIXED", "ARITHMETIC", "COMPACT-ARITHMETIC", "UNICODE-MAP", "MAP-DEFLATE", "MAP-DICT-DEFLATE", "MAP-ARITHMETIC", "MAP-PPM1", "MAP-PPM2", "COMPACT-PPM1", "COMPACT-PPM2", "MAP-PPM0", "MAP-PPM3", "COMPACT-PPM0", "COMPACT-PPM3", "FA-MAP-PPM3", "EN-MAP-PPM3", "FA-COMPACT-PPM2", "EN-COMPACT-PPM2", "FA-MAP-MIX", "EN-MAP-MIX", "FA-COMPACT-MIX", "EN-COMPACT-MIX",
+"FA-MAP-MIX31", "EN-MAP-MIX31", "FA-COMPACT-MIX31", "EN-COMPACT-MIX31", "FA-WORD", "EN-WORD", "FA-WORD-MIX", "EN-WORD-MIX", "FA-SPARSE-KN-R1", "EN-SPARSE-KN-R1", "UTF-16", "UTF-16BE", "UTF-16LE", "Arithmetic symbol", "ISO-8859-1", "Can\'t compare ", "Enum ", " does not have the ", " constant", "Class does not represent enum", "GSM85", "BASE32", "BASE42", "ULTRA", "HYBRID", "Invalid word token stream", "UTF-8", "Missing literal size", "Unknown token", "Output too large", "Invalid UUID token", "Invalid literal",
+"Invalid legacy payload", "کِی ", "برای", "،", "؟", ".", "!", "&", "?", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی", "Bad vocabulary", ", ", "Invalid compatibility target", "Manual requires exactly one method and transport", "Selected methods incompatible with receiver", "Selected method incompatible with receiver", "Output family conflicts with selected transports or receiver version", "Select at least one method and transport", "AUTO", "PERSIAN", "ENGLISH", "UNICODE", "Patter is null", "\\Q", "\\E", "\\\\E\\Q", "سلام عزیزم، حالت بهتر شده؟ امروز چه خبر؟ اگر کاری داشتی به من بگو. فردا میام پیشت. خوبم مرسی، شما چطورین؟ بچه‌ها خوبن؟ دیروز دیدمشون. الان دارم میرم بیرون، بعداً زنگ میزنم. اگه فرصت داری بیا یه چایی بخوریم. نمیدونم کی برمیگردم ولی سعی میکنم زود برسم. نگران نباش. امروز خیلی شلوغ بود. صبح که بیدار شدم هوا سرد بود. یکم دیر کردم. ماشین رو گذاشتم خونه و پیاده رفتم. من هنوز ناهار نخوردم. چیزی لازم نداری از فروشگاه بگیرم؟ یه مقدار نون و شیر بخر لطفا. این عکس رو دیدی؟ خیلی قشنگ شده. دستت درد نکنه. خوش گذشت؟ امیدوار"
 + "م همیشه خوشحال باشی. چرا جواب ندادی؟ گوشیم خاموش بود، ببخشید. الان پیام تو رو دیدم. باشه پس تا بعد. فکر میکنم بهتر باشه اول باهاش صحبت کنیم. قرار بود امروز تموم بشه ولی هنوز خبر ندارم. میشه شماره‌شو برام بفرستی؟ یه سوال دارم. لطفاً جوابشو برام بنویس. اون فایل قبلی رو پیدا نکردم. دیگه لازم نیست بیای، خودم انجام میدم. هر کاری تونستی بکن، عجله نکن. رسیدی خونه یه پیام بده. ممنون که یادم بودی. خیلی لطف کردی. دلم برات تنگ شده. شب خوبی داشته باشی. به اطلاع می‌رساند درخواست شما دریافت شده است. در صورت وجود هرگونه پ"
 + "رسش با واحد مربوطه تماس حاصل فرمایید. بر اساس اطلاعات موجود، نتایج بررسی پس از تکمیل مراحل اعلام خواهد شد. از توجه و همراهی شما سپاسگزاریم. امکان استفاده از خدمات در تمامی روزهای هفته فراهم است. لطفاً پیش از مراجعه زمان مناسب را تعیین کنید. با توجه به شرایط فعلی، لازم است موارد زیر مورد بررسی قرار گیرد. اطلاعات بیشتر متعاقباً ارائه خواهد شد. در این مرحله تنظیمات را ذخیره کنید و سپس دوباره اتصال را بررسی کنید. اگر مشکلی وجود داشت نتیجه را اعلام کنید. Hello! How are things going? I just got back and wanted to"
 + " ask if you have any plans for the weekend. Can you give me a call when you have a minute? No worries if you are busy. I\'ll be here for a while. Thanks for helping me out yesterday. Everything went well and we had a really nice time together. I\'m on my way now. I might be a little late because the roads are busy. I\'ll text you when I get there. Could you check that the settings are correct? The file is ready. Make a copy before changing anything. Please confirm that you received the information. We can arra"
 + "nge another time if that is more convenient. It is important to keep the original version of the data. The application works without an internet connection. Here are the changes we made. Let us discuss any remaining questions and make a decision together. The service will be available again after maintenance. Check your account and try signing in again later. A user can select the output format, enter a password and copy the result. The input must be recovered exactly. https://example.invalid/path?name=test"
-+ "&format=json {\"status\":\"ok\",\"count\":12,\"data\":[]} 0123456789 ۰۱۲۳۴۵۶۷۸۹ ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz\n\n", "signum-magnitude mismatch", "Invalid signum value", "BigInteger divide by zero", "PPM fallback", "PPM excluded", "PPM escape", "PPM symbol", "PPM limit", "Invalid or noncanonical PPM stream", "PPM length", "Mix limit", "Invalid or noncanonical mixed stream", "Mix length", "Mix31 limit", "Invalid or noncanonical Mix31 stream", "Mix31 length", "سلام رفیق خوبی؟ امروز حالت چطوره؟ دیگه بهتر شدی؟ دیشب خوب خوابیدی؟",
-"صبح زود بیدار شدم ولی هنوز از تخت بلند نشدم. میخوام یه کم دیگه استراحت کنم.", "اگه میای اینجا بهم بگو که خودمو برسونم. تا چند دقیقه دیگه راه میفتم.", "قرارمون سر جاشه؟ یا باید یه وقت دیگه هماهنگ کنیم؟ هر جور راحتی همون کارو میکنیم.", "من الان نمیتونم حرف بزنم. بعد که رسیدم یه زنگ بهت میزنم. گوشیت روشن باشه.", "خیلی خوشحال شدم که بالاخره تونستیم همدیگه رو ببینیم. امیدوارم دوباره تکرار بشه.", "بهش گفتم که امروز دستم بنده و نمیرسم کارشو انجام بدم. گفت مشکلی نیست.", "اگه چیزی خواستی بگو برات بیارم. دارم میرم سمت بازار، تا عصر برمیگردم.",
-"از دیروز دنبال اون کاغذ میگردم اما هیچ جا پیداش نکردم. تو ندیدیش؟", "حواست باشه وقتی از خونه رفتی بیرون در رو قفل کنی و کلیدتو برداری.", "این چند روز سرم خیلی شلوغه. از صبح تا شب درگیر کارای عقب افتاده ام.", "فردا اگه هوا خوب بود بریم یه دوری بزنیم. دلم میخواد یه کم از شهر دور بشم.", "مرسی از اینکه خبرم کردی. نمیدونستم همچین اتفاقی افتاده. خیلی ناراحت شدم.", "من فکر میکردم همه چیز آماده است. حالا باید دوباره از اول شروع کنیم.", "پول رو برات واریز کردم، ببین به حسابت اومده یا نه. رسیدشم نگه داشتم.", "این هفته وقت دکتر دارم. اگه تموم شد میام دنبالت که با هم برگردیم.",
-"گوشیم شارژ نداره. اگه جواب ندادم بدون باتریش تموم شده. به محض رسیدن خبر میدم.", "غذا حاضره، تا سرد نشده بیاین بخوریم. بعدش باید ظرفا رو جمع کنیم.", "از بس امروز کار داشتم یادم رفت صبحونه بخورم. الان یه چیزی میخورم.", "ببین این چیزی که میگی با چیزی که قبلا گفتی فرق داره. بهتره دقیق بررسیش کنیم.", "لطفا فایل جدید را بررسی کنید و در صورت تایید پاسخ خود را اعلام نمایید.", "با سلام و احترام، پیرو تماس قبلی، مدارک مورد نیاز به پیوست ارسال می‌گردد.", "نتیجه نهایی پس از انجام بررسی‌های لازم در اختیار متقاضیان قرار خواهد گرفت.",
-"به دلیل تغییر شرایط، زمان برگزاری جلسه متعاقبا به اطلاع اعضا خواهد رسید.", "از همکاری شما در اجرای این طرح صمیمانه قدردانی می‌کنیم.", "برای کسب اطلاعات تکمیلی به بخش راهنمای سامانه مراجعه فرمایید.", "دسترسی به حساب کاربری با استفاده از نام کاربری و گذرواژه امکان‌پذیر است.", "در حال حاضر امکان ثبت درخواست جدید وجود ندارد. لطفا در زمان دیگری تلاش کنید.", "پیشنهاد می‌شود قبل از شروع عملیات از صحت اطلاعات اطمینان حاصل شود.", "مسئول مربوطه موظف است گزارش پیشرفت کار را به صورت دوره‌ای تهیه و ارائه کند.", "مبلغ پرداختی، شماره پیگیری، تاریخ و مشخصات دریافت‌کننده را بررسی نمایید.",
-"کارشناس پس از بازدید محل، موارد مشاهده شده را در گزارش خود ثبت خواهد کرد.", "نسخه جدید نرم افزار آماده شده و می‌توانید آن را دریافت و نصب کنید.", "برای رفع خطای اتصال ابتدا تنظیمات شبکه را بررسی کرده و دوباره امتحان کنید.", "اگه برنامه باز نمیشه یه بار ببندش و دوباره اجراش کن. ببین مشکل حل میشه یا نه.", "این پیام فقط برای اطلاع رسانی است و نیازی به پاسخ ندارد.", "۰۱۲۳۴۵۶۷۸۹ ۱۲:۳۰ ۱۴۰۵/۰۹/۱۱ ، ؛ ؟ ! . - / ( )", "Hey, are you free later today? I was wondering if we could catch up after work.", "Just wanted to let you know that I am running a bit late. Please don\'t wait for me.",
-"Could you pick up something for dinner on your way home? We are almost out of food.", "Sorry I missed your call. My phone was in my bag and I didn\'t hear it ring.", "That sounds great to me. Let me know when you have worked out the details.", "I will be away for a couple of days, but you can send me a message if anything comes up.", "Did you get a chance to look at the document I sent you earlier this morning?", "We haven\'t decided yet. I think it would be better to talk about it in person.", "The weather is supposed to be nice this weekend. Do you want to go for a walk?",
-"I am so glad you are feeling better. Take care of yourself and get some rest.", "Thanks again for everything. I really appreciate your help with all of this.", "Please remember to turn off the lights and close the windows before you leave.", "I checked the address and it looks like the entrance is on the other side of the building.", "There has been a change to the schedule. The meeting will take place at a later time.", "Your request has been received and is currently being reviewed by our support team.",
-"If you have any questions about the payment, please contact the relevant department.", "Please check the attached document and confirm whether the information is correct.", "The latest version is now available. You can download the application and install the update.", "Before making changes to the configuration, make sure that you have a working backup.", "The connection could not be established. Check the network settings and try again.", "A confirmation message will be sent once the operation has completed successfully.",
-"The system is temporarily unavailable due to scheduled maintenance.", "This is an automated notification. You do not need to reply to this message.", "The following information is required to complete the registration process.", "The order has been shipped. You can track its progress using the reference number.", "Could you send me the link when you find it? I cannot access the previous one.", "I\'m not sure what happened, but everything seems to be working normally now.", "We can try a different approach if the current solution does not work as expected.",
-"https://example.invalid/ api version status token response request value name id user password time date", "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأؤئءةيكةۀ‌۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩،؛؟«»ًَُِّٔـ٫٬…–—", "Truncated map", "Invalid map", "@$_!\"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", "Invalid Base85 character", "Noncanonical Base85", "Frame too large", "Invalid Base85 length", "Unsupported format", "Invalid encrypted frame",
-"UVPR", "ABCD", "EFGH", "0123456789@_", "abcdefghijklmnopqrstuvwxyz\"\'", "!#$%&()*,-.:;<=>", "Noncanonical Base64", "Invalid frame size", "Missing header", "Input too large", "Encrypted frame requires crypto bridge", "Unsupported codec or payload size", "Noncanonical Base32", "Invalid PersianBase32 character", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹", "Invalid Base42 character", "Noncanonical Base42", "Invalid Base42 length", "Either src or dest is null", "TUZNNAABBAAAAABiAAAEZQAAGNcAAEI3AAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQMtAQEApQABAAEACgAKABMAOADlAAEAAQBBAEoBSgBTAFwAOABBAFMAJgBcABwALwBKAFMAeAABAAEAAQAKAC8AAQAKAAEAAQABAAEAAQABAAEAAQABAAEAAQAKAAEAAQABAAoAAQABAAEAAQABAAEAAQABAAEAAQABAAEACgABAAEACgABAAEAJgAcAAoAAQABABMAAQABAAEAHAAcABwAAQABABMACgAcABMAAQABABMACgAKAAEAAQABAAEAAQHAAZMA3AGcAJwA+ADuAOUA+AGAALgBpQEcAJMBbgF3AMEAkwDTAHgA9wDKAUoBCgFlARMBigGuAbcBnAGcAYoAkwBBABwAeAAmABwBLgBlAAEAUwFKADgAJgAmABwALwAcACYAJgAc"
++ "&format=json {\"status\":\"ok\",\"count\":12,\"data\":[]} 0123456789 ۰۱۲۳۴۵۶۷۸۹ ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz\n\n", "FULL_AUTO", "CUSTOM_AUTO", "FULL_MANUAL", "The value is too big for long type: ", "The value is too big for long type", "signum-magnitude mismatch", "Invalid signum value", "BigInteger divide by zero", "PPM fallback", "PPM excluded", "PPM escape", "PPM symbol", "PPM limit", "Invalid or noncanonical PPM stream", "PPM length", "Mix limit", "Invalid or noncanonical mixed stream",
+"Mix length", "Mix31 limit", "Invalid or noncanonical Mix31 stream", "Mix31 length", "سلام رفیق خوبی؟ امروز حالت چطوره؟ دیگه بهتر شدی؟ دیشب خوب خوابیدی؟", "صبح زود بیدار شدم ولی هنوز از تخت بلند نشدم. میخوام یه کم دیگه استراحت کنم.", "اگه میای اینجا بهم بگو که خودمو برسونم. تا چند دقیقه دیگه راه میفتم.", "قرارمون سر جاشه؟ یا باید یه وقت دیگه هماهنگ کنیم؟ هر جور راحتی همون کارو میکنیم.", "من الان نمیتونم حرف بزنم. بعد که رسیدم یه زنگ بهت میزنم. گوشیت روشن باشه.", "خیلی خوشحال شدم که بالاخره تونستیم همدیگه رو ببینیم. امیدوارم دوباره تکرار بشه.",
+"بهش گفتم که امروز دستم بنده و نمیرسم کارشو انجام بدم. گفت مشکلی نیست.", "اگه چیزی خواستی بگو برات بیارم. دارم میرم سمت بازار، تا عصر برمیگردم.", "از دیروز دنبال اون کاغذ میگردم اما هیچ جا پیداش نکردم. تو ندیدیش؟", "حواست باشه وقتی از خونه رفتی بیرون در رو قفل کنی و کلیدتو برداری.", "این چند روز سرم خیلی شلوغه. از صبح تا شب درگیر کارای عقب افتاده ام.", "فردا اگه هوا خوب بود بریم یه دوری بزنیم. دلم میخواد یه کم از شهر دور بشم.", "مرسی از اینکه خبرم کردی. نمیدونستم همچین اتفاقی افتاده. خیلی ناراحت شدم.", "من فکر میکردم همه چیز آماده است. حالا باید دوباره از اول شروع کنیم.",
+"پول رو برات واریز کردم، ببین به حسابت اومده یا نه. رسیدشم نگه داشتم.", "این هفته وقت دکتر دارم. اگه تموم شد میام دنبالت که با هم برگردیم.", "گوشیم شارژ نداره. اگه جواب ندادم بدون باتریش تموم شده. به محض رسیدن خبر میدم.", "غذا حاضره، تا سرد نشده بیاین بخوریم. بعدش باید ظرفا رو جمع کنیم.", "از بس امروز کار داشتم یادم رفت صبحونه بخورم. الان یه چیزی میخورم.", "ببین این چیزی که میگی با چیزی که قبلا گفتی فرق داره. بهتره دقیق بررسیش کنیم.", "لطفا فایل جدید را بررسی کنید و در صورت تایید پاسخ خود را اعلام نمایید.",
+"با سلام و احترام، پیرو تماس قبلی، مدارک مورد نیاز به پیوست ارسال می‌گردد.", "نتیجه نهایی پس از انجام بررسی‌های لازم در اختیار متقاضیان قرار خواهد گرفت.", "به دلیل تغییر شرایط، زمان برگزاری جلسه متعاقبا به اطلاع اعضا خواهد رسید.", "از همکاری شما در اجرای این طرح صمیمانه قدردانی می‌کنیم.", "برای کسب اطلاعات تکمیلی به بخش راهنمای سامانه مراجعه فرمایید.", "دسترسی به حساب کاربری با استفاده از نام کاربری و گذرواژه امکان‌پذیر است.", "در حال حاضر امکان ثبت درخواست جدید وجود ندارد. لطفا در زمان دیگری تلاش کنید.", "پیشنهاد می‌شود قبل از شروع عملیات از صحت اطلاعات اطمینان حاصل شود.",
+"مسئول مربوطه موظف است گزارش پیشرفت کار را به صورت دوره‌ای تهیه و ارائه کند.", "مبلغ پرداختی، شماره پیگیری، تاریخ و مشخصات دریافت‌کننده را بررسی نمایید.", "کارشناس پس از بازدید محل، موارد مشاهده شده را در گزارش خود ثبت خواهد کرد.", "نسخه جدید نرم افزار آماده شده و می‌توانید آن را دریافت و نصب کنید.", "برای رفع خطای اتصال ابتدا تنظیمات شبکه را بررسی کرده و دوباره امتحان کنید.", "اگه برنامه باز نمیشه یه بار ببندش و دوباره اجراش کن. ببین مشکل حل میشه یا نه.", "این پیام فقط برای اطلاع رسانی است و نیازی به پاسخ ندارد.",
+"۰۱۲۳۴۵۶۷۸۹ ۱۲:۳۰ ۱۴۰۵/۰۹/۱۱ ، ؛ ؟ ! . - / ( )", "Hey, are you free later today? I was wondering if we could catch up after work.", "Just wanted to let you know that I am running a bit late. Please don\'t wait for me.", "Could you pick up something for dinner on your way home? We are almost out of food.", "Sorry I missed your call. My phone was in my bag and I didn\'t hear it ring.", "That sounds great to me. Let me know when you have worked out the details.", "I will be away for a couple of days, but you can send me a message if anything comes up.",
+"Did you get a chance to look at the document I sent you earlier this morning?", "We haven\'t decided yet. I think it would be better to talk about it in person.", "The weather is supposed to be nice this weekend. Do you want to go for a walk?", "I am so glad you are feeling better. Take care of yourself and get some rest.", "Thanks again for everything. I really appreciate your help with all of this.", "Please remember to turn off the lights and close the windows before you leave.", "I checked the address and it looks like the entrance is on the other side of the building.",
+"There has been a change to the schedule. The meeting will take place at a later time.", "Your request has been received and is currently being reviewed by our support team.", "If you have any questions about the payment, please contact the relevant department.", "Please check the attached document and confirm whether the information is correct.", "The latest version is now available. You can download the application and install the update.", "Before making changes to the configuration, make sure that you have a working backup.",
+"The connection could not be established. Check the network settings and try again.", "A confirmation message will be sent once the operation has completed successfully.", "The system is temporarily unavailable due to scheduled maintenance.", "This is an automated notification. You do not need to reply to this message.", "The following information is required to complete the registration process.", "The order has been shipped. You can track its progress using the reference number.", "Could you send me the link when you find it? I cannot access the previous one.",
+"I\'m not sure what happened, but everything seems to be working normally now.", "We can try a different approach if the current solution does not work as expected.", "https://example.invalid/ api version status token response request value name id user password time date", "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz", "متن بیش از حد طولانی است.", "Algorithm unavailable for input size", "Algorithm unavailable", "Payload too large", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأؤئءةيكةۀ‌۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩،؛؟«»ًَُِّٔـ٫٬…–—",
+"Truncated map", "Invalid map", "Invalid Unicode", "Input too large", "ABCD", "!#$%&()*,-.:;<=>", "0123456789@_", "UV", "@$_!\"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", "Base85 overflow", "Invalid Base85 character", "Noncanonical Base85", "Frame too large", "Invalid Base85 length", "PR", "abcdefghijklmnopqrstuvwxyz\"\'", "EFGH", "Unsupported format", "Invalid encrypted frame", "UVPR", "Noncanonical Base64", "Invalid frame size", "Missing header", "Encrypted frame requires crypto bridge",
+"Unsupported codec or payload size", "Noncanonical Base32", "Invalid PersianBase32 character", "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹", "Base42 overflow", "Invalid Base42 character", "Noncanonical Base42", "Invalid Base42 length", "No eligible combination for this input", "COST", "SEGMENTS", "CHARACTERS", "PAYLOAD_BYTES", "Either src or dest is null", "TUZNNAABBAAAAABiAAAEZQAAGNcAAEI3AAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQMtAQEApQABAAEACgAKABMAOADlAAEAAQBBAEoBSgBTAFwAOABBAFMAJgBcABwALwBKAFMAeAABAAEAAQAKAC8AAQAKAAEAAQABAAEAAQABAAEAAQABAAEAAQAKAAEAAQABAAoAAQABAAEAAQABAAEAAQABAAEAAQABAAEACgABAAEACgABAAEAJgAcAAoAAQABABMAAQABAAEAHAAcABwAAQABABMACgAcABMAAQABABMACgAKAAEAAQABAAEAAQHAAZMA3AGcAJwA+ADuAOUA+AGAALgBpQEcAJMBbgF3AMEAkwDTAHgA9wDKAUoBCgFlARMBigGuAbcBnAGcAYoAkwBBABwAeAAmABwBLgBlAAEAUwFKADgAJgAmABwALwAcACYAJgAc"
 + "ADgACgABAAEAAQABAAoACgABAAEACgFuAEEArgAKAIoAEwBlAMoASgCTAAoALwABAAEAAQAKAAoAAQABAAEAAQABAAEAAQABAAEACgAKAAoAAQABAAEAAQABAAEACgABAAEAAQABAAEAAQABAAEAAQABAAEAAQAKAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAQogISIoKSwtLi8wMTIzNDU2Nzg5OmRlbW5vdICBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6Slpqepqqusra6vsLGys7S6u7/AwcLDxMXGx8jJys/Z2+Lv/4AggC6AgICBgIKAg4CEgIWAhoCHgIiAiYCKgIuAjICNgI6Aj4CQgJGAkoCTgJSAlYCWgJeAmICZgJqAm4CcgJ2AnoCfgKOApICmgKqAv4DBgMSA/4EggYCBgYGCgYOBhYGGgYeBiIGJgYqBi4GMgY6Bj4GRgZKBlIGVgZaBl4GYgZmBmoGb"
 + "gZyBnYGegZ+BpoGqgb+BxYHGgiCCgIKCgoOChoKIgomCioKLgoyCjoKPgpiCmoKcgp2CnoKfgqaDIIMugzqDgIOBg4KDg4OEg4WDh4OIg4mDi4OMg46Dj4OQg5GDkoOTg5SDlYOWg5eDmIOZg5qDm4Ocg52DnoOfg6GDo4Omg6qDv4PAg8GDxoPIg/+EIISAhIGEi4SahJuEnISehJ+FIIWAhYGFg4WHhYmFioWLhYyFjoWPhZSFlYWWhZiFmoWbhZyFnYWehZ+FqoW/hiCGgIaChoOGi4aOho+GkoaXhpiGmYabhpyGnYaehp+GpoaqhsiHIIeAh4GHg4eEh4mHioeLh4yHjoePh5CHkYeTh5aHl4eYh5mHmoebh5yHnYeeh5+HpYeqh7+IIIiAiIGIg4iFiIaIiYiLiIyIjoiPiJCIkoiWiJqIm4iciJ2InoifiKaIqoi/iSCJIYkpiS6JL4k6iYCJgYmCiYOJhImFiYiJiYmLiYyJjomPiZSJlYmW"
 + "iZeJmImZiZqJm4mciZ2JnomfiaCJpom/icCJwYnGiciKIIqAioGKg4qIiouKj4qWipiKnYqeip+LIIshiymLLouAi4GLgouDi4SLhYuGi4eLiIuJi4uLjIuNi46Lj4uQi5GLkouUi5WLlouXi5iLmYuai5uLnIudi56Ln4ugi6GLoouji6aLqYuqi7+LxovHi8iMIIyAjIGMgoyDjIeMiIyJjIuMjoyPjJOMlIyVjJiMmYyajJuMnIydjJ6Mn4yjjKaMqoy/jSCNgI2JjZmNnI2djZ6Nn44gjoCOgY6CjoOOhY6HjoiOiY6LjoyOjo6PjpKOlI6WjpeOmI6ZjpqOm46cjp2Ono6fjqGOoo6jjqaOqo6/jsaPII8hj4CPgY+Cj4OPhY+Hj4iPiY+Lj46Pj4+Qj5KPlI+Vj5aPl4+Yj5mPmo+bj5yPnY+ej5+Pp4+qj7+QIJCAkIGQg5CHkImQi5CQkJKQlJCWkJqQm5CckJ2QnpCfkL+RIJGAkYGRh5GJ"
@@ -23895,9 +26036,10 @@ $rt_stringPool(["String is null", "String contains invalid digits: ", "String co
 + "AikANzFkBqQauwupCK4s+jLEPsMAiDoFOwUBhAKgADUALQ2EHgkANw17ACUAjwD/McEFQAfwATgBMjL4GqsLZwP2CyYBPwGHAZIArgCmAk8GpwGWAOAAuQCKAscAmgF5A+YAYwbZBNsAggToAokBJDMEAZkJhClHCUkHxAaZA8wqdj5oCQofUgjwLQ0HEwUcGOgGeg+2DmoDWSnNFHULNgu4GzoRBywpADgD6wBpDu0zLwvHGUUENBPaCX4JJAJ1FvsGMiQfAWADGgnGAZsFbwFlA3o52D6/GN0KLQGcAwUBWg/RAxAl3QxQB7oMVwrNG8gPshXyHe4YxS9bB5oC4QDRAYkDCSIhMAgOwRW8CRYXDhPMCPQG6wrBGc4K8gStBEYK+goHA9MIAgGMA9sAVgJGAQUDQAHzAaIASwKsA14AUwBiAU0ApAF6AXAAjAWKBfUECAHdA2EYcQ/2BcUHvzC3APsARgDFAE0I4QF2AMQHsgRGAtQqGyIIPtEAiASw"
 + "C4sD3gQ5CKQEsDYuCekKrQqDPfgoiAT0BDcDTwJbAgsBsgFEAZcEzgAVA4AB5QObAkoARQARABMAxAA6AZsBKgQiAdQAqAeRAwkBCQGlAEECCTf6BNA15jiAM+oWuQosC9w7qQEkAL0AxACFBuYONRNgMjAF0QZFCWsFcgXABS4g7QfbBNYE1QVhAewELgW/AjACZAI6BRQEMQHYBOMBLgIPALMArwOSBWwGoQEiATMBpwDoARYBFwJ1AMYPoAQpAukBUQDIAOkygSiACN8GWBD3CckQdBsOEAMw3QFOAUkDXAJYAUIBQCwZH9MBFAEcASIBchg6JqUAZQ5rBgcDtgHLMIYDCwWVPXg0gjrPAyElqw8SOxwA2AEPAOMl2wqQPiEPSidvPecslTmuPcQSCxsOPlUEijHfAzo8eTIYA28DZTzDPic19wMOOZgCaivEBAsAaRgRBNcIKwpYBaMCzAIlPYgZhCQLM9QFigZ7BJUBOAD5AaMBbgAgAXMCrg/B"
 + "AdABYwHWAIwAjQCrACwBggCQBdIAlAA9Bd8CXACVAXYAogDdNfMPLhviPzsA1D5QGvUOdDldOsA8vBEQG6c/cANoAvAE/wL9BLgCmAWNA0cXjT8BPWAD2QChKJ0GRwFECbsZ9w5bPTkNOiRnBLkDDgGyPakKIisRB+UyED4FANIEfy77BFcbmhBkBXEE7gT9DRUFQQUbBVANpg1rD8cKyQxSDAsMrRoTKCY8PSFjFUEtswtJF1I1RSUUGNoJsiZtI7sTRyQlPk8NYhcKFUwOqATAGbQKSid4CMwz5RikCzAz9yw4B3cvdDQNGw4KIhT0EMcKvymPN5opDwdxN90sJgQxCksC7gQwAwYDcQOBA7gDdQOhPD8bmgaYD2cl9wa1CxUFfAPtGrg5AwjqCAkG/QfDB2cGNhzPCaEJoRf2CCQiBgmvO1wsJhP2CGcL6zbEOl8MbRiPDfEIQgpoCAohAw8EHT8Vnw8TE80IsQ==", "Ambiguous segment alignment",
-"Frame size", "Too large", "Rank overflow", "Overflow", "Tail rank", "Noncanonical rank", "Ultra symbol", "Hybrid constraint", "Hybrid symbol", "Invalid next frame", "Length mismatch", "Transport prefix", "Noncanonical transport", "Transport checksum", "Missing checksum", "Noncanonical next transport", "Transport size", "0123456789?!.,-", "Invalid codec", "Unsupported codec or frame", "Checksum failed", "Truncated frame", "Invalid v5 frame", "MsgFold-v5-PBKDF2-GCM128", "PPM range", "PPM interval", "Range target",
-"Range interval", "Invalid raw DEFLATE stream", "Trailing compressed data", "Trailing model bytes", "Invalid order-4 suffix", "Invalid order-3 suffix", "Invalid order-2 suffix", "Invalid order-1 suffix", "Node sum mismatch", "Malformed sparse node", "Invalid escape mass", "Entry budget exceeded", "Bad offsets", "Invalid backoff link", "Unsorted keys4", "Unsorted keys3", "Unsorted keys2", "Duplicate keys1", "Root sum mismatch", "Zero root frequency", "Model budget exceeded", "Bad counts", "Bad maxOrder", "Unsupported flags",
-"Unsupported MFM4 version", "Bad MFM4 magic", "Root fallback", "Excluded target", "Exhausted exclusion set", "Sparse symbol", "Sparse backed-off symbol", "MKN limit", "Invalid or noncanonical MKN stream", "MKN length", "Name capturing group should start with letter", "Is", "In", "legacy", "modern", "plain", "inspect", "1", "OK\t", "ERR", "TUZNNAABBAAAAABnAAAFugAAHfUAAFvqAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQJsANIA5wABABAAJQAXASEAFwEvAAEAAQGbAWkB3ABYAHQAgwCnAJEAbQBtAHwAbQBtAFgAmACuAAEAAQABASEAAQDEAIoAwwCRAFgAXwBfAG0AoAA7AFgAZgBtAKAAigC1ACUAbQDLAKAAUABQADsAHgA0AB4ACAABAB4AAQABAAEBxwEEARoA7wGGAOcA4AE+AY0AdADDAS8BLwE3AZQA7wCKAXcBYgFbAY0A4AD2AF8BPgC8AAEAAQABAAEAAQAIAAgACAABAAgAAQABAAEAAQABAAEAAQABAAEACAAIAAEAAQAIAAgAAQAIAAEAAQAIAAgAAQAIAAgACAABAAgACAAIAAEACAABAAgAAQAIAAgACAABAAgAAQAIAAEACAAIAAgACAAI"
+"Frame size", "Too large", "Rank overflow", "Overflow", "Tail rank", "Noncanonical rank", "Ultra symbol", "Hybrid constraint", "Hybrid symbol", "Invalid next frame", "Length mismatch", "Transport prefix", "Noncanonical transport", "Transport checksum", "Missing checksum", "Noncanonical next transport", "Transport size", "0123456789?!.,-", "Invalid codec", "Unsupported codec or frame", "Checksum failed", "Truncated frame", "Invalid v5 frame", "MsgFold-v5-PBKDF2-GCM128", "PPM range", "PPM interval", "ؠءآأؤإئابةتثجحخدذرزسشصضطظعغػؼؽؾؿـفقكلمنهوىيٮٯٱٲٳٴٵٶٷٸٹٺٻټٽپٿڀځڂڃڄڅچڇڈډڊڋڌڍڎڏڐڑڒړڔڕږڗژڙښڛڜڝڞڟڠڡڢڣڤڥڦڧڨکڪګڬڭڮگڰڱڲڳڴڵڶڷڸڹںڻڼڽھڿۀہۂۃۄۅۆۇۈۉۊۋیۍێۏېۑےۓەۥۦۮۯۺۻۼۿ",
+"@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà", "\u000c^{}\\[~]|€", "Range target", "Range interval", "Invalid raw DEFLATE stream", "Trailing compressed data", "Trailing model bytes", "Invalid order-4 suffix", "Invalid order-3 suffix", "Invalid order-2 suffix", "Invalid order-1 suffix", "Node sum mismatch", "Malformed sparse node", "Invalid escape mass", "Entry budget exceeded", "Bad offsets", "Invalid backoff link", "Unsorted keys4",
+"Unsorted keys3", "Unsorted keys2", "Duplicate keys1", "Root sum mismatch", "Zero root frequency", "Model budget exceeded", "Bad counts", "Bad maxOrder", "Unsupported flags", "Unsupported MFM4 version", "Bad MFM4 magic", "Root fallback", "Excluded target", "Exhausted exclusion set", "Sparse symbol", "Sparse backed-off symbol", "MKN limit", "Invalid or noncanonical MKN stream", "MKN length", "Name capturing group should start with letter", "Is", "In", "Invalid SMS tariff", "1", "legacy", "modern", "plan", "wrap",
+"plain", "stats", "inspect", "Compression round trip failed", "۰", "Transport round trip failed", "OK\t", "ERR", "TUZNNAABBAAAAABnAAAFugAAHfUAAFvqAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQJsANIA5wABABAAJQAXASEAFwEvAAEAAQGbAWkB3ABYAHQAgwCnAJEAbQBtAHwAbQBtAFgAmACuAAEAAQABASEAAQDEAIoAwwCRAFgAXwBfAG0AoAA7AFgAZgBtAKAAigC1ACUAbQDLAKAAUABQADsAHgA0AB4ACAABAB4AAQABAAEBxwEEARoA7wGGAOcA4AE+AY0AdADDAS8BLwE3AZQA7wCKAXcBYgFbAY0A4AD2AF8BPgC8AAEAAQABAAEAAQAIAAgACAABAAgAAQABAAEAAQABAAEAAQABAAEACAAIAAEAAQAIAAgAAQAIAAEAAQAIAAgAAQAIAAgACAABAAgACAAIAAEACAABAAgAAQAIAAgACAABAAgAAQAIAAEACAAIAAgACAAI"
 + "AAgACAABAAEACAAIAAgACAABAAEACAABAAEAAQAIAAgACAAIAAEAAQABAAgAAQAIAAEACAA0AJgACAAIAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAgACAABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAgAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAdwgISIkJSYnKCksLS4vMDEyMzQ1Njc4OTo7P0FCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW11hYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eoCCk5iZnJ2go6epr7CxwsPOz9DR4eL/gP+C/5kgmWSZbJlymXOZdJl2nEGcRJxGnEmcTJxUnFecYpxjnGScZZxtnHScd50gp2GpIKltwv/D/84yzyDPYc9jz2XPZs9pz23Pbs9vz3LPc890z3fQ/9H/4f/i//+A/4L/mP+Z/5z/nf+g/6P/qf+v/7D/wv/D/9D/0f/h/+Ig"
 + "IiAkICcgKCAtIC4gLyAxIDIgMyA0IDUgNiA3IDggOSBBIEIgQyBEIEUgRiBHIEggSSBKIEsgTCBNIE4gTyBQIFEgUiBTIFQgVSBWIFcgWCBZIFogWyBhIGIgYyBkIGUgZiBnIGggaSBqIGsgbCBtIG4gbyBwIHEgciBzIHQgdSB2IHcgeCB5IHogzyD/ISAhIiH/IiAiLCJBIkIiQyJEIkUiRiJHIkgiSSJKIksiTCJNIk4iTyJQIlIiUyJUIlUiVyJZImEiYiJjImQiZSJmImciaCJpImsibCJtIm4ibyJwInIicyJ0InUidyJ5JDEkMiQzJDQkNSUgJyAnLidhJ2MnZCdlJ2wnbSdyJ3MndCd2KDEoMigzKEEoRihHKE0oTihVKGEoYihoKG4obyhzKHQpICksLCAsIiwnLDAsMiwzLDUsNizPLP8tIC0xLTItMy00LUEtQi1DLUQtRS1GLUctSC1JLUotTC1NLU4tUC1TLVotYS1iLWMtZC1lLWYt"
 + "Zy1oLWktai1rLWwtbS1uLW8tcC1yLXMtdC11LXYtdy15LiAuIi4sLi0uLi4yLjMuNS43LjkuQy5ELksuTi5TLv8vIDAgMCUwLDAtMC4wMDAxMDIwNDA1MDYwOTBzMHQxIDEsMS0xLjEwMTExMjEzMTQxNTE2MTcxODE5MXMyIDIsMi0yLjIwMjEyMjIzMjQyNTI2MjcyODI5MjozIDMsMy0zLjMwMzEzMjMzMzQzNTM2MzkzRDQgNCw0LTQuNDA0MTQyNDU0NzQ4NSA1LDUtNS41MDUxNTI1MzU0NTU1NjU3Nc42IDYsNi02MDYxNjI2NDY1NjY2NzcgNyw3LTcuNzA3MTcyNzQ3NTc2Nzc3ODc5OCA4LDgwODI4NDg1ODc4OTkgOSw5LjkwOTE5MjkzOTQ5NTk2OTc5ODk5OXQ6IDozOyA7/z8gPyI//0EgQSdBKUEsQS5BQ0FEQUdBSUFPQVJBU0FUQVhBYUFiQWNBZEFlQWZBZ0FoQWlBa0FsQW1B"

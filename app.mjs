@@ -1,9 +1,12 @@
 const $=id=>document.getElementById(id);
-const strings={en:{subtitle:'Web decoder · Preview',intro:'Restore messages from Android and desktop. All decoding is local to this browser. Prepare offline files before losing connectivity.',wireLabel:'Received compressed message',paste:'Paste',clear:'Clear',modeLabel:'Message protection',plainOpt:'Not encrypted',protectedOpt:'Encrypted (authenticate)',keyLabel:'Shared passphrase / legacy key',restore:'Restore original text',cancel:'Cancel',outputLabel:'Original text',copy:'Copy',save:'Save UTF-8 text',notice:'Encrypted mode never falls back to plaintext. Ordinary messages are not authenticated. Legacy suites have weaker security than current F1. No input is intentionally persisted. Use synthetic data only in this preview.',START:'Starting decoder…',READY:'Ready',WORK:'Restoring…',AUTHOK:'Authenticated and restored.',LEGACYOK:'Legacy authenticated message restored.',PLAINOK:'Restored — not authenticated.',AMBIG:'Restored as plaintext; legacy encrypted format is also possible. Authenticate if expected.',INVALID:'Invalid or unsupported message.',KEY:'Enter the shared passphrase or legacy key to restore the encrypted message.',AUTH:'Authentication failed. The passphrase/key may be wrong, or the message may be damaged or unsupported. No text was restored.',MODE:'Incorrect protection mode.',ENGINE:'Decoder unavailable.',PASTE:'Paste manually into the message field.',COPIED:'Copied.',COPYFAIL:'Clipboard unavailable; save the text or copy manually.'},fa:{subtitle:'بازیابی تحت وب · پیش‌نمایش',intro:'بازیابی پیام‌های اندروید و دسکتاپ. پردازش در همین مرورگر انجام می‌شود. پیش از قطع اینترنت فایل‌های آفلاین را آماده کنید.',wireLabel:'پیام فشرده‌شده دریافتی',paste:'چسباندن',clear:'پاک کردن',modeLabel:'محافظت پیام',plainOpt:'بدون رمزنگاری',protectedOpt:'رمزنگاری‌شده (احراز اصالت)',keyLabel:'عبارت عبور مشترک یا کلید قدیمی',restore:'بازیابی متن اصلی',cancel:'لغو',outputLabel:'متن اصلی',copy:'کپی',save:'ذخیره متن UTF-8',notice:'حالت رمزنگاری هرگز به متن معمولی بازنمی‌گردد. پیام معمولی احراز اصالت ندارد. رمزنگاری تاریخی ضعیف‌تر از F1 فعلی است. ورودی عمداً ذخیره نمی‌شود. در این پیش‌نمایش فقط از داده آزمایشی استفاده کنید.',START:'راه‌اندازی موتور…',READY:'آماده',WORK:'در حال بازیابی…',AUTHOK:'احراز اصالت و بازیابی موفق بود.',LEGACYOK:'پیام تاریخی با احراز اصالت بازیابی شد.',PLAINOK:'بازیابی شد؛ بدون احراز اصالت.',AMBIG:'به‌صورت معمولی بازیابی شد؛ احتمال قالب رمزنگاری تاریخی نیز وجود دارد. در صورت انتظار رمزنگاری، احراز اصالت کنید.',INVALID:'پیام نامعتبر یا پشتیبانی‌نشده است.',KEY:'برای بازیابی پیام رمزنگاری‌شده، عبارت عبور یا کلید مشترک را وارد کنید.',AUTH:'احراز اصالت ناموفق بود. رمز یا کلید ممکن است اشتباه باشد یا پیام ناقص، دستکاری‌شده یا پشتیبانی‌نشده باشد. هیچ متنی بازیابی نشد.',MODE:'حالت محافظت نادرست است.',ENGINE:'موتور در دسترس نیست.',PASTE:'متن را دستی در کادر پیام بچسبانید.',COPIED:'کپی شد.',COPYFAIL:'کلیپ‌بورد در دسترس نیست؛ فایل متن را ذخیره یا دستی کپی کنید.'}};
+const strings={en:{subtitle:'Web · Preview',intro:'Compress or restore messages. All processing is local. Prepare offline files before losing connectivity.',wireLabel:'Received compressed message',paste:'Paste',clear:'Clear',modeLabel:'Message protection',plainOpt:'Not encrypted',protectedOpt:'Encrypted (authenticate)',keyLabel:'Shared passphrase / legacy key',restore:'Restore original text',cancel:'Cancel',outputLabel:'Original text',copy:'Copy',save:'Save UTF-8 text',notice:'Encrypted mode never falls back to plaintext. Ordinary messages are not authenticated. Legacy suites have weaker security than current F1. No input is intentionally persisted. Use synthetic data only in this preview.',START:'Starting decoder…',READY:'Ready',WORK:'Restoring…',AUTHOK:'Authenticated and restored.',LEGACYOK:'Legacy authenticated message restored.',PLAINOK:'Restored — not authenticated.',AMBIG:'Restored as plaintext; legacy encrypted format is also possible. Authenticate if expected.',INVALID:'Invalid or unsupported message.',KEY:'Enter the shared passphrase or legacy key to restore the encrypted message.',AUTH:'Authentication failed. The passphrase/key may be wrong, or the message may be damaged or unsupported. No text was restored.',MODE:'Incorrect protection mode.',ENGINE:'Decoder unavailable.',PASTE:'Paste manually into the message field.',COPIED:'Copied.',COPYFAIL:'Clipboard unavailable; save the text or copy manually.'},fa:{subtitle:'نسخه وب · پیش‌نمایش',intro:'فشرده‌سازی و بازیابی پیام‌ها در همین مرورگر. پیش از قطع اینترنت فایل‌های آفلاین را آماده کنید.',wireLabel:'پیام فشرده‌شده دریافتی',paste:'چسباندن',clear:'پاک کردن',modeLabel:'محافظت پیام',plainOpt:'بدون رمزنگاری',protectedOpt:'رمزنگاری‌شده (احراز اصالت)',keyLabel:'عبارت عبور مشترک یا کلید قدیمی',restore:'بازیابی متن اصلی',cancel:'لغو',outputLabel:'متن اصلی',copy:'کپی',save:'ذخیره متن UTF-8',notice:'حالت رمزنگاری هرگز به متن معمولی بازنمی‌گردد. پیام معمولی احراز اصالت ندارد. رمزنگاری تاریخی ضعیف‌تر از F1 فعلی است. ورودی عمداً ذخیره نمی‌شود. در این پیش‌نمایش فقط از داده آزمایشی استفاده کنید.',START:'راه‌اندازی موتور…',READY:'آماده',WORK:'در حال بازیابی…',AUTHOK:'احراز اصالت و بازیابی موفق بود.',LEGACYOK:'پیام تاریخی با احراز اصالت بازیابی شد.',PLAINOK:'بازیابی شد؛ بدون احراز اصالت.',AMBIG:'به‌صورت معمولی بازیابی شد؛ احتمال قالب رمزنگاری تاریخی نیز وجود دارد. در صورت انتظار رمزنگاری، احراز اصالت کنید.',INVALID:'پیام نامعتبر یا پشتیبانی‌نشده است.',KEY:'برای بازیابی پیام رمزنگاری‌شده، عبارت عبور یا کلید مشترک را وارد کنید.',AUTH:'احراز اصالت ناموفق بود. رمز یا کلید ممکن است اشتباه باشد یا پیام ناقص، دستکاری‌شده یا پشتیبانی‌نشده باشد. هیچ متنی بازیابی نشد.',MODE:'حالت محافظت نادرست است.',ENGINE:'موتور در دسترس نیست.',PASTE:'متن را دستی در کادر پیام بچسبانید.',COPIED:'کپی شد.',COPYFAIL:'کلیپ‌بورد در دسترس نیست؛ فایل متن را ذخیره یا دستی کپی کنید.'}};
 Object.assign(strings.en,{autoOpt:'Automatic detection',DETECT:'Checking message format…',DETECTED_PLAIN:'Unencrypted format detected. No passphrase required.',DETECTED_PROTECTED:'Encrypted format detected. Enter the shared passphrase or legacy key.',DETECTED_AMBIG:'Historical format: may be encrypted or unencrypted. Choose the expected protection mode. If encryption is expected, select Encrypted.',DETECTED_INVALID:'Invalid or unsupported message format.',CHOOSE:'Choose the expected protection mode for this historical message.',decrypt:'Decrypt and restore',DETECTED_EMPTY:'Paste or enter a MsgFold message.'});
 Object.assign(strings.fa,{autoOpt:'تشخیص خودکار',DETECT:'در حال تشخیص نوع پیام…',DETECTED_PLAIN:'قالب بدون رمزنگاری تشخیص داده شد؛ نیازی به رمز نیست.',DETECTED_PROTECTED:'قالب رمزنگاری‌شده تشخیص داده شد؛ عبارت عبور یا کلید مشترک را وارد کنید.',DETECTED_AMBIG:'قالب تاریخی ممکن است رمزنگاری‌شده یا معمولی باشد. حالت مورد انتظار را انتخاب کنید. اگر انتظار پیام رمزنگاری‌شده دارید، حالت رمزنگاری‌شده را انتخاب کنید.',DETECTED_INVALID:'قالب پیام نامعتبر یا پشتیبانی‌نشده است.',CHOOSE:'حالت محافظت مورد انتظار این پیام تاریخی را انتخاب کنید.',decrypt:'رمزگشایی و بازیابی',DETECTED_EMPTY:'پیام MsgFold را وارد کنید یا بچسبانید.'});
 let lang=navigator.language?.startsWith('fa')?'fa':'en',status='START',worker,ready=false,busy=false,id=0,exact=null;
 let kind='empty',inspectTimer=null,request=null;
+try{const saved=localStorage.getItem('msgfold-web-language');if(saved==='en'||saved==='fa')lang=saved;}catch{}
+const rateConfig=()=>window.msgfoldRates?.()||{fa:234,en:524};
+function receiveStats(id,s){$(id).querySelectorAll('strong').forEach((el,i)=>el.textContent=s?String([s.chars,s.segments,s.cost][i]):'–');}
 const labels=['subtitle','intro','wireLabel','paste','clear','modeLabel','autoOpt','plainOpt','protectedOpt','keyLabel','cancel','outputLabel','copy','save','notice'];
 const detectionCodes={empty:'DETECTED_EMPTY',pending:'DETECT',plain:'DETECTED_PLAIN',protected:'DETECTED_PROTECTED',ambiguous:'DETECTED_AMBIG',invalid:'DETECTED_INVALID'};
 function effectiveMode(){
@@ -29,16 +32,16 @@ function controls(){
   $('wire').readOnly=busy;$('password').readOnly=busy;$('mode').disabled=busy||kind==='pending'||kind==='empty'||kind==='invalid'||!ready;$('paste').disabled=busy;
   renderDetection();
 }
-function clearResult(){exact=null;$('output').value='';controls();}
+function clearResult(){receiveStats('receiveAfter',null);exact=null;$('output').value='';controls();}
 function cancelInspection(){clearTimeout(inspectTimer);inspectTimer=null;request=null;id++;}
 function inspectWire(){
-  cancelInspection();$('password').value='';$('mode').value='auto';
+  cancelInspection();$('password').value='';$('password').type='password';$('mode').value='auto';
   const wire=$('wire').value;
-  kind=wire.trim()?'pending':'empty';clearResult();show(kind==='pending'?'DETECT':ready?'READY':'START');controls();
+  kind=wire.trim()?'pending':'empty';receiveStats('receiveBefore',null);clearResult();show(kind==='pending'?'DETECT':ready?'READY':'START');controls();
   if(!ready||kind==='empty')return;
   inspectTimer=setTimeout(()=>{
     const n=++id;request={id:n,action:'inspect'};
-    try{worker.postMessage({id:n,action:'inspect',wire});}
+    try{worker.postMessage({id:n,action:'inspect',wire,config:rateConfig()});}
     catch{kind='invalid';show('ENGINE');controls();}
   },120);
 }
@@ -53,23 +56,27 @@ function start(){
       if(data.id!==id||!request||request.id!==id)return;
       const action=request.action;request=null;
       if(action==='inspect'){
+        receiveStats('receiveBefore',data.stats?.before);
         kind=data.ok&&['plain','protected','ambiguous'].includes(data.result?.kind)?data.result.kind:'invalid';
         show(kind==='invalid'?(data.code==='ENGINE'?'ENGINE':'INVALID'):'READY');controls();return;
       }
-      busy=false;$('password').value='';
-      if(data.ok){exact=data.result.text;$('output').value=exact;show(data.result.authenticated?(data.result.legacy?'LEGACYOK':'AUTHOK'):(data.result.ambiguous?'AMBIG':'PLAINOK'));}
+      busy=false;$('password').value='';$('password').type='password';
+      if(data.ok){receiveStats('receiveBefore',data.stats?.before);receiveStats('receiveAfter',data.stats?.after);exact=data.result.text;$('output').value=exact;show(data.result.authenticated?(data.result.legacy?'LEGACYOK':'AUTHOK'):(data.result.ambiguous?'AMBIG':'PLAINOK'));}
       else{clearResult();show(data.code);}
       controls();
     };
     w.onerror=()=>{if(worker!==w)return;cancelInspection();busy=false;ready=false;kind='invalid';clearResult();$('password').value='';show('ENGINE');controls();};
   }catch{kind='invalid';show('ENGINE');controls();}
 }
-$('language').onclick=()=>{lang=lang==='fa'?'en':'fa';translate();};
+$('language').onclick=()=>{lang=lang==='fa'?'en':'fa';try{localStorage.setItem('msgfold-web-language',lang);}catch{}translate();};
 $('mode').onchange=()=>{
   if(kind==='protected'&&$('mode').value==='plain')$('mode').value='auto';
   $('password').value='';clearResult();show(ready?'READY':'START');controls();
 };
 $('wire').oninput=inspectWire;
+$('receiveShowKey').onclick=()=>$('password').type=$('password').type==='password'?'text':'password';
+$('wireCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('wire').value);show('COPIED');}catch{show('COPYFAIL');}};
+window.addEventListener('msgfold-settings',()=>{if(!$('receiveView').hidden&&!busy)inspectWire();});
 $('password').oninput=()=>{clearResult();show(ready?'READY':'START');};
 $('paste').onclick=async()=>{
   const prior=id;
@@ -84,12 +91,13 @@ $('restore').onclick=()=>{
   if(mode==='protected'&&!password){show('KEY');$('password').focus();return;}
   busy=true;show('WORK');controls();
   const n=++id;request={id:n,action:'decode'};
-  try{worker.postMessage({id:n,wire:$('wire').value,password:mode==='protected'?password:'',mode});}
+  try{worker.postMessage({id:n,wire:$('wire').value,password:mode==='protected'?password:'',mode,config:rateConfig()});}
   catch{busy=false;request=null;$('password').value='';show('ENGINE');controls();}
 };
 $('cancel').onclick=()=>{$('password').value='';clearResult();start();};
 $('clear').onclick=()=>{$('wire').value='';$('password').value='';clearResult();start();};
 $('copy').onclick=async()=>{if(exact===null)return;try{await navigator.clipboard.writeText(exact);show('COPIED');}catch{show('COPYFAIL');}};
 $('save').onclick=()=>{if(exact===null)return;const url=URL.createObjectURL(new Blob([exact],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='MsgFold-restored.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
-window.addEventListener('pagehide',()=>{cancelInspection();if(worker)worker.terminate();worker=null;busy=false;ready=false;kind='empty';$('wire').value='';$('password').value='';$('mode').value='auto';clearResult();});
-window.addEventListener('pageshow',e=>{if(e.persisted)start();});translate();start();
+window.addEventListener('msgfold-mode',e=>{if(e.detail==='compress'){cancelInspection();if(worker)worker.terminate();worker=null;ready=false;busy=false;$('password').value='';$('wire').value='';receiveStats('receiveBefore',null);clearResult();}else start();});
+window.addEventListener('pagehide',()=>{cancelInspection();if(worker)worker.terminate();worker=null;busy=false;ready=false;kind='empty';$('wire').value='';$('password').value='';$('password').type='password';$('mode').value='auto';receiveStats('receiveBefore',null);clearResult();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('receiveView').hidden)start();});translate();start();

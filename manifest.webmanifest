@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "MsgFold Web Decoder",
+  "name": "MsgFold Web",
   "short_name": "MsgFold",
-  "description": "Offline lossless text recovery and optional authenticated decryption.",
+  "description": "Offline lossless text compression, recovery, optional authenticated encryption and SMS cost optimization.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
