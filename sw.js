@@ -1,6 +1,6 @@
 /* Generated from the packaged asset bytes. Not a signature or protection against a compromised host. */
-const ASSETS = {"LICENSE":"2f109a3bf1b9e230ca17db72374b055259eedd5bf998a808043ab5bd47fcffb9","MODEL-NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","MODEL-PROVENANCE.json":"898e9e3fdb0cf87e4ae5382f822d279656ecf5fccaf00f012816a1cba6831414","NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","PAKO-LICENSE.txt":"a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539","TATOEBA-CONTRIBUTORS.tsv":"791a1a596e6cac1c2f0df7f559d3c33afd1c12f785a062b9383149c117f2214f","TATOEBA-SENTENCE-IDS.tsv":"6418e3bf274f405dabf4030c326ff6d156f47105749276fa7b910762f9209e81","app.mjs":"622de6eae3493477fef9d9b844ea9e6fc65ed1a9b429250b9c8b16cb6d47919d","composer.mjs":"d59032e1b38b51326844f9ec49109c53ed77c4aafe9778ddf59ba533f2e8bea8","decoder.mjs":"d550f32ae081550b76431033b5c775412c9edd491d2e557e7e91c65cfa503d58","encoder.mjs":"edda88d40210958bed86fdd332537c24d8d503ac35b353e1c11788a54ecdd264","engine.js":"85c2261d18785195013a6aab4eedcdb7bbf928a25d48061175f06dea61684c08","icon-any-v3c-192.png":"21580498c67da59a33d962b624a929d7f6ae7b4a8098b46a35966fd2d5e241af","icon-any-v3c-512.png":"60a4d9721a6f0f45c831b07fb8b6df20de998a3e2945698163e739216c301b58","icon-clean.png":"1f59e2975432f668f3204a758328d1690ea4d78bbddb1676aca6e9b5ba50e155","icon-maskable-v3c-192.png":"7feda0be61f5c4da3725c92118de3ff20dc6d222df8201b7e1ae71551278fce2","icon-maskable-v3c-512.png":"0a725de7b6fec7488d26cdb5f643072e3aca311fdb34c1a4d0a100e883aff283","index.html":"b8daefd6889ba21a8700d693c910cbe939307196eb82808edee611d5d917658e","manifest.webmanifest":"892a0e905679bcdfee88863dc57d0093ddaba6d73ce6d5714377671885e102ca","offline.mjs":"beea80775860af043ac072ba672664e2541d5dc95859f269cbb6acf6d851bacc","pako.mjs":"94d300905740b5f3d1200df0bc79348319d080bce8e6474ed852bda4c22690ee","receive-crypto.mjs":"658faaf7defcc8879ac1b9e2228dd4c6a157d15df9e3c566e08bcecd4d6a1179","style.css":"83ebcefb4d761a0860fd6300b117b84c8c536efa4b37648c03786b8327de4001","webcrypto.mjs":"3a90fee68e6092c48304d4d87ef77894cb1a674f427fd4ef656812e72102add3","worker.mjs":"26684814f58e1aa03bf8cf3d75c455f4629c2f1f88e62d876f3d04eb7b229c98"};
-const VERSION = 'e5b205140f341830cf07c4a02ffb5723fe41e12235542c29a61068fd0a68396a';
+const ASSETS = {"LICENSE":"2f109a3bf1b9e230ca17db72374b055259eedd5bf998a808043ab5bd47fcffb9","MODEL-NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","MODEL-PROVENANCE.json":"898e9e3fdb0cf87e4ae5382f822d279656ecf5fccaf00f012816a1cba6831414","NOTICE.txt":"434302f5ddc29de7d2fafec2034bb30753708b3d79f241e8611265d9f2a1d9cb","PAKO-LICENSE.txt":"a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539","TATOEBA-CONTRIBUTORS.tsv":"791a1a596e6cac1c2f0df7f559d3c33afd1c12f785a062b9383149c117f2214f","TATOEBA-SENTENCE-IDS.tsv":"6418e3bf274f405dabf4030c326ff6d156f47105749276fa7b910762f9209e81","app.mjs":"2aa332e3e0d18ee046b3216b60ad3fe67869803202cb4c130db4520bf139a996","composer.mjs":"fa71cf1b2ff72feecd8f490f5434d21fd26798a6ca3f1c1efff92e8ed5d85b82","decoder.mjs":"d550f32ae081550b76431033b5c775412c9edd491d2e557e7e91c65cfa503d58","encoder.mjs":"edda88d40210958bed86fdd332537c24d8d503ac35b353e1c11788a54ecdd264","engine.js":"85c2261d18785195013a6aab4eedcdb7bbf928a25d48061175f06dea61684c08","icon-any-v3c-192.png":"21580498c67da59a33d962b624a929d7f6ae7b4a8098b46a35966fd2d5e241af","icon-any-v3c-512.png":"60a4d9721a6f0f45c831b07fb8b6df20de998a3e2945698163e739216c301b58","icon-clean.png":"1f59e2975432f668f3204a758328d1690ea4d78bbddb1676aca6e9b5ba50e155","icon-maskable-v3c-192.png":"7feda0be61f5c4da3725c92118de3ff20dc6d222df8201b7e1ae71551278fce2","icon-maskable-v3c-512.png":"0a725de7b6fec7488d26cdb5f643072e3aca311fdb34c1a4d0a100e883aff283","index.html":"2bdf55497c75535a4e5fffbc418ca82556acba466cbe569207f2c2f8f0184674","manifest.webmanifest":"97704f083644871288c752eb948547a430da4528cc58db11abe042d742b9e35e","offline.mjs":"fe0c1a4300b6fe893a47cd16f89a0a421bb48ab92b722f7fc0b8f0fdf807386c","pako.mjs":"94d300905740b5f3d1200df0bc79348319d080bce8e6474ed852bda4c22690ee","receive-crypto.mjs":"658faaf7defcc8879ac1b9e2228dd4c6a157d15df9e3c566e08bcecd4d6a1179","style.css":"186ce77ca84370e4d1d9f994701378ec23e3e5164a047036d2c61475fc0dafda","webcrypto.mjs":"3a90fee68e6092c48304d4d87ef77894cb1a674f427fd4ef656812e72102add3","worker.mjs":"0f1c916fc40b2d716a2590ae6ad2878c83164c3a08c2f25bbe51aa0c8e7185cc"};
+const VERSION = '3d601897269901bb35bf356ed69e0343ce653d6e8513430dc03f5cedd4107cd9';
 const SCOPE = self.registration.scope;
 const PREFIX = 'msgfold-offline:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
@@ -31,6 +31,15 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+async function verifiedAsset(cache, url, hash) {
+  try { const cached = await cache.match(url); if (await valid(cached, hash)) return cached; } catch {}
+  try {
+    const response = await fetch(url, {cache:'no-store', credentials:'same-origin', redirect:'error'});
+    if (!await valid(response, hash)) return null;
+    await cache.put(url, response.clone());
+    return response;
+  } catch { return null; }
+}
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -42,8 +51,8 @@ self.addEventListener('fetch', event => {
   }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const response = await cache.match(key);
-    if (await valid(response, URLS.get(key))) return response;
+    const response = await verifiedAsset(cache, key, URLS.get(key));
+    if (response) return response;
     return new Response('Offline assets missing or invalid. Reinstall while online.', {status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   })());
 });
@@ -54,7 +63,10 @@ self.addEventListener('message', event => {
     try {
       const cache = await caches.open(CACHE);
       ok = true;
-      for (const [url, hash] of URLS) if (!await valid(await cache.match(url),hash)) {ok=false;break;}
+      for (const [url, hash] of URLS) {
+        const good = event.data.repair === true ? !!await verifiedAsset(cache,url,hash) : await valid(await cache.match(url),hash);
+        if (!good) {ok=false;break;}
+      }
     } catch {ok=false;}
     event.ports[0].postMessage({ok,version:VERSION});
   })());

@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "MsgFold Web",
+  "name": "MsgFold",
   "short_name": "MsgFold",
   "description": "Offline lossless text compression, recovery, optional authenticated encryption and SMS cost optimization.",
   "start_url": "./",
